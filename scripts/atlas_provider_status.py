@@ -62,6 +62,8 @@ def mt5_status(response: Response, authorization: str | None = Header(default=No
         config = MT5Config.from_env()
         if not config.login or not config.server or not config.terminal_path:
             raise ValueError("A dedicated, identified terminal is required.")
+        if config.password:
+            raise ValueError("MT5 status must use the signed-in investor session, not MT5_PASSWORD.")
         with _mt5_session:
             # Read the independently signed-in terminal. This service never switches accounts.
             broker = MT5Broker(replace(config, dry_run=True, use_active_session=True))
@@ -71,6 +73,10 @@ def mt5_status(response: Response, authorization: str | None = Header(default=No
                     config.login, config.server, _account_modes[mode],
                 ):
                     raise MT5ExecutionError("Wrong MT5 account is active.")
+                # Investor authorization must be verified, not merely claimed.
+                # Reject any master/trading-capable account or missing permission data.
+                if account.get("trade_allowed") is not False:
+                    raise MT5ExecutionError("MT5 investor/read-only session required.")
                 return _snapshot(
                     mode=mode, as_of=datetime.now(timezone.utc).isoformat(),
                     balance=account["balance"], currency=account["currency"], broker=account["server"],
