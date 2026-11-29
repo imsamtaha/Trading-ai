@@ -54,6 +54,12 @@ def helpers():
     return (runpy.run_path(str(ROOT/"app/strategy/universe.py")),
             runpy.run_path(str(ROOT/"app/intelligence/council_training.py")))
 
+@lru_cache(maxsize=1)
+def quality_review_helper():
+    # Canonical repository research reader; no broker imports or runtime writes.
+    return runpy.run_path(str(ROOT/"app/intelligence/council_quality_review.py"))["review_paper_quality"]
+
+
 def rejection_category(reason):
     s=reason.lower()
     if "concentration" in s: return "CONCENTRATION"
@@ -70,10 +76,19 @@ def rejection_category(reason):
 def training_overview(root=None, now=None):
     root=Path(root or ROOT); now=now or datetime.now(timezone.utc)
     paper=root/".runtime/paper"
+    research=root/".runtime/research/paper-quality"
     result={"checked_at":now.isoformat(),"mode":"PAPER","portfolio":None,
             "selector":None,"agents":[],"asset_classes":[],
             "rejections":None,"unavailable":[],"comparison":"START_OF_CURRENT_UTC_DAY",
             "costs":"SPREAD_INCLUDED_FEES_EXCLUDED"}
+    try:
+        result["council_quality_review"] = quality_review_helper()(research, now=now)
+    except (OSError, ValueError, TypeError):
+        # Optional research is never a prerequisite for the live PAPER monitor.
+        result["council_quality_review"] = {
+            "status": "UNAVAILABLE", "automatic_promotion_allowed": False,
+            "broker_execution_allowed": False, "reason_codes": ["QUALITY_REVIEW_UNAVAILABLE"],
+        }
     universe, trainer=helpers()
     ledger=read_json(paper/"atlas_demo_ledger.json")
     valid=[]; opened=[]; excluded=0; seen=set()
