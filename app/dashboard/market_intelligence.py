@@ -7,6 +7,7 @@ vendor plan can be delayed and must not be represented as real-time otherwise.
 from __future__ import annotations
 
 import json
+import math
 import os
 import threading
 import time
@@ -22,10 +23,10 @@ class MarketDataProviderError(RuntimeError):
 
 
 WALL_STREET_INSTRUMENTS: tuple[dict[str, str], ...] = (
-    {"symbol": "SPY", "label": "S&P 500", "group": "US Equity"},
-    {"symbol": "QQQ", "label": "Nasdaq 100", "group": "US Equity"},
-    {"symbol": "DIA", "label": "Dow Jones", "group": "US Equity"},
-    {"symbol": "IWM", "label": "Russell 2000", "group": "US Equity"},
+    {"symbol": "SPY", "label": "S&P 500 ETF proxy", "group": "US Equity ETF"},
+    {"symbol": "QQQ", "label": "Nasdaq-100 ETF proxy", "group": "US Equity ETF"},
+    {"symbol": "DIA", "label": "Dow Jones ETF proxy", "group": "US Equity ETF"},
+    {"symbol": "IWM", "label": "Russell 2000 ETF proxy", "group": "US Equity ETF"},
 )
 
 
@@ -42,10 +43,12 @@ class MarketIntelligenceFeed:
     ) -> None:
         self.api_key = (api_key if api_key is not None else os.getenv("ATLAS_FINNHUB_API_KEY", "")).strip()
         self._http_get = http_get or urllib.request.urlopen
-        configured_ttl = cache_seconds if cache_seconds is not None else int(
-            os.getenv("ATLAS_MARKET_CACHE_SECONDS", "60")
-        )
-        self.cache_seconds = max(30, configured_ttl)
+        raw_ttl = cache_seconds if cache_seconds is not None else os.getenv("ATLAS_MARKET_CACHE_SECONDS", "60")
+        try:
+            configured_ttl = int(raw_ttl)
+        except (ValueError, TypeError, OverflowError):
+            configured_ttl = 60
+        self.cache_seconds = min(3600, max(30, configured_ttl))
         self._now = now or time.time
         self._cached_at = 0.0
         self._cached_snapshot: dict[str, Any] | None = None
@@ -90,16 +93,25 @@ class MarketIntelligenceFeed:
         for instrument in WALL_STREET_INSTRUMENTS:
             try:
                 quote = self._fetch_json("/quote", {"symbol": instrument["symbol"]})
+                if not isinstance(quote, dict):
+                    raise MarketDataProviderError("invalid quote format")
                 last = _number(quote.get("c"))
-                if last is None:
-                    raise MarketDataProviderError("provider returned no current price")
+                timestamp = _epoch_to_iso(quote.get("t"))
+                if last is None or last <= 0 or timestamp is None:
+                    raise MarketDataProviderError("missing or invalid quote price/timestamp")
+                try:
+                    quote_age = max(0, int(self._now() - int(quote["t"])))
+                except (TypeError, ValueError, OverflowError):
+                    raise MarketDataProviderError("invalid quote timestamp") from None
                 markets.append(
                     {
                         **instrument,
                         "last": last,
                         "change": _number(quote.get("d")),
                         "change_percent": _number(quote.get("dp")),
-                        "as_of": _epoch_to_iso(quote.get("t")),
+                        "as_of": timestamp,
+                        "stale": quote_age > 900,
+                        "age_seconds": quote_age,
                     }
                 )
             except MarketDataProviderError as exc:
@@ -114,7 +126,7 @@ class MarketIntelligenceFeed:
                 {
                     "headline": str(item.get("headline", "")).strip(),
                     "source": str(item.get("source", "Market news")).strip(),
-                    "url": str(item.get("url", "")).strip(),
+                    "url": _safe_news_url(item.get("url")),
                     "summary": str(item.get("summary", "")).strip(),
                     "published_at": _epoch_to_iso(item.get("datetime")),
                 }
@@ -138,8 +150,16 @@ class MarketIntelligenceFeed:
                 "errors": errors,
             }
 
+        stale_count = sum(bool(market["stale"]) for market in markets)
+        # "LIVE" here denotes available provider data, never real-time exchange prices.
+        is_degraded = bool(errors) or stale_count > 0
+        message = (
+            "Some quotes are older than 15 minutes; check their timestamps and market hours."
+            if stale_count else
+            "Some provider data could not be refreshed." if errors else None
+        )
         return {
-            "status": "LIVE" if not errors else "DEGRADED",
+            "status": "DEGRADED" if is_degraded else "LIVE",
             "source": "Finnhub",
             "data_label": self._data_label(),
             "delayed": self._is_delayed(),
@@ -147,7 +167,8 @@ class MarketIntelligenceFeed:
             "generated_at": _iso_now(),
             "markets": markets,
             "news": news,
-            "message": None if not errors else "Some provider data could not be refreshed.",
+            "stale_quotes": stale_count,
+            "message": message,
             "errors": errors,
         }
 
@@ -159,41 +180,60 @@ class MarketIntelligenceFeed:
         )
         try:
             with self._http_get(request, timeout=10) as response:
-                raw = response.read().decode("utf-8")
-        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError) as exc:
-            raise MarketDataProviderError(str(exc)) from exc
-
-        try:
-            data = json.loads(raw)
-        except json.JSONDecodeError as exc:
-            raise MarketDataProviderError("provider returned invalid JSON") from exc
+                raw = response.read(1_000_001)
+            if len(raw) > 1_000_000:
+                raise MarketDataProviderError("provider response too large")
+            data = json.loads(raw.decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            # HTTPError includes a URL containing the token; never return its repr.
+            raise MarketDataProviderError(f"provider HTTP {exc.code}") from None
+        except (urllib.error.URLError, TimeoutError, OSError):
+            raise MarketDataProviderError("provider network unavailable") from None
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            raise MarketDataProviderError("provider returned invalid JSON") from None
 
         if isinstance(data, dict) and data.get("error"):
-            raise MarketDataProviderError(str(data["error"]))
+            # Provider error bodies may echo account keys. Never forward their text.
+            raise MarketDataProviderError("provider rejected request")
         return data
 
     def _is_delayed(self) -> bool:
         return os.getenv("ATLAS_MARKET_DATA_DELAYED", "true").lower() == "true"
 
     def _data_label(self) -> str:
-        return "Delayed provider data" if self._is_delayed() else "Provider data"
+        return "Delayed provider data" if self._is_delayed() else "Provider timing unverified"
 
 
 def _number(value: object) -> float | None:
+    if isinstance(value, bool):
+        return None
     try:
-        return round(float(value), 6)
-    except (TypeError, ValueError):
+        numeric = float(value)
+        return round(numeric, 6) if math.isfinite(numeric) else None
+    except (TypeError, ValueError, OverflowError):
         return None
 
 
 def _epoch_to_iso(value: object) -> str | None:
     try:
         timestamp = int(value)
-        if timestamp <= 0:
+        if isinstance(value, bool) or timestamp <= 0:
             return None
         return datetime.fromtimestamp(timestamp, tz=timezone.utc).isoformat()
-    except (TypeError, ValueError, OSError):
+    except (TypeError, ValueError, OSError, OverflowError):
         return None
+
+
+def _safe_news_url(value: object) -> str:
+    if not isinstance(value, str):
+        return ""
+    url = value.strip()
+    if len(url) > 2048:
+        return ""
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+        return ""
+    return url
 
 
 def _iso_now() -> str:
