@@ -27,6 +27,7 @@ The uploaded classifier is installed as atlas_training/train_agent.py. It runs o
 | sources/ATLAS_Realtime_Agent_Council_v2.1.md | Full realtime Council specification | Historical proposed design |
 | sources/ATLAS_Council_v3_Edge_First.md | Expected value and cost-aware research | Historical proposed design |
 | sources/ATLAS-Paper-Quality-Training-Plan-20261013.md | Dated PAPER evaluation and training plan | Historical evidence dated 13 October |
+| PAPER_QUALITY_REVIEW_20261129.md | Read-only Council density quality review and forward-evidence gate | Implemented evidence reader, no promotion |
 
 The v2.1 and v3 documents discuss live modes and alternative architectures. They are preserved without applying their proposed permissions. Their inclusion does not activate broker execution or prove their features are installed. Old deployment status and old performance reports are dated records, not current heartbeat evidence.
 
@@ -45,6 +46,20 @@ Original Drive references:
 ## Historical Council exercise
 
 [BTC/USD, 31 August 2026](exercises/btc-2026-08-31/SESSION.md) contains the original case material, nine seat assignments, response template, facilitator key and arithmetic checks. The case was prepared on 25 October 2026 and is awaiting submissions. The supplied market claims have not been independently verified. The exercise has no settled trade outcome and is excluded from runtime calibration.
+
+## 29 November 2026 PAPER quality evidence gate
+
+The research branch codex/paper-quality-density-20261013 contains the historical
+quality-card/density experiment writer but has diverged from main. It has NOT
+been merged wholesale. The current main Council now exposes a read-only
+council_quality_review aggregate on the private owner training overview when
+the three private research reports exist. The owner can run
+scripts/review_atlas_council_quality.py without starting another monitor.
+The review is not automatic model promotion; only unique forward settled
+PAPER outcomes and explicit independent review may justify future discussion.
+Missing, stale or invalid reports never change weights. See
+PAPER_QUALITY_REVIEW_20261129.md. The October 13 findings are historical,
+not verified current operating metrics.
 
 ## Training gates
 
