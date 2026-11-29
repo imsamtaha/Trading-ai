@@ -98,9 +98,11 @@ from the Windows PAPER exporter and the cTrader Demo PAPER worker.
 ### cTrader Demo PAPER worker
 
 On the private ATLAS host, install `requirements.txt` and set
-`ATLAS_BROKER_PROVIDER=ctrader`, `ATLAS_LIVE_TRADING=false`, and the demo
-authorization settings above. Set `ATLAS_CTRADER_SYMBOLS` to the exact broker
-symbols separated by commas. The worker defaults to `EURUSD` on five-minute bars.
+`ATLAS_BROKER_PROVIDER=ctrader`, `ATLAS_LIVE_TRADING=false`,
+`ATLAS_DASHBOARD_ONLY=true`, and the demo authorization settings above. Check
+that `/sam/api/accounts` reports `CONNECTED`, `DEMO`, `VIEW_ONLY`, FxPro and the
+expected masked login. Set `ATLAS_CTRADER_SYMBOLS` to the exact broker symbols
+separated by commas. The worker defaults to `EURUSD` on five-minute bars.
 
 ```sh
 python run_atlas_ctrader.py --once
@@ -122,6 +124,9 @@ directory for a different demo account. When given
 in that directory. Set `ATLAS_OWNER_SNAPSHOT_PATH` on the private dashboard
 to the absolute path of that file. The dashboard checks its signature and
 displays the source, runtime status, PAPER history and training count.
+If authentication fails before account binding, the local status records
+`ERROR` and the previous signed snapshot is withdrawn. The next authorized
+cycle can publish a fresh snapshot from the same account's existing ledger.
 Preserve older Windows exports as historical evidence. Keep the state and
 signing key on the private host.
 

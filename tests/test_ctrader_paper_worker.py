@@ -1,14 +1,19 @@
 import json
 import time
 from collections import deque
+from datetime import datetime, timezone
 from types import SimpleNamespace
 
 import pytest
 
 from app.integrations import ctrader_demo
+from app.integrations.ctrader_market import CTraderDemoMarket
 from app.monitor import atlas_mt5
 from app.monitor.atlas_ctrader import AtlasCTraderPaperMonitor
 from app.owner_dashboard import read_evidence
+from app.paper_trading import mt5_ledger
+from run_atlas_ctrader import main
+from scripts.export_owner_paper_snapshot import collect
 
 
 class DemoMarketSocket:
@@ -94,6 +99,8 @@ def test_worker_settles_and_signs_only_after_a_fresh_demo_quote(demo_env, monkey
         "decision": "BUY", "score": 88.0, "confidence": 82.0, "risk_level": "LOW",
     })
     now = int(time.time() * 1000)
+    entry_time = datetime.fromtimestamp(now / 1000, tz=timezone.utc).isoformat()
+    monkeypatch.setattr(mt5_ledger, "utc_now", lambda: entry_time)
     opened_session = DemoMarketSocket(110000, now)
     stale_session = DemoMarketSocket(110300, now - 60_000)
     old_entry_session = DemoMarketSocket(110300, now - 200)
@@ -134,3 +141,82 @@ def test_worker_does_not_reuse_other_account_or_mt5_ledger(demo_env, monkeypatch
     worker._bind_state_to_account(555)
     with pytest.raises(ctrader_demo.DemoConnectionError, match="ANOTHER_ACCOUNT"):
         worker.run_once()
+
+
+def test_quote_uses_queued_spot_update_even_when_cache_is_fresh():
+    now = int(time.time() * 1000)
+    socket = DemoMarketSocket(110000, now - 1000)
+    market = CTraderDemoMarket(socket, account_id=321, max_quote_age=30)
+    market.subscribe(["EURUSD"])
+    assert market.quote("EURUSD")["bid"] == 1.1
+
+    socket.messages.append({"payloadType": 2131, "payload": {
+        "ctidTraderAccountId": 321, "symbolId": 44, "timestamp": now,
+        "bid": 110300, "ask": 110310,
+    }})
+    assert market.quote("EURUSD") == {"bid": 1.103, "ask": 1.1031, "time_msc": now}
+
+
+@pytest.mark.parametrize("missing_token", [False, True])
+def test_cli_invalidates_previous_snapshot_when_authorization_fails(
+    demo_env, monkeypatch, tmp_path, missing_token,
+):
+    session = DemoMarketSocket(110000, int(time.time() * 1000))
+    monkeypatch.setattr(ctrader_demo, "connect", lambda *args, **kwargs: session)
+    monkeypatch.setattr(AtlasCTraderPaperMonitor, "cycle", lambda self: [])
+    monkeypatch.setattr("sys.argv", ["run_atlas_ctrader.py", "--once", "--state-dir", str(tmp_path)])
+    monkeypatch.setattr("run_atlas_ctrader.load_dotenv", lambda **kwargs: None)
+    monkeypatch.setenv("ATLAS_OWNER_SNAPSHOT_PATH", str(tmp_path / "atlas_owner_snapshot.json"))
+
+    assert main() == 0
+    assert read_evidence()["data"]["windows_runtime"]["status"] == "CONNECTED"
+    if missing_token:
+        monkeypatch.delenv("ATLAS_CTRADER_ACCESS_TOKEN")
+    else:
+        monkeypatch.setenv("ATLAS_CTRADER_DEMO_LOGIN", "87654321")
+
+    assert main() == 2
+    assert read_evidence()["status"] == "UNAVAILABLE"
+    assert json.loads((tmp_path / "atlas_demo_status.json").read_text())["status"] == "ERROR"
+    assert json.loads((tmp_path / "ctrader_account.json").read_text())["account_id"] == 321
+
+
+def test_worker_rejects_null_ledger_and_invalidates_previous_snapshot(demo_env, monkeypatch, tmp_path):
+    session = DemoMarketSocket(110000, int(time.time() * 1000))
+    monkeypatch.setattr(ctrader_demo, "connect", lambda *args, **kwargs: session)
+    worker = AtlasCTraderPaperMonitor(state_dir=tmp_path, symbols=["EURUSD"])
+    monkeypatch.setattr(worker, "cycle", lambda: [])
+    snapshot = tmp_path / "atlas_owner_snapshot.json"
+    worker.run_once()
+    assert snapshot.exists()
+
+    worker.ledger.path.write_text("null")
+    with pytest.raises(ValueError, match="PAPER ledger"):
+        collect(tmp_path, origin="CTRADER_DEMO_PAPER")
+    with pytest.raises(mt5_ledger.PaperLedgerError, match="JSON object"):
+        worker.run_once()
+    assert not snapshot.exists()
+
+
+def test_historical_requests_are_paced_per_connection(monkeypatch):
+    clock = 10.0
+
+    def sleep(delay):
+        nonlocal clock
+        clock += delay
+
+    monkeypatch.setattr("app.integrations.ctrader_market.time", SimpleNamespace(
+        monotonic=lambda: clock, sleep=sleep, time=time.time,
+    ))
+    market = CTraderDemoMarket(None, account_id=321, max_quote_age=30)
+    market.symbol_ids = {"EURUSD": 44, "XAUUSD": 45}
+    request_times = []
+
+    def request(types, **payload):
+        request_times.append(clock)
+        return {"period": payload["period"], "symbolId": payload["symbolId"]}
+
+    monkeypatch.setattr(market, "_request", request)
+    for symbol in ["EURUSD", "XAUUSD"] * 3:
+        market.candles(symbol, "5m", 50)
+    assert request_times == pytest.approx([10, 10.2, 10.4, 10.6, 10.8, 11])

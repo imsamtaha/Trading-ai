@@ -49,14 +49,16 @@ def collect(root: Path, *, origin: str = "WINDOWS_PAPER") -> dict:
         return root / (filename if ctrader else os.getenv(name, f"data/{filename}"))
 
     status = _optional(source("ATLAS_DEMO_STATUS", "atlas_demo_status.json"))
-    ledger = _optional(source("ATLAS_DEMO_LEDGER", "atlas_demo_ledger.json"))
+    ledger_path = source("ATLAS_DEMO_LEDGER", "atlas_demo_ledger.json")
+    try:
+        ledger = _strict_json(ledger_path)
+    except FileNotFoundError:
+        ledger = {} if ctrader else None
     profile = _optional(source("ATLAS_COUNCIL_PROFILE", "atlas_council_profile.json"))
     if ctrader and isinstance(status, dict):
         if (status.get("market_source") != "CTRADER_DEMO" or status.get("broker_execution_allowed") is not False
                 or not (root / "ctrader_account.json").is_file()):
             raise ValueError("cTrader worker status is missing demo PAPER provenance.")
-        if ledger is None:
-            ledger = {}
     if not isinstance(status, dict) or not isinstance(ledger, dict):
         raise ValueError("Worker status and PAPER ledger must both exist and be valid.")
     if (status.get("live_execution") is not False

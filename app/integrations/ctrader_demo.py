@@ -31,6 +31,10 @@ class DemoConnectionError(RuntimeError):
     """A sanitized status reason for the private owner dashboard."""
 
 
+class DemoCredentialsError(DemoConnectionError):
+    """The private runtime is missing required cTrader credentials."""
+
+
 def _request(
     session: ClientConnection,
     message_types: tuple[int, int],
@@ -77,7 +81,7 @@ def demo_credentials() -> tuple[str, str, str, str]:
     client_secret = os.getenv("ATLAS_CTRADER_CLIENT_SECRET", "").strip()
     token = os.getenv("ATLAS_CTRADER_ACCESS_TOKEN", "").strip()
     if not (client_id and client_secret and token and login.isascii() and login.isdecimal()):
-        raise DemoConnectionError("DEMO_LOGIN_AND_VIEW_ONLY_CREDENTIALS_REQUIRED")
+        raise DemoCredentialsError("DEMO_LOGIN_AND_VIEW_ONLY_CREDENTIALS_REQUIRED")
     return client_id, client_secret, token, login
 
 

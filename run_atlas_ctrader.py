@@ -11,7 +11,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from filelock import FileLock, Timeout
 
-from app.integrations.ctrader_demo import DemoConnectionError, demo_credentials
+from app.integrations.ctrader_demo import DemoConnectionError, DemoCredentialsError
 from app.monitor.atlas_ctrader import AtlasCTraderPaperMonitor
 from app.paper_trading.mt5_ledger import PaperLedgerError
 
@@ -27,7 +27,6 @@ def main() -> int:
     symbols = list(dict.fromkeys(name.strip() for name in args.symbols.split(",") if name.strip()))
 
     try:
-        demo_credentials()
         state_dir = args.state_dir.expanduser().resolve()
         state_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
         with FileLock(state_dir / "paper-worker.lock", timeout=0):
@@ -43,7 +42,7 @@ def main() -> int:
                     events = monitor.run_once()
                 except DemoConnectionError as exc:
                     print(f"cTrader Demo PAPER cycle unavailable ({exc})", file=sys.stderr, flush=True)
-                    if args.once:
+                    if args.once or isinstance(exc, DemoCredentialsError):
                         return 2
                 else:
                     counts: dict[str, int] = {}

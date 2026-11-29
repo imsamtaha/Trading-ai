@@ -14,6 +14,7 @@ from app.execution.provider_mode import ctrader_selected
 from app.integrations.ctrader_demo import DemoConnectionError, authenticated_demo, demo_credentials
 from app.integrations.ctrader_market import CTraderDemoMarket
 from app.monitor.atlas_mt5 import AtlasPaperMonitor
+from app.paper_trading.mt5_ledger import PaperLedgerError
 from scripts.export_owner_paper_snapshot import export_snapshot, write_json_atomic
 
 
@@ -80,17 +81,21 @@ class AtlasCTraderPaperMonitor(AtlasPaperMonitor):
             write_json_atomic(path, identity)
 
     def _publish_status(self, status: str, error: str | None = None, *, bound: bool = False) -> None:
-        write_json_atomic(self.state_dir / "atlas_demo_status.json", {
-            "status": status, "updated_at": datetime.now(timezone.utc).isoformat(),
-            "mode": "CTRADER_DEMO_PAPER", "market_source": self.market_source,
-            "cycle_seconds": self.cycle_seconds, "last_error": error,
-            "live_execution": False, "broker_execution_allowed": False,
-        })
-        if self.signing_key and bound:
-            export_snapshot(
-                self.state_dir, self.state_dir / "atlas_owner_snapshot.json", self.signing_key,
-                origin="CTRADER_DEMO_PAPER",
-            )
+        snapshot = self.state_dir / "atlas_owner_snapshot.json"
+        if not bound or not self.signing_key:
+            snapshot.unlink(missing_ok=True)
+        try:
+            write_json_atomic(self.state_dir / "atlas_demo_status.json", {
+                "status": status, "updated_at": datetime.now(timezone.utc).isoformat(),
+                "mode": "CTRADER_DEMO_PAPER", "market_source": self.market_source,
+                "cycle_seconds": self.cycle_seconds, "last_error": error,
+                "live_execution": False, "broker_execution_allowed": False,
+            })
+            if self.signing_key and bound:
+                export_snapshot(self.state_dir, snapshot, self.signing_key, origin="CTRADER_DEMO_PAPER")
+        except (OSError, ValueError):
+            snapshot.unlink(missing_ok=True)
+            raise
 
     def run_once(self) -> list[dict[str, Any]]:
         bound = False
@@ -108,6 +113,9 @@ class AtlasCTraderPaperMonitor(AtlasPaperMonitor):
         except (OSError, WebSocketException):
             self._publish_status("ERROR", "CTRADER_CONNECTION_FAILED", bound=bound)
             raise DemoConnectionError("CTRADER_CONNECTION_FAILED") from None
+        except (PaperLedgerError, ValueError):
+            self._publish_status("ERROR", "CTRADER_PAPER_STATE_INVALID")
+            raise
 
         error = next((event for event in events if event["status"].endswith("ERROR")), None)
         self._publish_status("DEGRADED" if error else "CONNECTED", error["reason"] if error else None, bound=True)

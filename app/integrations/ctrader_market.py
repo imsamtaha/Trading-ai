@@ -17,6 +17,7 @@ SPOT_EVENT = 2131
 HISTORICAL_BARS = (2137, 2138)
 HEARTBEAT = 51
 PRICE_SCALE = 100_000
+HISTORICAL_REQUEST_INTERVAL = 1 / 5
 PERIODS = {
     "1m": ("M1", 1, 60),
     "5m": ("M5", 5, 300),
@@ -45,6 +46,7 @@ class CTraderDemoMarket:
         self.symbol_ids: dict[str, int] = {}
         self.spots: dict[int, dict[str, tuple[int, int]]] = {}
         self.last_heartbeat = time.monotonic()
+        self.next_historical_request = 0.0
 
     def _keepalive(self) -> None:
         if time.monotonic() - self.last_heartbeat >= 8:
@@ -102,7 +104,17 @@ class CTraderDemoMarket:
     def quote(self, symbol: str) -> dict[str, Any]:
         prices = self.spots[self.symbol_ids[symbol]]
         deadline = time.monotonic() + 3
-        while True:
+        while time.monotonic() < deadline:
+            self._keepalive()
+            # Read queued spot events before trusting the cached bid and ask.
+            try:
+                self._remember_spot(_receive(self.session, 0))
+            except DemoConnectionError as exc:
+                if str(exc) != "PROVIDER_TIMEOUT":
+                    raise
+            else:
+                continue
+
             if "bid" in prices and "ask" in prices:
                 bid, bid_at = prices["bid"]
                 ask, ask_at = prices["ask"]
@@ -111,19 +123,23 @@ class CTraderDemoMarket:
                     return {"bid": bid / PRICE_SCALE, "ask": ask / PRICE_SCALE, "time_msc": quoted_at}
             remaining = deadline - time.monotonic()
             if remaining <= 0:
-                raise DemoConnectionError("NO_FRESH_CTRADER_QUOTE")
-            self._keepalive()
+                break
             try:
                 self._remember_spot(_receive(self.session, remaining))
             except DemoConnectionError as exc:
-                if str(exc) == "PROVIDER_TIMEOUT":
-                    raise DemoConnectionError("NO_FRESH_CTRADER_QUOTE") from None
-                raise
+                if str(exc) != "PROVIDER_TIMEOUT":
+                    raise
+                break
+        raise DemoConnectionError("NO_FRESH_CTRADER_QUOTE")
 
     def candles(self, symbol: str, interval: str, count: int) -> list[dict[str, Any]]:
         name, period, seconds = PERIODS[interval]
-        now = int(time.time())
         symbol_id = self.symbol_ids[symbol]
+        delay = self.next_historical_request - time.monotonic()
+        if delay > 0:
+            time.sleep(delay)
+        now = int(time.time())
+        self.next_historical_request = time.monotonic() + HISTORICAL_REQUEST_INTERVAL
         response = self._request(
             HISTORICAL_BARS, symbolId=symbol_id, period=period,
             toTimestamp=now * 1000, count=count + 1,
