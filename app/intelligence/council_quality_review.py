@@ -46,8 +46,11 @@ def _count(value: object) -> int | None:
 def _metric(value: object) -> float | None:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
-    number = float(value)
-    return number if math.isfinite(number) else None
+    try:
+        number = float(value)
+        return number if math.isfinite(number) else None
+    except (ValueError, TypeError, OverflowError):
+        return None
 
 
 def _stats(value: object, paired: int) -> dict[str, Any] | None:
@@ -56,13 +59,17 @@ def _stats(value: object, paired: int) -> dict[str, Any] | None:
     n = _count(value.get("samples"))
     selected = _count(value.get("selected"))
     brier = _metric(value.get("brier"))
-    if n != paired or selected is None or selected > n or brier is None or not 0 <= brier <= 1:
+    if n != paired or selected is None or selected > n:
+        return None
+    if n == 0 and brier is not None:
+        return None
+    if n > 0 and (brier is None or not 0 <= brier <= 1):
         return None
     result = {
         "samples": n,
         "selected": selected,
         "coverage": round(selected / n, 6) if n else None,
-        "brier": round(brier, 6),
+        "brier": round(brier, 6) if brier is not None else None,
         # Brier measures calibration, not trading advantage.
         "mean_selected_r": None,
         "profit_factor_r": None,
