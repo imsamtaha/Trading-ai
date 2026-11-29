@@ -230,8 +230,11 @@ def _safe_news_url(value: object) -> str:
     url = value.strip()
     if len(url) > 2048:
         return ""
-    parsed = urllib.parse.urlsplit(url)
-    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+    try:
+        parsed = urllib.parse.urlsplit(url)
+        if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+            return ""
+    except ValueError:
         return ""
     return url
 
