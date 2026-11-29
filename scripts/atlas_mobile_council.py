@@ -1,10 +1,11 @@
-"""Inspect settled PAPER Council outcomes on a phone with Python."""
+"""Evaluate a PAPER Council snapshot or inspect settled outcomes on a phone."""
 from __future__ import annotations
 
 import argparse
 import json
 from pathlib import Path
 
+from app.intelligence.council_snapshot import evaluate_council_snapshot
 from app.intelligence.council_training import AtlasCouncilTrainer, PaperTrainingExample
 from app.intelligence.nine_seat_council import classify_instrument
 
@@ -40,8 +41,22 @@ def read_examples(path: Path) -> list[PaperTrainingExample]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--journal", type=Path, help="Local copy of settled PAPER Council JSONL")
+    inputs = parser.add_mutually_exclusive_group()
+    inputs.add_argument("--journal", type=Path, help="Local copy of settled PAPER Council JSONL")
+    inputs.add_argument("--snapshot", type=Path, help="Point-in-time PAPER Council JSON snapshot")
     args = parser.parse_args()
+    if args.snapshot is not None:
+        try:
+            with args.snapshot.open(encoding="utf-8-sig") as handle:
+                snapshot = json.load(handle, parse_constant=reject_nonfinite)
+            if not isinstance(snapshot, dict):
+                raise ValueError("Snapshot must be a JSON object")
+            report = evaluate_council_snapshot(snapshot)
+            print(json.dumps(report, indent=2, allow_nan=False))
+        except (OSError, AttributeError, KeyError, OverflowError, TypeError, ValueError) as error:
+            parser.error(str(error))
+        return 0
+
     trainer = AtlasCouncilTrainer()
 
     if args.journal is None:
