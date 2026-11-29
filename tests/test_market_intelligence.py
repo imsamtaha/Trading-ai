@@ -7,8 +7,8 @@ class FakeResponse:
     def __init__(self, payload):
         self.payload = payload
 
-    def read(self):
-        return json.dumps(self.payload).encode("utf-8")
+    def read(self, size=-1):
+        return json.dumps(self.payload).encode("utf-8")[:size]
 
     def __enter__(self):
         return self
