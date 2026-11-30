@@ -90,16 +90,21 @@ class AtlasCouncilTrainer:
 
     def fit(self, examples: Iterable[PaperTrainingExample]) -> dict[str, Any]:
         stats: dict[str, dict[str, float]] = {}
-        total_examples = 0
+        examples = merge_training_examples(examples)
 
         for example in examples:
-            total_examples += 1
+            votes: dict[str, tuple[str, float]] = {}
             for opinion in example.opinions:
                 agent = str(opinion.get("agent", "")).strip()
                 decision = str(opinion.get("decision", "")).upper()
                 if not agent or decision not in VALID_OUTCOMES:
                     continue
                 confidence = _score(opinion.get("confidence", 0.0), field="confidence")
+                vote = (decision, confidence)
+                if votes.setdefault(agent, vote) != vote:
+                    raise ValueError("Conflicting opinions from the same Council agent.")
+
+            for agent, (decision, confidence) in votes.items():
                 correct = 1.0 if decision == example.realized_direction else 0.0
                 row = stats.setdefault(agent, {"samples": 0.0, "correct": 0.0, "brier_sum": 0.0})
                 row["samples"] += 1.0
@@ -126,12 +131,12 @@ class AtlasCouncilTrainer:
             }
 
         return {
-            "version": 1,
+            "version": 2,
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "training_environment": "PAPER",
             "broker_execution_allowed": False,
             "minimum_samples": self.minimum_samples,
-            "total_examples": total_examples,
+            "total_examples": len(examples),
             "agents": agents,
         }
 
