@@ -1,5 +1,9 @@
+import type { Metadata } from "next";
+import { publicEntryRobots } from "@/lib/public-site";
 import { PrivateLogin } from "@/features/auth/private-login";
 import { AtlasWordmark } from "@/components/brand/atlas-wordmark";
+
+export const metadata: Metadata = { robots: publicEntryRobots };
 
 export default function LoginPage() {
   return <main className="atlas-login">

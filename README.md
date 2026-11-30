@@ -169,3 +169,7 @@ Supabase migrations are historical database state and must not be deleted merely
 ATLAS provides market intelligence, risk controls, Paper simulation, monitoring, and decision-support context. It does not guarantee outcomes. Public and subscriber surfaces must not silently acquire broker execution permissions.
 
 ATLAS Council v3 research implementation and activation requirements: [documentation](docs/council/ATLAS_V3_RESEARCH_IMPLEMENTATION.md).
+
+## Tiger Shield frontend audit
+
+The Next.js app at `runtime/web-ui` serves `/robots.txt` and `/sitemap.xml`. Private deployments disable indexing by default. For a publicly accessible Next.js deployment, set `ATLAS_PUBLIC_SITE_URL` at build time to its canonical HTTPS origin, with no path. This lists only `/login` and `/subscribe` in the sitemap. Dashboard, admin, connection, and backend paths are excluded from crawling. Access is governed by the deployment's access controls and application authentication.
