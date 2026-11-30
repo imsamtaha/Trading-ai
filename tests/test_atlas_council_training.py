@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 
 import pytest
 
@@ -24,7 +25,7 @@ def _example(realized="BUY", technical="BUY", news="SELL"):
 
 
 def test_trainer_keeps_agents_at_baseline_until_minimum_samples():
-    profile = AtlasCouncilTrainer(minimum_samples=5).fit([_example() for _ in range(4)])
+    profile = AtlasCouncilTrainer(minimum_samples=5).fit(replace(_example(), snapshot_id=f"snap-{i}") for i in range(4))
 
     assert profile["agents"]["technical"]["samples"] == 4
     assert profile["agents"]["technical"]["weight"] == 1.0
@@ -32,7 +33,7 @@ def test_trainer_keeps_agents_at_baseline_until_minimum_samples():
 
 
 def test_trainer_calibrates_reliable_and_unreliable_agents_after_enough_paper_outcomes():
-    profile = AtlasCouncilTrainer(minimum_samples=5).fit([_example() for _ in range(8)])
+    profile = AtlasCouncilTrainer(minimum_samples=5).fit(replace(_example(), snapshot_id=f"snap-{i}") for i in range(8))
 
     technical = profile["agents"]["technical"]
     news = profile["agents"]["news"]
@@ -103,6 +104,7 @@ def test_training_journal_round_trip_and_profile_save(tmp_path):
     target = save_profile(profile, str(tmp_path / "profile.json"))
     saved = json.loads(target.read_text(encoding="utf-8"))
 
+    assert saved["version"] == 2
     assert saved["total_examples"] == 1
     assert saved["agents"]["technical"]["weight"] == 1.0
 
@@ -116,3 +118,37 @@ def test_training_journal_rejects_nan(tmp_path):
 
     with pytest.raises(ValueError, match="line 1"):
         CouncilTrainingJournal(str(path)).load()
+
+
+def test_training_counts_unique_snapshots_and_one_vote_per_specialist():
+    example = _example()
+    repeated = replace(example, opinions=example.opinions + example.opinions)
+    profile = AtlasCouncilTrainer(minimum_samples=2).fit([repeated, repeated])
+
+    assert profile["total_examples"] == 1
+    assert profile["agents"]["technical"]["samples"] == 1
+    assert profile["agents"]["technical"]["locked_baseline"] is True
+
+    conflicting = replace(example, opinions=example.opinions + _example(technical="SELL").opinions)
+    with pytest.raises(ValueError, match="Conflicting opinions"):
+        AtlasCouncilTrainer().fit([conflicting])
+    with pytest.raises(ValueError, match="duplicate snapshot"):
+        AtlasCouncilTrainer().fit([example, _example(realized="SELL")])
+
+
+def test_council_counts_one_vote_per_specialist():
+    buy = AgentOpinion("technical", "BUY", 0.7, (), "snap-1")
+    sell = AgentOpinion("news", "SELL", 0.7, (), "snap-1")
+    inputs = {
+        "symbol": "EURUSD",
+        "snapshot_id": "snap-1",
+        "senior_risk": {"assessment": "RISK_ACCEPTABLE"},
+        "data_quality": 0.95,
+    }
+    coordinator = AtlasCouncilCoordinator()
+    council = coordinator.build_package(opinions=[buy, buy, sell], **inputs)
+
+    assert len(council["opinions"]) == 2
+    assert AtlasExecutiveAgent().decide(council)["decision"] == "HOLD"
+    with pytest.raises(ValueError, match="Conflicting opinions"):
+        coordinator.build_package(opinions=[buy, replace(buy, decision="SELL")], **inputs)

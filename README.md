@@ -2,20 +2,9 @@
 
 ATLAS is an AI-assisted market-intelligence and risk-control platform with a strict Paper-first boundary.
 
-## ATLAS INTELLIGENCE · Tiger Shield Command Center
+## ATLAS Trading Council and Training
 
-[Open the private ATLAS INTELLIGENCE dashboard](https://atlas-intelligence.imsamtaha-ai.chatgpt.site/) with an authorized account.
-
-[Market data](https://atlas-intelligence.imsamtaha-ai.chatgpt.site/#market) · [Training](https://atlas-intelligence.imsamtaha-ai.chatgpt.site/#training) · [Saved workspace](https://atlas-intelligence.imsamtaha-ai.chatgpt.site/#workspace) · [Tiger Shield Command Center](https://atlas-tiger-shield-command-center.imsamtaha-ai.chatgpt.site/) · [TITAN Council](https://atlas-tiger-shield-command-center.imsamtaha-ai.chatgpt.site/titan/) · [Owner paper review](https://atlas-tiger-shield-command-center.imsamtaha-ai.chatgpt.site/owner-paper.html)
-
-- **Market data** provides exchange quotes. The portfolio and paper fills are simulated.
-- **Training** shows Council evidence and demo experiments. **Saved workspace** stores preferences, watchlists, and simulated fill history.
-- **Connections** shows integration status. Open [Agent Lab · مختبر الوكلاء](https://atlas-agent-lab-sam.imsamtaha-ai.chatgpt.site/) from the dashboard sidebar or directly to use the four-agent paper trading simulator.
-
-- **Bigdata.com** opens the [research workspace](https://app.bigdata.com/). The dashboard has no Bigdata.com feed.
-- **Supabase** migrations belong to [Trading-ai](supabase/migrations). The hosted dashboard uses its Sites database for Saved workspace.
-
-![ATLAS Tiger Shield](docs/assets/atlas-tiger-shield.webp)
+[Open the private ATLAS Trading Council](https://atlas-intelligence.imsamtaha-ai.chatgpt.site/#council) with an authorized account. [Training](https://atlas-intelligence.imsamtaha-ai.chatgpt.site/#training) shows the owner-only PAPER ledger status and separately labeled v3.2 synthetic research. The Site cannot submit orders or promote a model.
 
 ## Canonical architecture
 
@@ -113,7 +102,7 @@ The Paper-only learning path is implemented by:
 - app/intelligence/council_training.py
 - scripts/train_atlas_council.py
 
-Training is conservative. Each agent begins at weight 1.0 and does not receive a learned weight until enough settled Paper examples exist. Learned weights are bounded so a small sample cannot dominate the Council.
+Training is conservative. Each agent begins at weight 1.0 and does not receive a learned weight until enough settled Paper examples exist. Learned weights are bounded so a small sample cannot dominate the Council. Profile v2 counts each settled snapshot once and each specialist vote once per snapshot. Conflicting duplicates reject the input.
 
 ## Local API
 
