@@ -144,6 +144,8 @@ class UnifiedDecisionEngine:
         conflict_score: float,
         event_risk_score: float,
         risk_level: str = "LOW",
+        *,
+        normalized_score: bool = False,
     ) -> str:
         """Return BUY/SELL/WAIT while preserving the legacy helper contract."""
         if risk_level == "EXTREME":
@@ -155,7 +157,7 @@ class UnifiedDecisionEngine:
         if confidence < self.ACTION_THRESHOLDS["min_confidence"]:
             return "WAIT"
 
-        if -1.0 <= float(score_100) <= 1.0:
+        if not normalized_score and -1.0 <= float(score_100) <= 1.0:
             if score_100 >= self.ACTION_THRESHOLDS["legacy_buy_directional"]:
                 return "BUY"
             if score_100 <= self.ACTION_THRESHOLDS["legacy_sell_directional"]:
@@ -188,6 +190,7 @@ class UnifiedDecisionEngine:
             data.conflict_score,
             data.event_risk_score,
             risk_level,
+            normalized_score=True,
         )
 
         bias = "BULLISH" if directional_score > 0.05 else "BEARISH" if directional_score < -0.05 else "NEUTRAL"

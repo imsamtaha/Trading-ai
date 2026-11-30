@@ -11,6 +11,10 @@ MODULES = (
     "council.py",
     "council_adapters.py",
     "council_training.py",
+    "council_snapshot.py",
+    "decision/engine.py",
+    "reaction.py",
+    "regime/engine.py",
     "executive.py",
     "nine_seat_council.py",
 )
@@ -31,6 +35,8 @@ def main() -> int:
         with ZipFile(temporary, "w", compression=ZIP_DEFLATED) as archive:
             archive.writestr("app/__init__.py", "")
             archive.writestr("app/intelligence/__init__.py", "")
+            archive.writestr("app/intelligence/decision/__init__.py", "")
+            archive.writestr("app/intelligence/regime/__init__.py", "")
             for module in MODULES:
                 path = f"app/intelligence/{module}"
                 archive.writestr(path, (ROOT / path).read_bytes())
