@@ -195,29 +195,3 @@ Bigdata.com can supply advisory research through the connected ChatGPT tools. No
 Sites lists an older private dashboard prototype with no custom domain attached. The original justai-atlas.online/sam deployment source remains unresolved. This change does not publish over that domain or replace it with the older prototype. Production worker heartbeat, Windows execution, live MLflow endpoint and original website deployment still require verification on the original host.
 
 Implementation status: [v3 research measuring stick](ATLAS_V3_RESEARCH_IMPLEMENTATION.md). This is separate from historical designs and does not activate trading.
-
-
-## Point-in-time PAPER Council evaluation
-
-On Android or Ubuntu, run the built Council zipapp with a local snapshot JSON.
-
-```sh
-python ATLAS_Paper_Council.pyz --snapshot snapshot.json
-```
-
-Supply the following from the same point in time.
-
-| Field | Input |
-| --- | --- |
-| PAPER provenance | `execution_environment` set to `PAPER` and `broker_execution_allowed` set to `false` |
-| Snapshot | `symbol`, unique `snapshot_id`, `as_of` as ISO 8601 with timezone or Unix seconds, and `data_quality` in [0, 1] |
-| Technical and risk | `signal.direction` as LONG, SHORT or WAIT, `signal.confidence` in [0, 1] or (1, 100], and `senior_risk.approved` as a boolean with optional `reason` |
-| Market state | `trend_score`, `momentum_score`, `volume_score`, `risk_sentiment_score` in [-1, 1], plus `volatility_score` and `event_risk_score` in [0, 1] |
-| Optional context | `context` with `macro_score`, `news_score`, `geopolitical_score` and `cross_asset_score` in [-1, 1], and optional `event_state` for the event-intelligence vote |
-| Optional market reaction | `reaction_event.timestamp` and `reaction_event.candles`, each with `close` and its observed close time. Use ISO 8601, Unix milliseconds in `close_time`, or Unix seconds in `timestamp`. |
-
-The report includes the Council and Executive assessments, BUY/SELL/WAIT,
-the risk level, bull/bear/range classification, and the first observed close
-at or after each 15m, 1h, 4h and 24h horizon. Future closes are excluded.
-Reaction outcomes are retrospective evidence. The snapshot command reads only
-the supplied file and produces a PAPER report without creating ledger entries.
