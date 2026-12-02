@@ -6,6 +6,8 @@ Reviewed on 21 October 2026. Current authority is the repository README and impl
 
 The existing Windows monitor supports Council -> Senior Risk -> Executive -> PAPER -> settled-outcome journal -> bounded agent calibration. The demo launcher now enables that existing learning path by default. It still forces ATLAS_LIVE_TRADING=false and ATLAS_ENVIRONMENT=paper. Use -NoCouncilTraining to opt out. This setting applies when the launcher runs; committing it does not restart an already running worker.
 
+The forward-demo launcher also forces dashboard-only mode, disables agent paper execution, and requires an MT5 demo account. The direct Python worker checks the same flags before creating the monitor. Active Council decisions use baseline weights while generated profiles and sizing proposals remain advisory. Any future review that gates promotion requires at least 30 resolved out-of-sample or forward-demo trades and Sam's recorded decision. The five-example profile setting only controls when advisory calibration estimates appear.
+
 The uploaded classifier is installed as atlas_training/train_agent.py. It runs offline walk-forward evaluation with a one-bar embargo and registers an MLflow challenger. --council-report emits atomic evidence for STC-04 (Quant Validator) and STC-09 (Evaluator). A registry champion alias never installs Council weights or an inference adapter. Features and models remain illustrative.
 
 ## Document register
@@ -116,16 +118,16 @@ Senior Risk approval, finite outcome, and valid timestamps are required.
 Identical records count once. Conflicting snapshots prevent the affected
 history from being used.
 
-The PAPER sizing policy can request up to 10% more than a setup's usual risk budget,
+The shadow sizing evaluation can propose up to 10% more than a setup's usual risk budget,
 within the existing strategy mode's prime risk ceiling. Quotes must be
 fresh and the spread must be at most one tenth of the stop distance. The setup must pass the existing trade gates and have at least
 24 comparable settled trades in the prior 180 days, matched on symbol,
 strategy, timeframe and side. Both the earlier period and a later holdout
 must show at least 0.15 R average after a 0.10 R stress per trade and with
 gains capped at 2 R for this check. Earlier-period statistics exclude trades still open
-at the start of the holdout. Sizing falls back to its usual budget if the
-evidence or portfolio headroom is insufficient. The ledger checks portfolio
-limits again under its write lock before opening the PAPER position.
+at the start of the holdout. The worker records an eligible proposal as
+`SHADOW_REVIEW` and opens the PAPER position using its usual budget. The ledger
+checks portfolio limits again under its write lock.
 
 Use the existing training command to prepare a local profile from a
 journal and an optional archive. Daily rollups and public price candles

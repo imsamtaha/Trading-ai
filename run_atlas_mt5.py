@@ -40,6 +40,21 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
+    required_settings = {
+        "ATLAS_LIVE_TRADING": "false",
+        "ATLAS_ENVIRONMENT": "paper",
+        "ATLAS_DASHBOARD_ONLY": "true",
+        "ATLAS_AGENT_PAPER_EXECUTION_ENABLED": "false",
+        "MT5_REQUIRE_DEMO": "true",
+    }
+    unsafe = [
+        f"{name}={required}" for name, required in required_settings.items()
+        if os.getenv(name, "").lower() != required
+    ]
+    if unsafe:
+        print("ATLAS PAPER startup refused. Required settings: " + ", ".join(unsafe))
+        return 2
+
     monitor = AtlasMT5Monitor(
         symbols=_symbols(args.symbols),
         interval=args.interval,
