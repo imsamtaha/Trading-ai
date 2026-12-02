@@ -237,7 +237,6 @@ class AtlasMT5Monitor:
             risk=risk,
             data_quality=1.0,
             quality=quality,
-            agent_profile=self.council_profile,
         )
 
     def _record_council_training_outcome(self, trade: dict[str, Any]) -> dict[str, Any] | None:
@@ -562,10 +561,10 @@ class AtlasMT5Monitor:
                 if raised["approved"] and raised["position_size"] > risk["position_size"]:
                     experiment = {
                         **evidence,
+                        "status": "SHADOW_REVIEW",
                         "base_risk_percent": base_risk_percent,
-                        "approved_risk_percent": raised_risk,
+                        "candidate_risk_percent": raised_risk,
                     }
-                    risk = raised
 
         training_context = None
         if self.council_training_enabled:

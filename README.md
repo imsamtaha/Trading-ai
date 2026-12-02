@@ -25,7 +25,7 @@ Core rules:
 - Executive output is always PAPER and broker_execution_allowed is false.
 - Council training accepts only settled Paper outcomes.
 - Old trades without Council opinion metadata are not used for learning.
-- Agent weights remain at baseline until the minimum sample threshold is reached.
+- Active Council decisions use baseline weights. Learned profiles and sizing proposals are recorded for shadow review.
 
 See docs/ATLAS_STRUCTURE.md for the final repository and runtime structure.
 
@@ -102,7 +102,7 @@ The Paper-only learning path is implemented by:
 - app/intelligence/council_training.py
 - scripts/train_atlas_council.py
 
-Training is conservative. Each agent begins at weight 1.0 and does not receive a learned weight until enough settled Paper examples exist. Learned weights are bounded so a small sample cannot dominate the Council. Profile v2 counts each settled snapshot once and each specialist vote once per snapshot. Conflicting duplicates reject the input.
+Each agent starts at weight 1.0. The trainer can estimate bounded candidate weights once enough settled Paper examples exist. The forward-demo monitor records the candidates for human review and uses baseline weights for decisions. Profile v2 counts each settled snapshot once and each specialist vote once per snapshot. Conflicting duplicates reject the input.
 
 ## Local API
 

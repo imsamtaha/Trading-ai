@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
+import run_atlas_mt5
 from app.intelligence.council_adapters import build_paper_council
 from app.intelligence.paper_memory import SettledPaperSetup
 from app.monitor.atlas_mt5 import AtlasMT5Monitor
@@ -215,7 +216,7 @@ def _archived_trades(*, weak_holdout=False):
 
 
 @pytest.mark.parametrize(("weak_holdout", "applied"), [(False, True), (True, False)])
-def test_archived_paper_memory_only_increases_size_after_positive_holdout(
+def test_archived_paper_memory_only_proposes_larger_size_in_shadow(
     tmp_path, monkeypatch, weak_holdout, applied
 ):
     source = tmp_path / "archive.json"
@@ -244,11 +245,53 @@ def test_archived_paper_memory_only_increases_size_after_positive_holdout(
     assert event["trade_intent"]["broker_execution_allowed"] is False
     trade = event["trade"]
     evidence = trade["training_context"].get("paper_sizing_experiment")
-    assert trade["risk_percent"] == (0.55 if applied else 0.5)
+    assert trade["risk_percent"] == 0.5
     assert bool(evidence) is applied
+    assert trade["position_size"] == pytest.approx(50 / 3)
     if applied:
-        assert trade["position_size"] == pytest.approx(55 / 3)
+        assert evidence["status"] == "SHADOW_REVIEW"
+        assert evidence["candidate_risk_percent"] == 0.55
         assert evidence["holdout_samples"] == 8
+
+
+def test_calibration_profile_does_not_change_active_council_weights(tmp_path, monkeypatch):
+    monitor = _monitor(tmp_path, monkeypatch)
+    monitor.council_profile = {"agents": {"technical": {"weight": 1.5}}}
+    candidate = _candidate()
+    timestamp = datetime.now(timezone.utc).isoformat()
+    risk = {"approved": True}
+    actual = monitor._build_council_gate(
+        timestamp=timestamp, symbol="EURUSD", candidate=candidate,
+        decision=_decision(), risk=risk,
+    )
+    monitor.council_profile = None
+    baseline = monitor._build_council_gate(
+        timestamp=timestamp, symbol="EURUSD", candidate=candidate,
+        decision=_decision(), risk=risk,
+    )
+    assert actual["council"] == baseline["council"]
+    assert actual["trade_intent"]["decision"] == baseline["trade_intent"]["decision"]
+
+
+@pytest.mark.parametrize("flag,value", [
+    ("ATLAS_LIVE_TRADING", "true"),
+    ("ATLAS_ENVIRONMENT", "live"),
+    ("ATLAS_DASHBOARD_ONLY", "false"),
+    ("ATLAS_AGENT_PAPER_EXECUTION_ENABLED", "true"),
+    ("MT5_REQUIRE_DEMO", ""),
+])
+def test_worker_refuses_unsafe_startup(monkeypatch, capsys, flag, value):
+    monkeypatch.setattr("sys.argv", ["run_atlas_mt5.py"])
+    monkeypatch.setenv("ATLAS_LIVE_TRADING", "false")
+    monkeypatch.setenv("ATLAS_ENVIRONMENT", "paper")
+    monkeypatch.setenv("ATLAS_DASHBOARD_ONLY", "true")
+    monkeypatch.setenv("ATLAS_AGENT_PAPER_EXECUTION_ENABLED", "false")
+    monkeypatch.setenv("MT5_REQUIRE_DEMO", "true")
+    monkeypatch.setenv(flag, value)
+    monkeypatch.setattr(run_atlas_mt5, "AtlasMT5Monitor", lambda **_: pytest.fail("Monitor started"))
+
+    assert run_atlas_mt5.main() == 2
+    assert flag in capsys.readouterr().out
 
 
 def test_position_limit_is_checked_under_ledger_lock(tmp_path, monkeypatch):

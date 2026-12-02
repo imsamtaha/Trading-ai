@@ -24,6 +24,9 @@ New-Item -ItemType Directory -Force (Join-Path $projectRoot "data") | Out-Null
 # The forward-demo launcher always forces safe paper mode.
 $env:ATLAS_LIVE_TRADING = "false"
 $env:ATLAS_ENVIRONMENT = "paper"
+$env:ATLAS_DASHBOARD_ONLY = "true"
+$env:ATLAS_AGENT_PAPER_EXECUTION_ENABLED = "false"
+$env:MT5_REQUIRE_DEMO = "true"
 $env:ATLAS_COUNCIL_TRAINING_ENABLED = if ($NoCouncilTraining) { "false" } else { "true" }
 if ($ShadowTraining) { $env:ATLAS_SHADOW_TRAINING_ENABLED = "true" }
 
@@ -33,7 +36,6 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 if (-not $NoDashboard) {
-    $env:ATLAS_DASHBOARD_ONLY = "true"
     $baseUrl = "http://127.0.0.1:$Port"
     $healthy = $false
     try {
