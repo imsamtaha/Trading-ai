@@ -25,6 +25,15 @@ def create_research(directory, *, paired=0, days=0, generated=NOW, selected=0):
         "profit_factor_r": 0.7 if selected else None,
         "mean_selected_r": -1.0 / selected if selected else None,
     }
+    historical = {
+        "samples": 42,
+        "selected": 0,
+        "coverage": 0.0,
+        "brier": 0.24115,
+        "selected_sum_r": 0.0,
+        "profit_factor_r": None,
+        "mean_selected_r": None,
+    }
     experiment = {
         "status": "FROZEN_SHADOW",
         "experiment_id": "frozen-test-123",
@@ -33,7 +42,8 @@ def create_research(directory, *, paired=0, days=0, generated=NOW, selected=0):
         "models": {"baseline": {}, "dense": {}},
         "broker_execution_allowed": False,
         "changes_trade_decision": False,
-        "historical_replay": {"baseline": {"samples": 42, "selected": 0}},
+        "historical_replay": {"baseline": dict(historical), "dense": dict(historical)},
+        "historical_test_ids": [f"holdout-{i}" for i in range(42)],
         "private_token": "never-echo-this",
     }
     comparison = {
@@ -43,6 +53,7 @@ def create_research(directory, *, paired=0, days=0, generated=NOW, selected=0):
         "broker_execution_allowed": False,
         "changes_trade_decision": False,
         "evidence_status": "INSUFFICIENT_FORWARD_DATA",
+        "historical_replay": {"baseline": dict(historical), "dense": dict(historical)},
         "forward": {
             "paired_outcomes": paired, "observed_days": days,
             "net_profit_after_fees": None,
@@ -72,7 +83,7 @@ def test_missing_reports_never_enable_training(tmp_path):
     assert result["broker_execution_allowed"] is False
 
 
-def test_zero_new_forward_outcomes_does_not_inherit_historical_replay(tmp_path):
+def test_historical_test_is_counted_in_results_but_not_forward_gate(tmp_path):
     create_research(tmp_path)
     result = review_paper_quality(tmp_path, now=NOW)
     assert result["status"] == "COLLECT_FORWARD_EVIDENCE"
@@ -81,7 +92,15 @@ def test_zero_new_forward_outcomes_does_not_inherit_historical_replay(tmp_path):
     assert result["forward"]["dense"]["selected"] == 0
     assert "NO_PAIRED_FORWARD_OUTCOMES" in result["reason_codes"]
     assert "ZERO_SELECTED_NO_TRADING_EDGE_EVIDENCE" in result["reason_codes"]
-    assert "42" not in json.dumps(result)
+    assert result["historical"]["test_cases_reported"] == 42
+    assert result["historical"]["paired_scored_reported"] == 42
+    assert result["historical"]["baseline"]["brier"] == 0.24115
+    assert result["historical"]["baseline"]["selected"] == 0
+    assert result["historical"]["counts_as_forward_evidence"] is False
+    assert result["results_total"]["historical_test_cases_reported"] == 42
+    assert result["results_total"]["evaluated_cases_reported"] == 42
+    assert result["results_total"]["forward_review_gate_uses_historical"] is False
+    assert "HISTORICAL_INCLUDED_IN_TOTAL_NOT_FORWARD_GATE" in result["reason_codes"]
 
 
 def test_minimum_review_window_never_promotes_model(tmp_path):
@@ -89,6 +108,8 @@ def test_minimum_review_window_never_promotes_model(tmp_path):
     result = review_paper_quality(tmp_path, now=NOW)
     assert result["status"] == "REVIEW_REQUIRED_NOT_PROMOTED"
     assert result["forward"]["minimum_window_reported_met"] is True
+    assert result["results_total"]["evaluated_cases_reported"] == 142
+    assert result["results_total"]["paired_scored_reported"] == 142
     assert result["automatic_promotion_allowed"] is False
     assert result["uniqueness_independently_verified"] is False
     assert result["commission_verified"] is False
@@ -98,6 +119,44 @@ def test_minimum_review_window_never_promotes_model(tmp_path):
     assert "never-echo-this" not in serialized
     assert "secret-from-comparison" not in serialized
     assert "secret-from-quality" not in serialized
+
+
+def test_combined_102_results_do_not_trigger_forward_promotion_review(tmp_path):
+    create_research(tmp_path, paired=60, days=5, selected=0)
+    result = review_paper_quality(tmp_path, now=NOW)
+    assert result["status"] == "COLLECT_FORWARD_EVIDENCE"
+    assert result["results_total"]["evaluated_cases_reported"] == 102
+    assert result["historical"]["test_cases_reported"] == 42
+    assert result["forward"]["paired_outcomes_reported"] == 60
+    assert result["forward"]["minimum_window_reported_met"] is False
+    assert result["automatic_promotion_allowed"] is False
+
+
+def test_incomplete_historical_report_is_rejected_not_padded(tmp_path):
+    experiment, comparison = create_research(tmp_path)
+    del comparison["historical_replay"]["dense"]
+    save(tmp_path, "density-comparison.json", comparison)
+    assert review_paper_quality(tmp_path, now=NOW)["status"] == "INVALID_EVIDENCE"
+    comparison["historical_replay"] = experiment["historical_replay"]
+    comparison["historical_replay"]["dense"]["samples"] = 41
+    save(tmp_path, "density-comparison.json", comparison)
+    assert review_paper_quality(tmp_path, now=NOW)["status"] == "INVALID_EVIDENCE"
+
+
+def test_historical_holdout_may_exceed_scored_pairs(tmp_path):
+    experiment, comparison = create_research(tmp_path)
+    for report in (experiment["historical_replay"], comparison["historical_replay"]):
+        for model in ("baseline", "dense"):
+            report[model]["samples"] = 37
+            report[model]["selected"] = 0
+    save(tmp_path, "density-experiment.json", experiment)
+    save(tmp_path, "density-comparison.json", comparison)
+    result = review_paper_quality(tmp_path, now=NOW)
+    assert result["historical"]["test_cases_reported"] == 42
+    assert result["historical"]["paired_scored_reported"] == 37
+    assert result["historical"]["unsupported_or_unscored_reported"] == 5
+    assert result["results_total"]["evaluated_cases_reported"] == 42
+    assert result["results_total"]["paired_scored_reported"] == 37
 
 
 def test_five_days_are_required_not_just_trade_count(tmp_path):
