@@ -57,7 +57,15 @@ def run_session(s3: Any, bucket: str, *, now: datetime, request_id: str) -> dict
                 report["status"] = "INVALID_INPUT_SIZE"
             else:
                 # The packaged copy comes from the canonical repository module.
-                from council_training import AtlasCouncilTrainer, PaperTrainingExample, merge_training_examples
+                try:
+                    from council_training import AtlasCouncilTrainer, PaperTrainingExample, merge_training_examples
+                except ModuleNotFoundError as exc:
+                    # Repository tests use the canonical package; Lambda zip uses its copied module.
+                    if exc.name != "council_training":
+                        raise
+                    from app.intelligence.council_training import (
+                        AtlasCouncilTrainer, PaperTrainingExample, merge_training_examples,
+                    )
                 seen = []
                 try:
                     for n, line in enumerate(raw.decode("utf-8-sig").splitlines(), 1):
