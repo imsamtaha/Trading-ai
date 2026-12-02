@@ -34,10 +34,12 @@ the existing research directory (if they exist):
 It verifies a frozen SHADOW experiment, PAPER-only flags, matching experiment
 IDs, chronological timestamps, paired baseline/dense reported counts and
 finite summary metrics. Reports older than 24 hours are marked stale.
-Historical replay is excluded from the forward paired counts. Optional
-quality counts disclose legacy trades without entry evidence and overshot
-simulated stops. Raw trading passwords, account IDs and private ledger data
-are never copied to the review response.
+Historical holdout cases ARE included in the descriptive total of evaluated
+results, while separately displaying paired cases scored by BOTH models.
+Historical results remain excluded from forward-only evidence counts and
+promotion review gates. Optional quality counts disclose legacy trades without
+entry evidence and overshot simulated stops. Raw trading passwords, account
+IDs and private ledger data are never copied to the review response.
 
 The sanitized owner training overview exposes a council_quality_review
 object. Its possible statuses are UNAVAILABLE, INVALID_EVIDENCE,
@@ -89,3 +91,39 @@ change intentionally modifies NEITHER set of risk limits.
 
 No local Windows host state, Council weights, broker account or
 PAPER monitor were changed by this repository-only feature.
+
+## 2 December 2026: historical test now included in Council results
+
+Per owner request, the report and owner dashboard display:
+- historical.test_cases_reported: frozen historical holdout opportunities;
+- historical.paired_scored_reported: historical cases supported by both models;
+- forward.paired_outcomes_reported: newly settled, paired forward PAPER outcomes;
+- results_total.evaluated_cases_reported: historical holdout case count PLUS
+  forward paired outcome count;
+- results_total.paired_scored_reported: paired historical scored PLUS paired
+  forward scored outcome count.
+
+If the frozen manifest lacks historical_test_ids, the evaluator uses only
+the number of historical cases scored by both models and labels that count
+basis explicitly. If the manifest does contain IDs, duplicate or malformed
+IDs and inconsistent model counts are rejected rather than padded.
+Conflicting historical replay content between the experiment and comparison
+is rejected. No identifiers are copied to the browser.
+
+As of the historical October 13 installation check: historical holdout
+reported 42 test cases; new forward paired settled results were zero;
+the descriptive total therefore was 42. Zero predictions were selected
+at threshold 0.8 in that historical holdout. These are historical facts
+from a dated report, NOT a fresh verification of Windows or AWS state.
+
+The combined count is not a pooled return or a count of profitable trades.
+It does not independently prove the historical and forward sets are
+distinct. Do NOT combine historical and forward Brier scores, mean R or
+profit factor, nor claim an out-of-sample improvement based on raw counts.
+The original >=100 forward paired settled outcomes across >=5 distinct
+forward dates remains an initial human-review trigger, still without
+automatic champion/challenger model promotion or trading permission.
+
+The dashboard change requires deployment of the private API and web UI
+on the host and the three private JSON research reports to be available.
+Pulling GitHub code alone does not generate historical or forward results.
