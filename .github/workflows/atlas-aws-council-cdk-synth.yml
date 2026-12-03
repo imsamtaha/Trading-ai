@@ -1,0 +1,47 @@
+name: ATLAS AWS Council CDK synth
+on:
+  pull_request:
+    paths:
+      - 'ops/aws/council-training/**'
+      - '.github/workflows/atlas-aws-council-cdk-synth.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synth-no-deploy:
+    name: Validate private PAPER Council CDK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ops/aws/council-training
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate Python and package canonical research worker
+        run: |
+          python3 prepare_asset.py
+          python3 -m py_compile handler.py .asset/handler.py .asset/council_training.py
+          python3 -m pip install --disable-pip-version-check pytest
+          PYTHONPATH=../../.. python3 -m pytest ../../../tests/test_aws_council_training_sessions.py -q
+      - name: Install CDK and compile
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npm run build
+      - name: Synthesize CloudFormation without deploying anything
+        run: npx cdk synth AtlasCouncilResearchSessions --output cdk.out >/dev/null
+      - name: Export public infrastructure template for review
+        run: |
+          python3 - <<'PY'
+          import base64
+          import pathlib
+          p = pathlib.Path('cdk.out/AtlasCouncilResearchSessions.template.json')
+          assert p.exists(), 'CDK synthesis did not produce a stack template'
+          print('ATLAS_CDK_TEMPLATE_BASE64_BEGIN')
+          print(base64.b64encode(p.read_bytes()).decode('ascii'))
+          print('ATLAS_CDK_TEMPLATE_BASE64_END')
+          PY
