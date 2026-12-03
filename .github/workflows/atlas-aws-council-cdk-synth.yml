@@ -27,7 +27,7 @@ jobs:
           python3 prepare_asset.py
           python3 -m py_compile handler.py .asset/handler.py .asset/council_training.py
           python3 -m pip install --disable-pip-version-check pytest
-          python3 -m pytest ../../../tests/test_aws_council_training_sessions.py -q
+          PYTHONPATH=../../.. python3 -m pytest ../../../tests/test_aws_council_training_sessions.py -q
       - name: Install CDK and compile
         run: |
           npm install --ignore-scripts --no-audit --no-fund
