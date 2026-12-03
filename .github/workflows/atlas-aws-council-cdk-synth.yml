@@ -41,6 +41,11 @@ jobs:
           import pathlib
           p = pathlib.Path('cdk.out/AtlasCouncilResearchSessions.template.json')
           assert p.exists(), 'CDK synthesis did not produce a stack template'
+          import json
+          resources = json.loads(p.read_text())['Resources']
+          lambdas = [r for r in resources.values() if r['Type'] == 'AWS::Lambda::Function']
+          assert len(lambdas) == 1, 'Exactly one scheduled Council Lambda is permitted'
+          assert 'ReservedConcurrentExecutions' not in lambdas[0]['Properties'], 'Must run on Lambda quota 10'
           print('ATLAS_CDK_TEMPLATE_BASE64_BEGIN')
           print(base64.b64encode(p.read_bytes()).decode('ascii'))
           print('ATLAS_CDK_TEMPLATE_BASE64_END')
