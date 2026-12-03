@@ -27,7 +27,6 @@ export class AtlasCouncilTrainingStack extends Stack {
       memorySize: 256,
       timeout: Duration.seconds(60),
       reservedConcurrentExecutions: 1,
-      logRetention: logs.RetentionDays.TWO_WEEKS,
       environment: {
         ATLAS_COUNCIL_BUCKET: bucket.bucketName,
         ATLAS_ENVIRONMENT: "paper",
@@ -36,6 +35,13 @@ export class AtlasCouncilTrainingStack extends Stack {
         ATLAS_REAL_MONEY_EXECUTION: "false",
         ATLAS_AUTO_EXECUTION_ENABLED: "false",
       },
+    });
+    // Use a dedicated log group instead of the CDK log-retention custom
+    // resource, keeping the research stack self-contained and auditable.
+    new logs.LogGroup(this, "CouncilResearchLogs", {
+      logGroupName: `/aws/lambda/${worker.functionName}`,
+      retention: logs.RetentionDays.TWO_WEEKS,
+      removalPolicy: RemovalPolicy.RETAIN,
     });
     bucket.grantRead(worker, "paper/atlas_council_training.jsonl");
     bucket.grantPut(worker, "research/council-training/sessions/*");
