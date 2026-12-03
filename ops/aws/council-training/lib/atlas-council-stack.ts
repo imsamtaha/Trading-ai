@@ -26,7 +26,9 @@ export class AtlasCouncilTrainingStack extends Stack {
       code: lambda.Code.fromAsset(path.join(__dirname, "..", ".asset")),
       memorySize: 256,
       timeout: Duration.seconds(60),
-      reservedConcurrentExecutions: 1,
+      // The daily EventBridge rule is the only trigger. Do not reserve
+      // concurrency: accounts with a Lambda quota of 10 cannot reserve one
+      // while AWS enforces its 10-unit unreserved concurrency minimum.
       environment: {
         ATLAS_COUNCIL_BUCKET: bucket.bucketName,
         ATLAS_ENVIRONMENT: "paper",
