@@ -27,6 +27,16 @@ class TrainingOverviewTests(unittest.TestCase):
         self.assertIsNone(result["portfolio"])
         self.assertIsNone(result["selector"])
         self.assertIn("ledger",result["unavailable"])
+    def test_aws_research_is_unconfigured_and_does_not_block_local_training(self):
+        from unittest.mock import patch
+        import os
+        with patch.dict(os.environ, {"ATLAS_AWS_COUNCIL_RESEARCH_BUCKET": ""}):
+            overview = module.training_overview(self.root)
+        self.assertEqual(overview["aws_council_training"]["status"], "UNCONFIGURED")
+        self.assertIsNone(overview["aws_council_training"]["settled_examples"])
+        self.assertIs(overview["aws_council_training"]["broker_execution_allowed"], False)
+        self.assertIsNone(overview["portfolio"])
+
     def test_unique_closed_future_excluded_and_utc_entries(self):
         rows=[{"id":"one","status":"CLOSED","opened_at":"2026-10-08T22:00:00+00:00","closed_at":"2026-10-08T22:10:00+00:00","symbol":"BTCUSD","r_multiple":2}]
         self.write("atlas_demo_ledger.json",{"closed_trades":rows+rows+[dict(rows[0],id="future",closed_at="2026-10-09T22:10:00+00:00")],"open_positions":[]})
