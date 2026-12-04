@@ -26,6 +26,10 @@ with patch.dict(os.environ,{'ATLAS_OWNER_EMAIL':'owner@example.test'}):
         data=response.json()
         assert data['mode']=='PAPER'
         assert 'open_positions' not in data
+        assert 'aws_council_training' in data
+        assert data['aws_council_training']['broker_execution_allowed'] is False
+        assert 'PrivateResearchBucket' not in str(data)
+
 """
         result=subprocess.run([sys.executable,"-c",code],cwd=root/"runtime/private-api",capture_output=True,text=True,timeout=30)
         self.assertEqual(result.returncode,0,result.stderr)
