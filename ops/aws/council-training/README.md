@@ -63,9 +63,13 @@ against the connected AWS account from this change request.
 4. The worker writes a versioned report to
    `research/council-training/sessions/YYYY/MM/DD/`; never to an active
    Council profile path. No deployment or UI action promotes the model.
-5. A non-secret S3 reporting integration can later be added to the existing
-   **owner-authenticated** `/api/runtime/training` endpoint. Raw S3 objects
-   and account identifiers must not be exposed to browser JavaScript.
+5. The existing **owner-authenticated** `/api/runtime/training`
+   endpoint now supports an optional **sanitized, read-only** AWS status
+   through `ATLAS_AWS_COUNCIL_RESEARCH_BUCKET` and
+   `ATLAS_AWS_COUNCIL_RESEARCH_REGION` on the backend host only.
+   Assign least-privilege read access to the private API role; no raw S3
+   objects, bucket identifiers, secrets or challenger weights reach browsers.
+   This read integration does not deploy an authenticated HTTPS backend.
 
 This challenger training sample floor is **not** the review gate:
 >=100 *paired forward* outcomes across >=5 days are required for initial
