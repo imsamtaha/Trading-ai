@@ -178,6 +178,36 @@ The run registers a challenger and writes the Council review report for STC-04 a
 
 MLflow 3.17.2 is pinned to the tested release. The trainer stores the model with skops and explicitly trusts the in-process fitted `sklearn.tree._tree.Tree` type. [MLflow Model Registry documentation](https://mlflow.org/docs/latest/ml/model-registry/tutorial)
 
+## Quantitative signal study
+
+The [5 December 2026 scikit-learn report](research/ATLAS_scikit-learn_Report.pdf)
+used 18,000 synthetic hourly candles across six instruments. The strongest
+reported classifier had 51.2% holdout accuracy and 0.519 ROC-AUC. Both regressors
+had negative holdout R². The [evidence record](research/scikit-learn-2026-12-05.json)
+records a research-only disposition with no signal or promotion authority.
+
+The offline evaluator implements the report's OHLCV features and five model
+families with a shared chronological 80/20 cutoff, five expanding development
+folds, and purging when the target crosses a split boundary. A training-fold
+majority classifier and mean-return regressor provide baselines. The evaluator
+reports fold and holdout metrics for STC-04 and STC-09. It uses the job's declared
+source, so verify export provenance with the demo account before review.
+
+Prepare a private CSV with `symbol,time,open,high,low,close,volume` columns and
+**closed** H1 candles. Normalize broker aliases to `XAUUSD`, `XAGUSD`, `NATGAS`,
+`EURUSD`, `XRPUSD`, and `SOLUSD`. Convert timestamps to UTC. After installing
+`requirements-training.txt`, run from the repository root:
+
+```sh
+python -m atlas_training.quant_signal_research --csv data/mt5-demo-h1.csv \
+  --source MT5_DEMO_OPERATOR_EXPORT --horizon-hours 1 > data/quant-review-h1.json
+```
+
+The `4` and `24` options measure forward returns over consecutive H1 candles
+for those elapsed hours. Hours spanning gaps are excluded from targets. The
+original report's scripts and dataset were unavailable when recording the
+evidence, so this evaluator is a new implementation of the methodology.
+
 ## Validation
 
 ```sh

@@ -76,6 +76,15 @@ This challenger training sample floor is **not** the review gate:
 human review, and historical holdout cases are counted in descriptive
 Council totals **only**, not as forward evidence. All report data is PAPER.
 
+## Quantitative signal evidence
+
+The [scikit-learn study](../../../docs/council/INDEX.md#quantitative-signal-study)
+and its synthetic research record are stored under
+`research/quant/scikit-learn/2026-12-05/` in the private research bucket.
+Use this prefix for the dated PDF and its JSON evidence manifest. The daily
+worker reads the settled PAPER journal, so archived synthetic OHLCV evidence
+does not count toward its sample floor or model review.
+
 ### AWS dashboard hosting readiness
 
 The repo now has a root `amplify.yml` for the existing Next.js 15

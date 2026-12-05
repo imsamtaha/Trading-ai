@@ -104,6 +104,9 @@ The Paper-only learning path is implemented by:
 
 Each agent starts at weight 1.0. The trainer can estimate bounded candidate weights once enough settled Paper examples exist. The forward-demo monitor records the candidates for human review and uses baseline weights for decisions. Profile v2 counts each settled snapshot once and each specialist vote once per snapshot. Conflicting duplicates reject the input.
 
+See the [quantitative signal study](docs/council/INDEX.md#quantitative-signal-study)
+for the synthetic research report and the offline OHLCV evaluation command.
+
 ## Local API
 
 Create the Python environment, install requirements, then start Uvicorn with live trading disabled and dashboard-only enabled.

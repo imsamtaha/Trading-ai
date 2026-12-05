@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "report_date": "2026-12-05",
+  "source_kind": "SYNTHETIC_OHLCV",
+  "mode": "PAPER_RESEARCH_ONLY",
+  "disposition": "NO_SIGNAL",
+  "demo_data_status": "NO_VERIFIED_EXPORT",
+  "document": "ATLAS_scikit-learn_Report.pdf",
+  "document_sha256": "baf15c79848ad900f600b56cde058f062a1924d689142027a70f8d30fbba8426",
+  "instruments": ["XAUUSD", "XAGUSD", "NATGAS", "EURUSD", "XRPUSD", "SOLUSD"],
+  "bars": 18000,
+  "bar_hours": 1,
+  "best_classifier": {
+    "model": "LogisticRegression",
+    "accuracy": 0.512,
+    "roc_auc": 0.519
+  },
+  "regression_r2": {
+    "Ridge": -0.0012,
+    "RandomForestRegressor": -0.0088
+  },
+  "reviewers": ["STC-04", "STC-09"],
+  "broker_execution_allowed": false,
+  "live_trading_enabled": false,
+  "automatic_promotion_allowed": false
+}
