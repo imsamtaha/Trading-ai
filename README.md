@@ -121,6 +121,21 @@ The public API must not expose private broker telemetry or broker-write permissi
 
 Trading-ai provides the backend, authentication, and Council research. The live ATLAS service has its own source and deployment.
 
+## AWS CLI sign-in
+
+For AWS work from the Atlas Cloud workspace, use the `atlas` CLI profile in `eu-central-1`. This setup requires the workspace-provisioned toolkit at `/workspace/.atlas-aws-toolkit/activate.sh` and AWS CLI v2.32.0 or later. The toolkit is provisioned separately from this repository. If the activation script is missing, restore the toolkit in the workspace before starting sign-in.
+
+```bash
+source /workspace/.atlas-aws-toolkit/activate.sh &&
+  aws login --remote --profile atlas --region eu-central-1
+```
+
+Open the sign-in URL printed by the CLI, complete the browser flow, and follow the terminal prompt. Then verify the signed-in identity from the activated shell.
+
+```bash
+aws sts get-caller-identity --profile atlas --region eu-central-1
+```
+
 ## MT5
 
 MT5 is a separate Windows-side integration boundary.
