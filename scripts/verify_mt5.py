@@ -1,3 +1,4 @@
+import argparse
 from pathlib import Path
 import sys
 
@@ -12,13 +13,17 @@ from app.execution.heartbeat import AtlasHeartbeat
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Verify the MT5 connection.")
+    parser.add_argument("--status-only", action="store_true", help="Keep account details out of the startup output.")
+    args = parser.parse_args()
     result = AtlasHeartbeat().heartbeat()
     print("ATLAS MT5 CONNECTION")
     print("=" * 40)
     print(f"Status: {result['status']}")
     if result["status"] == "connected":
-        for key, value in result["account"].items():
-            print(f"{key}: {value}")
+        if not args.status_only:
+            for key, value in result["account"].items():
+                print(f"{key}: {value}")
         raise SystemExit(0)
 
     print(f"Error: {result.get('error')}")

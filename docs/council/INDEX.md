@@ -79,6 +79,15 @@ From the original project directory with the existing venv, .env and open MT5 DE
 
 Inspect existing worker processes first and stop the old monitor before restarting; do not start a second copy against the same ledger. Keep risk and position limits unchanged. Confirm current heartbeat, unique newly settled examples in data/atlas_council_training.jsonl, and refreshed data/atlas_council_profile.json. No Windows process has been started by this repository change.
 
+For a signed-in FxPro MT5 demo investor session, set `MT5_LOGIN`,
+`MT5_SERVER`, and `MT5_TERMINAL_PATH` privately on the host, leave
+`MT5_PASSWORD` unset or empty, and run
+`./scripts/start_atlas_demo.ps1 -InvestorSession`. Each worker connection
+checks the configured login, server, DEMO mode, and the session's read-only
+trade permission. Broker telemetry alone does not count toward Council
+calibration. The Council still needs settled outcomes from the local PAPER
+ledger.
+
 ## Android and Ubuntu PAPER Council
 
 Build an offline zipapp from a checked-out GitHub revision, using Python 3.10 or newer:

@@ -4,6 +4,7 @@ param(
     [switch]$NoDashboard,
     [switch]$NoCouncilTraining,
     [switch]$ShadowTraining,
+    [switch]$InvestorSession,
     [int]$Port = 8000
 )
 
@@ -27,10 +28,14 @@ $env:ATLAS_ENVIRONMENT = "paper"
 $env:ATLAS_DASHBOARD_ONLY = "true"
 $env:ATLAS_AGENT_PAPER_EXECUTION_ENABLED = "false"
 $env:MT5_REQUIRE_DEMO = "true"
+if ($InvestorSession) {
+    $env:MT5_USE_ACTIVE_SESSION = "true"
+    $env:MT5_REQUIRE_INVESTOR = "true"
+}
 $env:ATLAS_COUNCIL_TRAINING_ENABLED = if ($NoCouncilTraining) { "false" } else { "true" }
 if ($ShadowTraining) { $env:ATLAS_SHADOW_TRAINING_ENABLED = "true" }
 
-& $python scripts\verify_mt5.py
+& $python scripts\verify_mt5.py --status-only
 if ($LASTEXITCODE -ne 0) {
     throw "MT5 is not connected. Keep the MT5 demo terminal open, then check .env values."
 }
