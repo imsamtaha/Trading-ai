@@ -47,7 +47,7 @@ Original Drive references:
 
 ## Historical Council exercise
 
-[BTC/USD, 31 August 2026](exercises/btc-2026-08-31/SESSION.md) contains the original case material, nine seat assignments, response template, facilitator key and arithmetic checks. The case was prepared on 25 October 2026 and is awaiting submissions. The supplied market claims have not been independently verified. The exercise has no settled trade outcome and is excluded from runtime calibration.
+[BTC/USD, 31 August 2026](exercises/btc-2026-08-31/SESSION.md) contains the case material, nine seat assignments, response template, facilitator key, arithmetic checks and a supplemental historical JSON snapshot. The snapshot contains 34 daily price rows and 166 ETF-flow sessions, but it is revised history reviewed later—not a point-in-time archive—and its market sources have not been independently reverified here. The case is prepared and awaiting submissions; it has no settled trade outcome and is excluded from runtime calibration.
 
 ## 29 November 2026 PAPER quality evidence gate
 
