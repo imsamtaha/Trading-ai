@@ -35,6 +35,10 @@ The Council and Executive layers do not own a broker adapter and do not send MT5
 - **Council learning:** settled Paper outcomes support bounded candidate-weight analysis; learned profiles remain in shadow review until explicitly approved.
 - **Operational tooling:** API, dashboard compatibility routes, monitoring, deployment documentation, and regression tests.
 
+## Demo setup profiles
+
+Credential-free setup templates and step-by-step instructions are available in [`demo-setups/`](demo-setups/README.md): MT5 forward-paper monitoring, cTrader demo status (read-only), and local paper-only research. These templates do not enable broker order placement.
+
 ## Claude and Anthropic
 
 ATLAS includes an Anthropic/Claude integration path in the isolated Council pilot under `runtime/council-pilot/`. The pilot uses Claude structured outputs for scoped Market Structure and Macro/News evidence seats; a deterministic Chair requires agreement, and a deterministic Risk Manager independently checks the result.
