@@ -8,6 +8,7 @@ import type { DashboardViewModel } from "@/lib/api/types";
 import { PositionsPanel } from "@/features/trades/positions-panel";
 import { RiskPanel } from "@/features/risk/risk-panel";
 import { ActivityPanel } from "@/features/activity/activity-panel";
+import { AtlasWordmark } from "@/components/brand/atlas-wordmark";
 import styles from "./shield.module.css";
 
 import { commandCenterUrl as site } from "@/lib/navigation";
@@ -52,6 +53,7 @@ export default function DashboardPage() {
 
   return <main className={styles.center} lang={language} dir={ar ? "rtl" : "ltr"}>
     <header className={styles.bar}>
+      <AtlasWordmark />
       <strong lang="en">ATLAS INTELLIGENCE</strong>
       <button onClick={switchLanguage} lang={ar ? "en" : "ar"}>{ar ? "English" : "العربية"}</button>
     </header>
