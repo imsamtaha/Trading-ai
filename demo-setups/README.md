@@ -39,6 +39,10 @@ This profile is a credential checklist, not a cTrader order adapter. The reposit
 3. Run the repository's test suite: `python -m pytest -q`.
 4. Start the API using the repository's documented local command and check `GET /health`.
 
+## Binance setup
+
+Follow [BINANCE_SETUP.md](BINANCE_SETUP.md) for Demo Trading and a separate Live read-only account profile. The templates use `business.samirtaha@gmail.com` only as an account-owner label; API credentials must be created in Binance and stored privately. The Binance adapter and account verification are not implemented by these templates.
+
 ## Credential and safety rules
 
 - Never commit `.env`, broker passwords, API tokens, client secrets, or private account identifiers.
