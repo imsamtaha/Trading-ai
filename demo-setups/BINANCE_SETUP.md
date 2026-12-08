@@ -1,6 +1,6 @@
 # Binance Demo and Live Account Setup
 
-This repository currently provides **credential templates and setup guidance only**. It does not yet contain a Binance adapter, authenticate an account, read balances, or submit Binance orders. Do not treat adding these files as a completed account connection.
+The ATLAS dashboard now includes a **read-only Binance Spot market-data adapter** for public prices, candles, and deterministic technical/structure analysis. It does not authenticate a Binance account, read private balances/positions, or submit orders. The credential templates below are preparation only; they do not prove that a private account is connected.
 
 ## Account label
 

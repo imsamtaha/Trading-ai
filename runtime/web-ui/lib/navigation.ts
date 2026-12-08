@@ -1,4 +1,4 @@
-export const commandCenterUrl = "https://atlas-tiger-shield-command-center.imsamtaha-ai.chatgpt.site/";
+export const commandCenterUrl = "https://justai-atlas.online/";
 
 export const NAV_ITEMS = [
   { key: "dashboard", label: "Dashboard", ar: "لوحة التحكم", href: "/dashboard" },

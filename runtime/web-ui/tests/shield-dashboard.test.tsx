@@ -14,7 +14,7 @@ it("keeps the private account behind sign-in and remembers the workspace languag
   fireEvent.click(screen.getByRole("button", { name: "English" }));
   expect(screen.getByRole("main")).toHaveAttribute("dir", "ltr");
   expect(localStorage.getItem("atlas-dashboard-language")).toBe("en");
-  expect(screen.getByRole("link", { name: "Council training" })).toHaveAttribute("href", "https://atlas-tiger-shield-command-center.imsamtaha-ai.chatgpt.site/#training");
+  expect(screen.getByRole("link", { name: "Council training" })).toHaveAttribute("href", "https://justai-atlas.online/#training");
   expect(screen.queryByText("Open Positions")).toBeNull();
 });
 
