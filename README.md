@@ -115,7 +115,9 @@ ATLAS Council v3 research implementation and activation requirements: [documenta
 
 ## Tiger Shield frontend audit
 
-The Next.js app at `runtime/web-ui` serves `/robots.txt` and `/sitemap.xml`. Private deployments disable indexing by default. For a publicly accessible Next.js deployment, set `ATLAS_PUBLIC_SITE_URL` at build time to its canonical HTTPS origin, with no path. This lists only `/login` and `/subscribe` in the sitemap. Dashboard, admin, connection, and backend paths are excluded from crawling. Access is governed by the deployment's access controls and application authentication.
+The Next.js app at `runtime/web-ui` serves `/robots.txt` and `/sitemap.xml`. By default, `robots.txt` tells crawlers that honor it to skip all paths, and the sitemap is empty. Publicly reachable URLs can still appear in search results if discovered elsewhere. To keep a deployment private, restrict access at the deployment level and require application authentication for protected pages.
+
+For a publicly accessible Next.js deployment, set `ATLAS_PUBLIC_SITE_URL` at build time to its canonical HTTPS origin, with no path. This allows crawling of exactly `/login` and `/subscribe` and lists only those paths in the sitemap.
 
 ## Repository hygiene
 
