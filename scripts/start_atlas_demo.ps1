@@ -4,6 +4,7 @@ param(
     [switch]$NoDashboard,
     [switch]$NoCouncilTraining,
     [switch]$ShadowTraining,
+    [switch]$InvestorSession,
     [int]$Port = 8000
 )
 
@@ -24,16 +25,22 @@ New-Item -ItemType Directory -Force (Join-Path $projectRoot "data") | Out-Null
 # The forward-demo launcher always forces safe paper mode.
 $env:ATLAS_LIVE_TRADING = "false"
 $env:ATLAS_ENVIRONMENT = "paper"
+$env:ATLAS_DASHBOARD_ONLY = "true"
+$env:ATLAS_AGENT_PAPER_EXECUTION_ENABLED = "false"
+$env:MT5_REQUIRE_DEMO = "true"
+if ($InvestorSession) {
+    $env:MT5_USE_ACTIVE_SESSION = "true"
+    $env:MT5_REQUIRE_INVESTOR = "true"
+}
 $env:ATLAS_COUNCIL_TRAINING_ENABLED = if ($NoCouncilTraining) { "false" } else { "true" }
 if ($ShadowTraining) { $env:ATLAS_SHADOW_TRAINING_ENABLED = "true" }
 
-& $python scripts\verify_mt5.py
+& $python scripts\verify_mt5.py --status-only
 if ($LASTEXITCODE -ne 0) {
     throw "MT5 is not connected. Keep the MT5 demo terminal open, then check .env values."
 }
 
 if (-not $NoDashboard) {
-    $env:ATLAS_DASHBOARD_ONLY = "true"
     $baseUrl = "http://127.0.0.1:$Port"
     $healthy = $false
     try {

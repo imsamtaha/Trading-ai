@@ -60,6 +60,12 @@ def quality_review_helper():
     return runpy.run_path(str(ROOT/"app/intelligence/council_quality_review.py"))["review_paper_quality"]
 
 
+@lru_cache(maxsize=1)
+def aws_research_helper():
+    # Isolated server-side reader: S3 credentials and object names never reach users.
+    return runpy.run_path(str(Path(__file__).with_name("aws_council_research.py")))["aws_training_readiness"]
+
+
 def rejection_category(reason):
     s=reason.lower()
     if "concentration" in s: return "CONCENTRATION"
@@ -88,6 +94,15 @@ def training_overview(root=None, now=None):
         result["council_quality_review"] = {
             "status": "UNAVAILABLE", "automatic_promotion_allowed": False,
             "broker_execution_allowed": False, "reason_codes": ["QUALITY_REVIEW_UNAVAILABLE"],
+        }
+    try:
+        result["aws_council_training"] = aws_research_helper()(now=now)
+    except Exception:
+        # Optional AWS integration must not interrupt local PAPER telemetry.
+        result["aws_council_training"] = {
+            "status": "UNAVAILABLE", "input_present": None,
+            "settled_examples": None, "generated_at": None,
+            "automatic_promotion_allowed": False, "broker_execution_allowed": False,
         }
     universe, trainer=helpers()
     ledger=read_json(paper/"atlas_demo_ledger.json")

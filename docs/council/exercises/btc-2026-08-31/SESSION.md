@@ -6,7 +6,7 @@
 
 This package assigns the supplied analysis to the nine exact roles in your Senior Council workbook. It provides individual exercises, response packets, arithmetic checks and a facilitator answer key. It does not claim that nine running agents have consumed it or that any model has learned from it.
 
-The material is a retrospective reviewed on 16 October. Market prices, ETF totals and linked macro announcements are user-supplied claims in this session; the linked sources have not been independently rechecked here. Raw daily candles, daily ETF rows and realized trade outcomes are not attached. Only arithmetic derived from the supplied numbers is independently recomputed below.
+The supplied retrospective was reviewed on 16 October. Its supplementary `source/historical-analysis.json` contains 34 daily price rows and 166 ETF-flow sessions. The history is revised and not a point-in-time archive; its linked market sources have not been independently rechecked here. No realized trade outcome is attached. Only arithmetic derived from supplied numbers is independently recomputed below.
 
 ## Learning objectives
 
@@ -30,7 +30,7 @@ For an actual agent run, give each seat only the original source, common instruc
 
 ## Common instructions
 
-Use only source/btc-usd-original.md as supplied historical case material. Cutoff: 2026-08-31; later source review: 2026-10-16. External claims are supplied, not independently reverified here. Do not use later outcomes, invent candles, fills, probabilities, scores or market observations. Separate observation, inference, scenario and missing evidence. Return JSON matching response-template.json. This is PAPER_CASE_STUDY only. No broker action, runtime-weight change, model promotion or ledger insertion is permitted. Respect the Risk veto and Quant evidence block. Ask for missing evidence rather than loosening gates.
+Use `source/btc-usd-original.md` and `source/historical-analysis.json` only as supplied historical case material. Cutoff: 2026-08-31; later source review: 2026-10-16. The historical rows are revised and are not a point-in-time archive; external claims are supplied, not independently reverified here. Do not present them as live data, use later outcomes, or invent candles, fills, probabilities, scores or market observations. Separate observation, inference, scenario and missing evidence. Return JSON matching response-template.json. This is PAPER_CASE_STUDY only. No broker action, runtime-weight change, model promotion or ledger insertion is permitted. Respect the Risk veto and Quant evidence block. Ask for missing evidence rather than loosening gates.
 
 ## Seat assignments
 
@@ -153,4 +153,4 @@ The observed ATLAS outcome trainer requires settled PAPER outcomes. This narrati
 
 An executable strategy would additionally require raw timestamped inputs, an explicit signal trigger, venue/cost model, exit allocation and horizon, account/portfolio limits, point-in-time evidence, and independently evaluated settled labels.
 
-Files: source/btc-usd-original.md; session.json; nine seat packets; response-template.json; ANSWER_KEY.md; calculations.json; validation.json.
+Files: source/btc-usd-original.md; source/historical-analysis.json (historical attachment, reviewed later); session.json; nine seat packets; response-template.json; ANSWER_KEY.md; calculations.json; validation.json.

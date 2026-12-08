@@ -58,18 +58,22 @@ class AtlasCouncilCoordinator:
         if not snapshot_id:
             raise ValueError("snapshot_id must not be empty")
 
-        items = list(opinions)
+        data_quality = _bounded_score(data_quality, field="data_quality")
+        items: dict[str, AgentOpinion] = {}
+        for opinion in opinions:
+            if opinion.snapshot_id and opinion.snapshot_id != snapshot_id:
+                raise ValueError("All agent opinions must use the current snapshot_id.")
+            previous = items.setdefault(opinion.agent, opinion)
+            if (previous.decision, previous.confidence) != (opinion.decision, opinion.confidence):
+                raise ValueError("Conflicting opinions from the same Council agent.")
         if not items:
             raise ValueError("ATLAS Council requires at least one specialist opinion.")
-        data_quality = _bounded_score(data_quality, field="data_quality")
-        if any(item.snapshot_id and item.snapshot_id != snapshot_id for item in items):
-            raise ValueError("All agent opinions must use the current snapshot_id.")
 
         risk = dict(senior_risk or {})
         risk["assessment"] = str(risk.get("assessment", "UNKNOWN")).upper()
 
         normalized: list[dict[str, Any]] = []
-        for item in items:
+        for item in items.values():
             weight = agent_weight(agent_profile, item.agent)
             calibrated = max(0.0, min(1.0, item.confidence * weight))
             normalized.append(

@@ -1,5 +1,10 @@
 {
   "source_copy_hash_matches": true,
+  "historical_analysis_copy_hash_matches": true,
+  "historical_analysis_sha256": "394489ec8b8c982a9fb439ee8b98b4f7839663573a9953bb9baa272fb7c9a7ed",
+  "historical_price_rows": 34,
+  "historical_etf_sessions": 166,
+  "historical_analysis_is_point_in_time": false,
   "unique_seats": 9,
   "packets_prepared": 9,
   "responses_submitted": 0,

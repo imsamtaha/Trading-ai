@@ -24,3 +24,15 @@ it("uses owner endpoint and rejects unprivileged responses",async()=>{
  expect(f).toHaveBeenCalledWith("/backend/api/runtime/training", expect.objectContaining({credentials:"same-origin",cache:"no-store"}));
  expect(await screen.findByRole("alert")).toHaveTextContent("بيانات التدريب غير متاحة");
 });
+
+it("shows missing AWS PAPER input without treating a research session as forward trades",async()=>{
+ const overview={checked_at:"2026-12-04T16:00:00Z",mode:"PAPER",unavailable:[],portfolio:null,selector:null,agents:[],asset_classes:[],rejections:null,
+  aws_council_training:{status:"NO_INPUT",input_present:false,settled_examples:0,minimum_training_examples:100,generated_at:"2026-12-04T15:00:00Z",last_session_status:"NO_INPUT",stale:false,broker_execution_allowed:false,automatic_promotion_allowed:false}};
+ vi.stubGlobal("fetch",vi.fn(async()=>new Response(JSON.stringify(overview),{status:200})));
+ render(<TrainingPanel language="en"/>);
+ expect(await screen.findByText("Missing PAPER input in AWS")).toBeInTheDocument();
+ expect(screen.getByText("Missing")).toBeInTheDocument();
+ expect(screen.getByText("0 / 100")).toBeInTheDocument();
+ expect(screen.getByText(/sample counts are not added to the preceding totals/)).toBeInTheDocument();
+ expect(screen.getByText(/Broker orders and automatic model promotion remain disabled/)).toBeInTheDocument();
+});

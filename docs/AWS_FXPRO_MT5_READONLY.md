@@ -7,6 +7,22 @@ terminal running on Windows. The status server is GET-only, passwordless
 toward MT5 (attaches to the already signed-in terminal), investor-only,
 and bound to `127.0.0.1`. It does not submit orders.
 
+## Cloud bridge status
+
+On 5 December 2026 the `AtlasFxProMt5DemoBridge` stack in Frankfurt
+(`eu-central-1`) was deployed and the authenticated demo status check
+returned `METAAPI_NOT_CONFIGURED`. To use that bridge, add the correct FxPro
+MT5 DEMO account in MetaApi with investor credentials and set `accountId`,
+`region`, and `token` in the existing `atlas/metaapi/mt5-demo` Secrets
+Manager entry. The bridge verifies the returned platform, account, server
+and demo mode. Use the existing authenticated status route before marking
+the connection active.
+
+Council calibration is independent. The AWS Council research worker reads
+settled PAPER outcomes from the private `paper/atlas_council_training.jsonl`
+object. The validated Windows investor session described below can supply
+market data for a local PAPER worker.
+
 ## 1. Inspect your AWS account from Android/CloudShell
 
 ```bash

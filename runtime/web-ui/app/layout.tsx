@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   icons: {
     icon: "/atlas-logo.webp",
     shortcut: "/atlas-logo.webp",
-    apple: "/atlas-logo.webp",
+    apple: "/apple-touch-icon.png",
   },
   openGraph: {
     title,

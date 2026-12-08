@@ -28,5 +28,9 @@ def test_historical_council_exercise_remains_available(monkeypatch):
     with TestClient(app) as client:
         exercise = client.get("/council/btc-2026-08-31.html")
         assert exercise.status_code == 200
-        assert "Awaiting submissions" in exercise.text
+        assert '<html lang="ar" dir="rtl">' in exercise.text
+        assert "بيانات تاريخية — ليست بيانات سوق مباشرة." in exercise.text
+        assert "78,548.63" in exercise.text
+        assert "لم تُقيّم" in exercise.text
+        assert "historical-analysis.json" in exercise.text
         assert exercise.text.count("<summary>STC-") == 9

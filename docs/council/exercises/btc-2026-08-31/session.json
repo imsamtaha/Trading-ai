@@ -19,6 +19,16 @@
     "realized_outcome_available": false,
     "point_in_time_archive": false
   },
+  "supplemental_analysis": {
+    "path": "source/historical-analysis.json",
+    "sha256": "394489ec8b8c982a9fb439ee8b98b4f7839663573a9953bb9baa272fb7c9a7ed",
+    "mode": "RETROSPECTIVE_REVISED_HISTORY",
+    "ohlcv_rows_available": true,
+    "price_rows": 34,
+    "etf_sessions": 166,
+    "point_in_time_archive": false,
+    "market_sources_reverified": false
+  },
   "seat_definition": {
     "source": "atlas_senior_council.xlsx / Seats & Powers",
     "sha256": "cd111fa19dca8df2ee67deb659ea1900996ca3e35895c2b48ac87b05bd83a351",

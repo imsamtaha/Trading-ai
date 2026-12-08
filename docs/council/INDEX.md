@@ -6,6 +6,8 @@ Reviewed on 21 October 2026. Current authority is the repository README and impl
 
 The existing Windows monitor supports Council -> Senior Risk -> Executive -> PAPER -> settled-outcome journal -> bounded agent calibration. The demo launcher now enables that existing learning path by default. It still forces ATLAS_LIVE_TRADING=false and ATLAS_ENVIRONMENT=paper. Use -NoCouncilTraining to opt out. This setting applies when the launcher runs; committing it does not restart an already running worker.
 
+The forward-demo launcher also forces dashboard-only mode, disables agent paper execution, and requires an MT5 demo account. The direct Python worker checks the same flags before creating the monitor. Active Council decisions use baseline weights while generated profiles and sizing proposals remain advisory. Any future review that gates promotion requires at least 30 resolved out-of-sample or forward-demo trades and Sam's recorded decision. The five-example profile setting only controls when advisory calibration estimates appear.
+
 The uploaded classifier is installed as atlas_training/train_agent.py. It runs offline walk-forward evaluation with a one-bar embargo and registers an MLflow challenger. --council-report emits atomic evidence for STC-04 (Quant Validator) and STC-09 (Evaluator). A registry champion alias never installs Council weights or an inference adapter. Features and models remain illustrative.
 
 ## Document register
@@ -45,7 +47,7 @@ Original Drive references:
 
 ## Historical Council exercise
 
-[BTC/USD, 31 August 2026](exercises/btc-2026-08-31/SESSION.md) contains the original case material, nine seat assignments, response template, facilitator key and arithmetic checks. The case was prepared on 25 October 2026 and is awaiting submissions. The supplied market claims have not been independently verified. The exercise has no settled trade outcome and is excluded from runtime calibration.
+[BTC/USD, 31 August 2026](exercises/btc-2026-08-31/SESSION.md) contains the case material, nine seat assignments, response template, facilitator key, arithmetic checks and a supplemental historical JSON snapshot. The snapshot contains 34 daily price rows and 166 ETF-flow sessions, but it is revised history reviewed later—not a point-in-time archive—and its market sources have not been independently reverified here. The case is prepared and awaiting submissions; it has no settled trade outcome and is excluded from runtime calibration.
 
 ## 29 November 2026 PAPER quality evidence gate
 
@@ -76,6 +78,15 @@ From the original project directory with the existing venv, .env and open MT5 DE
 ```
 
 Inspect existing worker processes first and stop the old monitor before restarting; do not start a second copy against the same ledger. Keep risk and position limits unchanged. Confirm current heartbeat, unique newly settled examples in data/atlas_council_training.jsonl, and refreshed data/atlas_council_profile.json. No Windows process has been started by this repository change.
+
+For a signed-in FxPro MT5 demo investor session, set `MT5_LOGIN`,
+`MT5_SERVER`, and `MT5_TERMINAL_PATH` privately on the host, leave
+`MT5_PASSWORD` unset or empty, and run
+`./scripts/start_atlas_demo.ps1 -InvestorSession`. Each worker connection
+checks the configured login, server, DEMO mode, and the session's read-only
+trade permission. Broker telemetry alone does not count toward Council
+calibration. The Council still needs settled outcomes from the local PAPER
+ledger.
 
 ## Android and Ubuntu PAPER Council
 
@@ -116,16 +127,16 @@ Senior Risk approval, finite outcome, and valid timestamps are required.
 Identical records count once. Conflicting snapshots prevent the affected
 history from being used.
 
-The PAPER sizing policy can request up to 10% more than a setup's usual risk budget,
+The shadow sizing evaluation can propose up to 10% more than a setup's usual risk budget,
 within the existing strategy mode's prime risk ceiling. Quotes must be
 fresh and the spread must be at most one tenth of the stop distance. The setup must pass the existing trade gates and have at least
 24 comparable settled trades in the prior 180 days, matched on symbol,
 strategy, timeframe and side. Both the earlier period and a later holdout
 must show at least 0.15 R average after a 0.10 R stress per trade and with
 gains capped at 2 R for this check. Earlier-period statistics exclude trades still open
-at the start of the holdout. Sizing falls back to its usual budget if the
-evidence or portfolio headroom is insufficient. The ledger checks portfolio
-limits again under its write lock before opening the PAPER position.
+at the start of the holdout. The worker records an eligible proposal as
+`SHADOW_REVIEW` and opens the PAPER position using its usual budget. The ledger
+checks portfolio limits again under its write lock.
 
 Use the existing training command to prepare a local profile from a
 journal and an optional archive. Daily rollups and public price candles
@@ -176,6 +187,36 @@ The run registers a challenger and writes the Council review report for STC-04 a
 
 MLflow 3.17.2 is pinned to the tested release. The trainer stores the model with skops and explicitly trusts the in-process fitted `sklearn.tree._tree.Tree` type. [MLflow Model Registry documentation](https://mlflow.org/docs/latest/ml/model-registry/tutorial)
 
+## Quantitative signal study
+
+The [5 December 2026 scikit-learn report](research/ATLAS_scikit-learn_Report.pdf)
+used 18,000 synthetic hourly candles across six instruments. The strongest
+reported classifier had 51.2% holdout accuracy and 0.519 ROC-AUC. Both regressors
+had negative holdout R². The [evidence record](research/scikit-learn-2026-12-05.json)
+records a research-only disposition with no signal or promotion authority.
+
+The offline evaluator implements the report's OHLCV features and five model
+families with a shared chronological 80/20 cutoff, five expanding development
+folds, and purging when the target crosses a split boundary. A training-fold
+majority classifier and mean-return regressor provide baselines. The evaluator
+reports fold and holdout metrics for STC-04 and STC-09. It uses the job's declared
+source, so verify export provenance with the demo account before review.
+
+Prepare a private CSV with `symbol,time,open,high,low,close,volume` columns and
+**closed** H1 candles. Normalize broker aliases to `XAUUSD`, `XAGUSD`, `NATGAS`,
+`EURUSD`, `XRPUSD`, and `SOLUSD`. Convert timestamps to UTC. After installing
+`requirements-training.txt`, run from the repository root:
+
+```sh
+python -m atlas_training.quant_signal_research --csv data/mt5-demo-h1.csv \
+  --source MT5_DEMO_OPERATOR_EXPORT --horizon-hours 1 > data/quant-review-h1.json
+```
+
+The `4` and `24` options measure forward returns over consecutive H1 candles
+for those elapsed hours. Hours spanning gaps are excluded from targets. The
+original report's scripts and dataset were unavailable when recording the
+evidence, so this evaluator is a new implementation of the methodology.
+
 ## Validation
 
 ```sh
@@ -195,29 +236,3 @@ Bigdata.com can supply advisory research through the connected ChatGPT tools. No
 Sites lists an older private dashboard prototype with no custom domain attached. The original justai-atlas.online/sam deployment source remains unresolved. This change does not publish over that domain or replace it with the older prototype. Production worker heartbeat, Windows execution, live MLflow endpoint and original website deployment still require verification on the original host.
 
 Implementation status: [v3 research measuring stick](ATLAS_V3_RESEARCH_IMPLEMENTATION.md). This is separate from historical designs and does not activate trading.
-
-
-## Point-in-time PAPER Council evaluation
-
-On Android or Ubuntu, run the built Council zipapp with a local snapshot JSON.
-
-```sh
-python ATLAS_Paper_Council.pyz --snapshot snapshot.json
-```
-
-Supply the following from the same point in time.
-
-| Field | Input |
-| --- | --- |
-| PAPER provenance | `execution_environment` set to `PAPER` and `broker_execution_allowed` set to `false` |
-| Snapshot | `symbol`, unique `snapshot_id`, `as_of` as ISO 8601 with timezone or Unix seconds, and `data_quality` in [0, 1] |
-| Technical and risk | `signal.direction` as LONG, SHORT or WAIT, `signal.confidence` in [0, 1] or (1, 100], and `senior_risk.approved` as a boolean with optional `reason` |
-| Market state | `trend_score`, `momentum_score`, `volume_score`, `risk_sentiment_score` in [-1, 1], plus `volatility_score` and `event_risk_score` in [0, 1] |
-| Optional context | `context` with `macro_score`, `news_score`, `geopolitical_score` and `cross_asset_score` in [-1, 1], and optional `event_state` for the event-intelligence vote |
-| Optional market reaction | `reaction_event.timestamp` and `reaction_event.candles`, each with `close` and its observed close time. Use ISO 8601, Unix milliseconds in `close_time`, or Unix seconds in `timestamp`. |
-
-The report includes the Council and Executive assessments, BUY/SELL/WAIT,
-the risk level, bull/bear/range classification, and the first observed close
-at or after each 15m, 1h, 4h and 24h horizon. Future closes are excluded.
-Reaction outcomes are retrospective evidence. The snapshot command reads only
-the supplied file and produces a PAPER report without creating ledger entries.

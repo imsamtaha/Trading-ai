@@ -83,6 +83,62 @@ def _stats(value: object, paired: int) -> dict[str, Any] | None:
     return result
 
 
+def _historical_evidence(
+    experiment: Mapping[str, Any], comparison: Mapping[str, Any],
+) -> tuple[dict[str, Any] | None, str | None]:
+    """Count historical holdout cases, separately from scored and forward pairs."""
+    primary = experiment.get("historical_replay")
+    secondary = comparison.get("historical_replay")
+    if primary is None and secondary is None:
+        return None, None
+    if primary is not None and secondary is not None and primary != secondary:
+        return None, "HISTORICAL_REPLAY_MISMATCH"
+    replay = primary if primary is not None else secondary
+    if not isinstance(replay, Mapping):
+        return None, "HISTORICAL_REPLAY_INVALID"
+    baseline_raw, dense_raw = replay.get("baseline"), replay.get("dense")
+    if not isinstance(baseline_raw, Mapping) or not isinstance(dense_raw, Mapping):
+        return None, "HISTORICAL_REPLAY_INVALID"
+    baseline_n = _count(baseline_raw.get("samples"))
+    dense_n = _count(dense_raw.get("samples"))
+    if baseline_n is None or dense_n != baseline_n:
+        return None, "HISTORICAL_REPLAY_INVALID"
+    baseline = _stats(baseline_raw, baseline_n)
+    dense = _stats(dense_raw, baseline_n)
+    if baseline is None or dense is None:
+        return None, "HISTORICAL_REPLAY_INVALID"
+
+    # The historical test may contain unsupported symbol/strategy pairs.
+    # Count all test cases separately from the subset scored by both models.
+    ids = experiment.get("historical_test_ids")
+    if ids is None:
+        cases = baseline_n
+        basis = "PAIRED_SUPPORTED_COUNT_ONLY"
+    else:
+        if (
+            not isinstance(ids, list)
+            or any(not isinstance(item, str) or not item for item in ids)
+            or len(set(ids)) != len(ids)
+            or len(ids) < baseline_n
+        ):
+            return None, "HISTORICAL_HOLDOUT_IDS_INVALID"
+        cases = len(ids)
+        basis = "FROZEN_HOLDOUT_IDS"
+    if cases > 10_000_000:
+        return None, "HISTORICAL_HOLDOUT_IDS_INVALID"
+    return {
+        "source": "EXPLORATORY_HISTORICAL_HOLDOUT",
+        "counted_in_total": True,
+        "counts_as_forward_evidence": False,
+        "test_cases_reported": cases,
+        "count_basis": basis,
+        "paired_scored_reported": baseline_n,
+        "unsupported_or_unscored_reported": cases - baseline_n,
+        "baseline": baseline,
+        "dense": dense,
+    }, None
+
+
 def review_paper_quality(directory: str | Path, *, now: datetime | None = None) -> dict[str, Any]:
     """Read privacy-safe aggregates for owner review, *never* model activation."""
     current = now or datetime.now(timezone.utc)
@@ -103,6 +159,8 @@ def review_paper_quality(directory: str | Path, *, now: datetime | None = None) 
         "generated_at": None,
         "experiment_id": None,
         "forward": None,
+        "historical": None,
+        "results_total": None,
         "quality": None,
         "reason_codes": [],
     }
@@ -152,6 +210,26 @@ def review_paper_quality(directory: str | Path, *, now: datetime | None = None) 
         output.update(status="INVALID_EVIDENCE", reason_codes=["UNVERIFIED_NET_PROFIT_FIELD"])
         return output
 
+    historical, historical_error = _historical_evidence(experiment, comparison)
+    if historical_error is not None:
+        output.update(status="INVALID_EVIDENCE", reason_codes=[historical_error])
+        return output
+    historical_cases = historical["test_cases_reported"] if historical is not None else 0
+    historical_scored = historical["paired_scored_reported"] if historical is not None else 0
+    output["historical"] = historical
+    # A descriptive count only: holdout opportunities and forward settled
+    # outcomes have different eligibility. No pooled performance calculation.
+    output["results_total"] = {
+        "historical_test_cases_reported": historical_cases,
+        "historical_paired_scored_reported": historical_scored,
+        "forward_paired_outcomes_reported": paired,
+        "evaluated_cases_reported": historical_cases + paired,
+        "paired_scored_reported": historical_scored + paired,
+        "counting_method": "HISTORICAL_PLUS_FORWARD_DESCRIPTIVE_ONLY",
+        "pooled_performance_metrics": None,
+        "unique_across_slices_independently_verified": False,
+        "forward_review_gate_uses_historical": False,
+    }
     output["experiment_id"] = eid
     output["generated_at"] = generated.isoformat()
     output["forward"] = {
@@ -181,6 +259,8 @@ def review_paper_quality(directory: str | Path, *, now: datetime | None = None) 
             }
             output["commission_verified"] = quality.get("commission_verified") is True
     reasons = ["FORWARD_TRADE_IDS_NOT_INDEPENDENTLY_VERIFIED", "FEES_AND_SLIPPAGE_UNVERIFIED"]
+    if historical is not None:
+        reasons.append("HISTORICAL_INCLUDED_IN_TOTAL_NOT_FORWARD_GATE")
     if not paired:
         reasons.append("NO_PAIRED_FORWARD_OUTCOMES")
     if not (paired >= MIN_PAIRED and days >= MIN_DAYS):

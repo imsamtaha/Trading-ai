@@ -1,5 +1,4 @@
 from datetime import datetime, timezone
-from math import isfinite
 
 
 class MarketReactionEngine:
@@ -11,77 +10,197 @@ class MarketReactionEngine:
         "24h": 24 * 60 * 60,
     }
 
-    @staticmethod
-    def timestamp_seconds(value, *, milliseconds=False):
-        """Parse Unix seconds (or explicit milliseconds) and ISO-8601 UTC instants."""
-        if isinstance(value, (int, float)) and not isinstance(value, bool):
-            result = value / 1000 if milliseconds else float(value)
-        else:
-            text = str(value)
-            dt = datetime.fromisoformat(text[:-1] + "+00:00" if text.endswith("Z") else text)
-            result = dt.replace(tzinfo=dt.tzinfo or timezone.utc).timestamp()
-        if not isfinite(result):
-            raise ValueError("Timestamp must be finite")
-        return result
+    def _timestamp(self, value):
+        if isinstance(value, (int, float)):
+            return float(value)
 
-    def analyze(self, event_timestamp, candles, *, as_of=None):
-        """Measure event reactions, optionally using only closes observable by as_of.
+        text = str(value)
 
-        Point-in-time evaluation requires close_time (numeric milliseconds) or
-        timestamp (numeric seconds). Open times alone do not establish that a
-        candle close was available. Legacy callers can still supply open_time.
-        """
-        if not candles:
-            return {"status": "NO_DATA"}
+        if text.endswith("Z"):
+            text = text[:-1] + "+00:00"
 
-        event = self.timestamp_seconds(event_timestamp)
-        cutoff = self.timestamp_seconds(as_of) if as_of is not None else None
-        if cutoff is not None and event > cutoff:
-            return {"status": "EVENT_AFTER_SNAPSHOT"}
+        dt = datetime.fromisoformat(text)
 
-        observations = []
-        time_fields = ("open_time", "close_time", "timestamp") if cutoff is None else ("close_time", "timestamp")
+        if dt.tzinfo is None:
+            dt = dt.replace(
+                tzinfo=timezone.utc
+            )
+
+        return dt.timestamp()
+
+    def _nearest_index(
+        self,
+        candles,
+        event_timestamp,
+    ):
+        target = self._timestamp(
+            event_timestamp
+        )
+
+        best_index = None
+        best_distance = None
+
         for index, candle in enumerate(candles):
-            for field in time_fields:
-                value = candle.get(field)
-                if value is None:
-                    continue
-                recorded = self.timestamp_seconds(value, milliseconds=field != "timestamp")
-                if cutoff is None or recorded <= cutoff:
-                    price = float(candle["close"])
-                    if isfinite(price):
-                        observations.append((recorded, index, price))
-                break
-        observations.sort()
 
-        if cutoff is None:
-            baseline = min(observations, key=lambda bar: (abs(bar[0] - event), bar[1]), default=None)
-        else:
-            baseline = next((bar for bar in reversed(observations) if bar[0] <= event), None)
-        if baseline is None:
-            return {"status": "EVENT_NOT_FOUND"}
+            candle_time = (
+                candle.get("open_time")
+            )
 
-        baseline_time, baseline_index, event_price = baseline
-        horizon_start = event if cutoff is not None else baseline_time
+            if candle_time is None:
+                candle_time = candle.get(
+                    "timestamp"
+                )
+
+            if candle_time is None:
+                continue
+
+            if isinstance(
+                candle_time,
+                (int, float),
+            ):
+                candle_timestamp = (
+                    candle_time / 1000
+                )
+
+            else:
+                candle_timestamp = (
+                    self._timestamp(
+                        candle_time
+                    )
+                )
+
+            distance = abs(
+                candle_timestamp - target
+            )
+
+            if (
+                best_distance is None
+                or distance < best_distance
+            ):
+                best_distance = distance
+                best_index = index
+
+        return best_index
+
+    def _price_at_or_after(
+        self,
+        candles,
+        start_index,
+        seconds,
+    ):
+        if start_index is None:
+            return None
+
+        start_candle = candles[
+            start_index
+        ]
+
+        start_time = (
+            start_candle["open_time"]
+            / 1000
+        )
+
+        target_time = (
+            start_time + seconds
+        )
+
+        for candle in candles[
+            start_index:
+        ]:
+
+            candle_time = (
+                candle["open_time"]
+                / 1000
+            )
+
+            if candle_time >= target_time:
+                return float(
+                    candle["close"]
+                )
+
+        return None
+
+    def _reaction(
+        self,
+        event_price,
+        future_price,
+    ):
+        if (
+            event_price is None
+            or future_price is None
+        ):
+            return None
+
+        if event_price == 0:
+            return None
+
+        return (
+            (
+                future_price
+                - event_price
+            )
+            / event_price
+        ) * 100
+
+    def analyze(
+        self,
+        event_timestamp,
+        candles,
+    ):
+        if not candles:
+            return {
+                "status": "NO_DATA"
+            }
+
+        index = self._nearest_index(
+            candles,
+            event_timestamp,
+        )
+
+        if index is None:
+            return {
+                "status": "EVENT_NOT_FOUND"
+            }
+
+        event_price = float(
+            candles[index]["close"]
+        )
+
         reactions = {}
-        for name, seconds in self.HORIZONS.items():
-            target = horizon_start + seconds
-            close = next((bar for bar in observations if bar[0] >= target), None)
-            price = close[2] if close else None
+
+        for name, seconds in (
+            self.HORIZONS.items()
+        ):
+
+            future_price = (
+                self._price_at_or_after(
+                    candles,
+                    index,
+                    seconds,
+                )
+            )
+
             reactions[name] = {
-                "price": price,
+                "price": future_price,
                 "return_percent": (
-                    round((price - event_price) / event_price * 100, 4)
-                    if price is not None and event_price != 0 else None
+                    None
+                    if future_price is None
+                    else round(
+                        self._reaction(
+                            event_price,
+                            future_price,
+                        ),
+                        4,
+                    )
                 ),
             }
-            if cutoff is not None:
-                reactions[name]["observed_at_unix"] = close[0] if close else None
 
         return {
             "status": "OK",
-            "event_timestamp": event_timestamp,
-            "event_candle_index": baseline_index,
+            "event_timestamp": (
+                event_timestamp
+            ),
+            "event_candle_index": index,
             "event_price": event_price,
             "reactions": reactions,
         }

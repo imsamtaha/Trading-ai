@@ -58,6 +58,12 @@ class MT5Broker:
 
     def connect(self) -> dict[str, Any]:
         self._require_active_connection()
+        require_investor = os.getenv("MT5_REQUIRE_INVESTOR", "false").strip().lower() == "true"
+        if require_investor and (
+            not self.config.use_active_session or not self.config.dry_run or self.config.password
+            or not self.config.login or not self.config.server or not self.config.terminal_path
+        ):
+            raise MT5ExecutionError("Investor mode requires a dedicated, signed-in MT5 demo terminal and its expected identity.")
         if mt5 is None:
             raise MT5ExecutionError(
                 "MetaTrader5 package is unavailable. Run ATLAS execution on Windows."
@@ -80,7 +86,15 @@ class MT5Broker:
             mt5.shutdown()
             raise MT5ExecutionError(f"MT5 account unavailable: {code}")
 
-        if os.getenv("MT5_REQUIRE_DEMO", "false").lower() == "true":
+        if require_investor:
+            expected = {"login": self.config.login, "server": self.config.server, "trade_mode": mt5.ACCOUNT_TRADE_MODE_DEMO}
+            try:
+                if self.account_identity(account) != expected or getattr(account, "trade_allowed", None) is not False:
+                    raise MT5ExecutionError("The configured read-only MT5 demo account is not active.")
+            except MT5ExecutionError:
+                mt5.shutdown()
+                raise
+        elif os.getenv("MT5_REQUIRE_DEMO", "false").lower() == "true":
             if (getattr(account, "trade_mode", None) != mt5.ACCOUNT_TRADE_MODE_DEMO
                     or (not self.config.use_active_session and self.config.login and int(account.login) != self.config.login)
                     or (not self.config.use_active_session and self.config.server and account.server != self.config.server)):

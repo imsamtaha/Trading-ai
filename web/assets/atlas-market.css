@@ -218,3 +218,57 @@ html:not([data-theme="light"]) .atlas-depth-page :is(.analysis-module-label, .st
 html:not([data-theme="light"]) .atlas-depth-page :is(.atlas-hub-nav a, .quiet, .text-link):hover {
   color: var(--atlas-blue);
 }
+
+
+/* Historical Council research summary; scoped so other ATLAS surfaces are unchanged. */
+.atlas-case .case-warning,
+.atlas-case .case-caution {
+  margin: 1.1rem 0;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--atlas-amber-deep);
+  border-inline-start: 4px solid var(--atlas-amber);
+  border-radius: .75rem;
+  background: #35250f;
+  color: var(--atlas-silver);
+}
+.atlas-case .case-warning strong { display: block; margin-bottom: .3rem; color: var(--atlas-amber); }
+.atlas-case .case-intro { font-size: 1.05rem; }
+.atlas-case .case-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: .75rem;
+  margin: 1rem 0;
+}
+.atlas-case .case-card {
+  display: grid;
+  gap: .28rem;
+  padding: 1rem;
+  border: 1px solid var(--atlas-edge);
+  border-radius: .85rem;
+  background: var(--atlas-navy);
+}
+.atlas-case .case-card span,
+.atlas-case .case-card small { color: var(--atlas-muted); }
+.atlas-case .case-card strong { color: var(--atlas-amber); font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.atlas-case .case-table-wrap { overflow-x: auto; margin: .8rem 0 1rem; border: 1px solid var(--atlas-edge); border-radius: .75rem; }
+.atlas-case table { width: 100%; border-collapse: collapse; min-width: 36rem; background: #0b1b34; }
+.atlas-case caption { padding: .7rem; color: var(--atlas-muted); text-align: start; }
+.atlas-case th,
+.atlas-case td { padding: .7rem .8rem; border-top: 1px solid var(--atlas-edge); text-align: start; vertical-align: top; }
+.atlas-case thead th { color: var(--atlas-amber); background: #102442; }
+.atlas-case td { font-variant-numeric: tabular-nums; }
+.atlas-case .case-roles { display: grid; gap: .5rem; }
+.atlas-case .case-status { padding: .8rem 1rem; border: 1px solid var(--atlas-blue); border-radius: .7rem; color: var(--atlas-silver); background: #0b203a; }
+.atlas-case ul { padding-inline-start: 1.35rem; }
+.atlas-case li::marker { color: var(--atlas-amber); }
+html[data-theme="light"] .atlas-case .case-warning,
+html[data-theme="light"] .atlas-case .case-caution { background: #fff5df; color: #31230f; }
+html[data-theme="light"] .atlas-case .case-card,
+html[data-theme="light"] .atlas-case table { background: #f8fbff; }
+html[data-theme="light"] .atlas-case thead th { background: #e8f1fb; }
+@media (max-width: 650px) {
+  .atlas-case { padding: 1rem; }
+  .atlas-case .case-table-wrap { margin-inline: -.15rem; }
+  .atlas-case th,
+  .atlas-case td { padding: .6rem; }
+}
