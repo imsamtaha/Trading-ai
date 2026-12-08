@@ -21,10 +21,10 @@ describe("ATLAS navigation", () => {
     const desktop = screen.getByTestId("desktop-sidebar");
     const mobile = screen.getByTestId("mobile-nav");
     expect(within(desktop).getByRole("link", { name: "لوحة التحكم" })).toHaveAttribute("href", "/dashboard");
-    expect(within(desktop).getByRole("link", { name: "التداول الورقي" })).toHaveAttribute("href", "https://atlas-tiger-shield-command-center.imsamtaha-ai.chatgpt.site/#trader");
+    expect(within(desktop).getByRole("link", { name: "التداول الورقي" })).toHaveAttribute("href", "https://justai-atlas.online/#trader");
     expect(within(desktop).queryByRole("link", { name: "Dashboard" })).not.toBeInTheDocument();
-    expect(within(mobile).getByRole("link", { name: "الأسواق" })).toHaveAttribute("href", "https://atlas-tiger-shield-command-center.imsamtaha-ai.chatgpt.site/#market");
-    expect(within(mobile).getByRole("link", { name: "مجلس تايتن" })).toHaveAttribute("href", "https://atlas-tiger-shield-command-center.imsamtaha-ai.chatgpt.site/titan/");
+    expect(within(mobile).getByRole("link", { name: "الأسواق" })).toHaveAttribute("href", "https://justai-atlas.online/#market");
+    expect(within(mobile).getByRole("link", { name: "مجلس تايتن" })).toHaveAttribute("href", "https://justai-atlas.online/titan/");
     expect(within(mobile).queryByRole("link", { name: "Markets" })).not.toBeInTheDocument();
     expect(mobile).toHaveAttribute("dir", "rtl");
   });
