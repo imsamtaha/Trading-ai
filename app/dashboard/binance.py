@@ -13,7 +13,7 @@ from app.analysis.structure import analyze_structure
 from app.strategies.signal import generate_signal
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard", "binance"])
-_SYMBOL = re.compile(r"^[A-Z0-9]{5,20}USDT$")
+_SYMBOL = re.compile(r"^[A-Z0-9]{2,16}USDT$")
 _INTERVALS = {"5m", "15m", "30m", "1h", "4h", "1d"}
 _DEFAULT_SYMBOLS = ("BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT", "ADAUSDT")
 
