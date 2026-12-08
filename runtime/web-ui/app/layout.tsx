@@ -2,15 +2,16 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { OfflineReady } from "./offline-ready";
 import { VisitTracker } from "./visit-tracker";
-
 import { siteOrigin } from "@/lib/public-site";
-const title = "ATLAS THE ULTIMATE";
-const description = "ATLAS AI trading intelligence and risk-control workspace — paper-first, Council-verified market analysis.";
+
+const title = "ATLAS INTELLIGENCE";
+const description = "ATLAS AI market intelligence, Binance market analysis, Council research and paper-first risk controls.";
 const ogImage = "/atlas-the-ultimate.webp";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
-  title: { default: title, template: "%s · ATLAS" },
+  alternates: { canonical: siteOrigin },
+  title: { default: title, template: "%s · ATLAS INTELLIGENCE" },
   description,
   icons: {
     icon: "/atlas-logo.webp",
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
     title,
     description,
     url: siteOrigin,
-    siteName: "ATLAS",
+    siteName: "ATLAS INTELLIGENCE",
     images: [{ url: ogImage, width: 2172, height: 724, alt: "ATLAS Tiger Shield" }],
     type: "website",
   },
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
     description,
     images: [ogImage],
   },
-  robots: { index: false, follow: false },
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
