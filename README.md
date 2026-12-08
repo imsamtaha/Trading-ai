@@ -111,6 +111,14 @@ node --test tests/test_demo_model.cjs
 
 ATLAS provides market intelligence, risk controls, Paper simulation, monitoring, and decision-support context. It does not guarantee outcomes. Synthetic research, historical evaluations, and simulated results must remain clearly labeled and must not be presented as live performance.
 
+ATLAS Council v3 research implementation and activation requirements: [documentation](docs/council/ATLAS_V3_RESEARCH_IMPLEMENTATION.md).
+
+## Tiger Shield frontend audit
+
+The Next.js app at `runtime/web-ui` serves `/robots.txt` and `/sitemap.xml`. By default, `robots.txt` tells crawlers that honor it to skip all paths, and the sitemap is empty. Publicly reachable URLs can still appear in search results if discovered elsewhere. To keep a deployment private, restrict access at the deployment level and require application authentication for protected pages.
+
+For a publicly accessible Next.js deployment, set `ATLAS_PUBLIC_SITE_URL` at build time to its canonical HTTPS origin, with no path. This allows crawling of exactly `/login` and `/subscribe` and lists only those paths in the sitemap.
+
 ## Repository hygiene
 
 Do not commit secrets, `.env` files, local databases, runtime data, logs, caches, generated build output, or backup/temp artifacts. Preserve Supabase migration history.
