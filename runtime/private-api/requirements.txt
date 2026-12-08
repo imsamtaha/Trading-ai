@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+requests
+numpy
+python-dotenv
+boto3>=1.35,<2
+openai
+openai-agents
+PyYAML
+pytest
+httpx>=0.28,<1
+MetaTrader5; sys_platform == "win32"

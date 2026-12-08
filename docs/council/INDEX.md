@@ -6,6 +6,8 @@ Reviewed on 21 October 2026. Current authority is the repository README and impl
 
 The existing Windows monitor supports Council -> Senior Risk -> Executive -> PAPER -> settled-outcome journal -> bounded agent calibration. The demo launcher now enables that existing learning path by default. It still forces ATLAS_LIVE_TRADING=false and ATLAS_ENVIRONMENT=paper. Use -NoCouncilTraining to opt out. This setting applies when the launcher runs; committing it does not restart an already running worker.
 
+The forward-demo launcher also forces dashboard-only mode, disables agent paper execution, and requires an MT5 demo account. The direct Python worker checks the same flags before creating the monitor. Active Council decisions use baseline weights while generated profiles and sizing proposals remain advisory. Any future review that gates promotion requires at least 30 resolved out-of-sample or forward-demo trades and Sam's recorded decision. The five-example profile setting only controls when advisory calibration estimates appear.
+
 The uploaded classifier is installed as atlas_training/train_agent.py. It runs offline walk-forward evaluation with a one-bar embargo and registers an MLflow challenger. --council-report emits atomic evidence for STC-04 (Quant Validator) and STC-09 (Evaluator). A registry champion alias never installs Council weights or an inference adapter. Features and models remain illustrative.
 
 ## Document register
@@ -27,6 +29,7 @@ The uploaded classifier is installed as atlas_training/train_agent.py. It runs o
 | sources/ATLAS_Realtime_Agent_Council_v2.1.md | Full realtime Council specification | Historical proposed design |
 | sources/ATLAS_Council_v3_Edge_First.md | Expected value and cost-aware research | Historical proposed design |
 | sources/ATLAS-Paper-Quality-Training-Plan-20261013.md | Dated PAPER evaluation and training plan | Historical evidence dated 13 October |
+| PAPER_QUALITY_REVIEW_20261129.md | Read-only Council density quality review and forward-evidence gate | Implemented evidence reader, no promotion |
 
 The v2.1 and v3 documents discuss live modes and alternative architectures. They are preserved without applying their proposed permissions. Their inclusion does not activate broker execution or prove their features are installed. Old deployment status and old performance reports are dated records, not current heartbeat evidence.
 
@@ -41,6 +44,24 @@ Original Drive references:
 - Training quality plan: https://drive.google.com/file/d/1POO3L5OlltvB6bRS0V-qyB0mVPpRk1QN/view
 - Council overview PDF: https://drive.google.com/file/d/1WnLDXpIUbpoS6pkQAQYw1GU7Osmevj1u/view
 - Earlier design: https://drive.google.com/file/d/1MmXxR-3qkgaBwQQqhHW5-PwGSVFEBsqE/view
+
+## Historical Council exercise
+
+[BTC/USD, 31 August 2026](exercises/btc-2026-08-31/SESSION.md) contains the case material, nine seat assignments, response template, facilitator key, arithmetic checks and a supplemental historical JSON snapshot. The snapshot contains 34 daily price rows and 166 ETF-flow sessions, but it is revised history reviewed later—not a point-in-time archive—and its market sources have not been independently reverified here. The case is prepared and awaiting submissions; it has no settled trade outcome and is excluded from runtime calibration.
+
+## 29 November 2026 PAPER quality evidence gate
+
+The research branch codex/paper-quality-density-20261013 contains the historical
+quality-card/density experiment writer but has diverged from main. It has NOT
+been merged wholesale. The current main Council now exposes a read-only
+council_quality_review aggregate on the private owner training overview when
+the three private research reports exist. The owner can run
+scripts/review_atlas_council_quality.py without starting another monitor.
+The review is not automatic model promotion; only unique forward settled
+PAPER outcomes and explicit independent review may justify future discussion.
+Missing, stale or invalid reports never change weights. See
+PAPER_QUALITY_REVIEW_20261129.md. The October 13 findings are historical,
+not verified current operating metrics.
 
 ## Training gates
 
@@ -58,25 +79,160 @@ From the original project directory with the existing venv, .env and open MT5 DE
 
 Inspect existing worker processes first and stop the old monitor before restarting; do not start a second copy against the same ledger. Keep risk and position limits unchanged. Confirm current heartbeat, unique newly settled examples in data/atlas_council_training.jsonl, and refreshed data/atlas_council_profile.json. No Windows process has been started by this repository change.
 
+For a signed-in FxPro MT5 demo investor session, set `MT5_LOGIN`,
+`MT5_SERVER`, and `MT5_TERMINAL_PATH` privately on the host, leave
+`MT5_PASSWORD` unset or empty, and run
+`./scripts/start_atlas_demo.ps1 -InvestorSession`. Each worker connection
+checks the configured login, server, DEMO mode, and the session's read-only
+trade permission. Broker telemetry alone does not count toward Council
+calibration. The Council still needs settled outcomes from the local PAPER
+ledger.
+
+## Android and Ubuntu PAPER Council
+
+Build an offline zipapp from a checked-out GitHub revision, using Python 3.10 or newer:
+
+```sh
+python scripts/build_atlas_mobile_council.py --output ATLAS_Paper_Council.pyz
+```
+
+Download the archive to Android and use Termux with Python installed. If necessary,
+run `termux-setup-storage` and grant access to Downloads.
+
+```sh
+python ~/storage/downloads/ATLAS_Paper_Council.pyz
+python ~/storage/downloads/ATLAS_Paper_Council.pyz --journal ~/storage/downloads/atlas_council_training.jsonl
+```
+
+On Ubuntu, run the same commands with your actual download path. The first
+command runs a synthetic self-test. The second reads a local copy of the settled
+PAPER journal and prints a calibration profile. Identical duplicate snapshots
+count once, and conflicting records or missing explicit PAPER markers stop
+the run. On Windows, the default journal path relative to the worker checkout
+is `data/atlas_council_training.jsonl`. Keep the copied journal private.
+
+The archive contains the Council, risk-to-Executive adapter, Executive and
+training modules and the nine-seat contract library. Its command-line interface
+runs offline calibration. It requires only Python and leaves the Windows MT5
+worker independent.
+
+## PAPER trade memory and sizing
+
+The Windows worker rebuilds setup history from closed records in the native
+PAPER ledger. Set `ATLAS_COUNCIL_HISTORY_LEDGER` to a private archived copy of
+an older ledger to include its eligible closed trades on startup. The worker
+reads the archive without adding its balances, open positions, or daily P&L
+to the active ledger. A matching Council snapshot, Executive PAPER intent,
+Senior Risk approval, finite outcome, and valid timestamps are required.
+Identical records count once. Conflicting snapshots prevent the affected
+history from being used.
+
+The shadow sizing evaluation can propose up to 10% more than a setup's usual risk budget,
+within the existing strategy mode's prime risk ceiling. Quotes must be
+fresh and the spread must be at most one tenth of the stop distance. The setup must pass the existing trade gates and have at least
+24 comparable settled trades in the prior 180 days, matched on symbol,
+strategy, timeframe and side. Both the earlier period and a later holdout
+must show at least 0.15 R average after a 0.10 R stress per trade and with
+gains capped at 2 R for this check. Earlier-period statistics exclude trades still open
+at the start of the holdout. The worker records an eligible proposal as
+`SHADOW_REVIEW` and opens the PAPER position using its usual budget. The ledger
+checks portfolio limits again under its write lock.
+
+Use the existing training command to prepare a local profile from a
+journal and an optional archive. Daily rollups and public price candles
+are useful for offline research, which has its own evaluation path.
+
+```sh
+python scripts/train_atlas_council.py --journal data/atlas_council_training.jsonl \
+  --history-ledger data/archived_paper_ledger.json --output data/atlas_council_profile.json
+```
+
 ## Offline MLflow research
+
+Use the [repository trainer](../../atlas_training/train_agent.py) with a private CSV of historical candles. For the default five-fold walk-forward run, provide at least 110 rows for one instrument and timeframe. The CSV must have `time`, `open`, `high`, `low`, and `close` columns, unique timestamps, valid positive OHLC prices, and enough up and down closes for every training fold. Use PAPER daily summaries and training scorecards for reporting. Keep the CSV and generated reports under the Git-ignored `data/` directory.
+
+On Ubuntu, create or activate a Python virtual environment and install the training dependencies from the repository root:
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements-training.txt
+mkdir -p data
+```
+
+Start a local MLflow registry in that terminal:
+
+```sh
+mlflow server --host 127.0.0.1 --port 5000 \
+  --backend-store-uri sqlite:///data/atlas_training.sqlite \
+  --artifacts-destination ./data/mlflow-artifacts
+```
+
+With the local registry running, activate the same environment in a second terminal and run:
+
+```sh
+python -m atlas_training.train_agent --agent trend --csv data/XAUUSD_M15.csv \
+  --mlflow-uri http://127.0.0.1:5000 --no-auto-promote \
+  --council-report data/council_training_review.json
+```
+
+On Windows, use the repository's virtual environment and the same MLflow settings:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-training.txt
-.\.venv\Scripts\python.exe -m atlas_training.train_agent --agent trend --csv data/XAUUSD_M15.csv --mlflow-uri http://127.0.0.1:5000 --council-report data/council_training_review.json
+.\.venv\Scripts\python.exe -m atlas_training.train_agent --agent trend --csv data/XAUUSD_M15.csv --mlflow-uri http://127.0.0.1:5000 --no-auto-promote --council-report data/council_training_review.json
 ```
 
-Use actual ordered OHLC history on the worker. Do not label generated candles as MT5 history. The local validation used generated candles solely to test the pipeline. MLflow 3.17.2 is pinned to the tested release; the model is stored with skops and only the in-process fitted sklearn.tree._tree.Tree type is explicitly trusted. Reference: https://mlflow.org/docs/latest/ml/model-registry/tutorial .
+The run registers a challenger and writes the Council review report for STC-04 and STC-09. The report records `SHADOW_REVIEW` or `REJECTED` based on the validation gates.
+
+MLflow 3.17.2 is pinned to the tested release. The trainer stores the model with skops and explicitly trusts the in-process fitted `sklearn.tree._tree.Tree` type. [MLflow Model Registry documentation](https://mlflow.org/docs/latest/ml/model-registry/tutorial)
+
+## Quantitative signal study
+
+The [5 December 2026 scikit-learn report](research/ATLAS_scikit-learn_Report.pdf)
+used 18,000 synthetic hourly candles across six instruments. The strongest
+reported classifier had 51.2% holdout accuracy and 0.519 ROC-AUC. Both regressors
+had negative holdout R². The [evidence record](research/scikit-learn-2026-12-05.json)
+records a research-only disposition with no signal or promotion authority.
+
+The offline evaluator implements the report's OHLCV features and five model
+families with a shared chronological 80/20 cutoff, five expanding development
+folds, and purging when the target crosses a split boundary. A training-fold
+majority classifier and mean-return regressor provide baselines. The evaluator
+reports fold and holdout metrics for STC-04 and STC-09. It uses the job's declared
+source, so verify export provenance with the demo account before review.
+
+Prepare a private CSV with `symbol,time,open,high,low,close,volume` columns and
+**closed** H1 candles. Normalize broker aliases to `XAUUSD`, `XAGUSD`, `NATGAS`,
+`EURUSD`, `XRPUSD`, and `SOLUSD`. Convert timestamps to UTC. After installing
+`requirements-training.txt`, run from the repository root:
+
+```sh
+python -m atlas_training.quant_signal_research --csv data/mt5-demo-h1.csv \
+  --source MT5_DEMO_OPERATOR_EXPORT --horizon-hours 1 > data/quant-review-h1.json
+```
+
+The `4` and `24` options measure forward returns over consecutive H1 candles
+for those elapsed hours. Hours spanning gaps are excluded from targets. The
+original report's scripts and dataset were unavailable when recording the
+evidence, so this evaluator is a new implementation of the methodology.
 
 ## Validation
 
 ```sh
-python -m pytest -q tests/test_training_harness.py tests/test_training_harness_safety.py tests/test_atlas_council_training.py tests/test_atlas_council_adapters.py tests/test_atlas_executive_paper_architecture.py
+python -m pytest -q tests/test_training_harness.py tests/test_training_harness_safety.py \
+  tests/test_atlas_council_training.py tests/test_atlas_council_adapters.py \
+  tests/test_atlas_executive_paper_architecture.py tests/test_nine_seat_paper_council.py
 ```
 
-42 focused tests passed locally. A complete SQLite-backed MLflow run registered challenger v1 and v2 on repeat runs and rejected the synthetic candidate: OOS 0.5368, majority baseline about 0.5737, train 1.0, stability 0.5368, ECE 0.2681. Champion was not created. These numbers are synthetic test output, not ATLAS performance.
+The 24 November 2026 preflight passed 78 tests. Both available PAPER CSV exports had daily summaries and lacked the required OHLC fields. A historical-data fit requires the candle CSV. [Verified source revision](https://github.com/imsamtaha/Trading-ai/tree/703b6d23d0e1df074ce15783739022aa62c48094)
+
+An earlier SQLite-backed integration check used generated candles. Repeat runs registered challenger versions 1 and 2, the gate rejected the synthetic candidate, and the registry had no champion. The synthetic run recorded 0.5368 out-of-sample accuracy, a majority baseline of about 0.5737, 1.0 training accuracy, 0.5368 stability, and 0.2681 calibration error.
 
 ## Connected services and remaining verification
 
 Bigdata.com can supply advisory research through the connected ChatGPT tools. No unattended provider credential or server adapter has been established by this change. Preserve source timestamps and UNAVAILABLE status when inputs are absent. Do not turn market research into broker orders.
 
 Sites lists an older private dashboard prototype with no custom domain attached. The original justai-atlas.online/sam deployment source remains unresolved. This change does not publish over that domain or replace it with the older prototype. Production worker heartbeat, Windows execution, live MLflow endpoint and original website deployment still require verification on the original host.
+
+Implementation status: [v3 research measuring stick](ATLAS_V3_RESEARCH_IMPLEMENTATION.md). This is separate from historical designs and does not activate trading.

@@ -1,158 +1,124 @@
 # ATLAS Trading Intelligence
 
-ATLAS is an AI-assisted market-intelligence and risk-control platform with a strict Paper-first boundary.
+**AI-assisted market intelligence · Multi-agent Council · Deterministic risk · Paper-first research**
 
-## Canonical architecture
+[![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python)](https://www.python.org/)
+[![Mode](https://img.shields.io/badge/Execution-PAPER_ONLY-orange)](#safety-boundary)
+[![Claude](https://img.shields.io/badge/AI-Claude%20%2F%20Anthropic-d97757)](https://claude.me)
 
-Market Data -> Specialist Analysis -> ATLAS Council -> Senior Risk Management -> Executive Agent -> PAPER TradeIntent -> Paper Journal -> Council Calibration
+ATLAS is a market-intelligence and decision-support platform. It combines specialist analysis, an ATLAS Council, deterministic Senior Risk controls, an Executive layer, Paper simulation, and outcome-based Council calibration.
+
+> **Safety boundary:** this repository's canonical Council flow produces PAPER intents only. It does not provide a live broker-order route.
+
+## Visual architecture
+
+```mermaid
+flowchart LR
+  A[Market data] --> B[Specialist analysis]
+  B --> C[ATLAS Council]
+  C --> D[Senior Risk]
+  D --> E[Executive decision]
+  E --> F[Paper TradeIntent]
+  F --> G[Paper journal]
+  G --> H[Council calibration]
+  H -. shadow review only .-> C
+```
 
 The Council and Executive layers do not own a broker adapter and do not send MT5 orders.
 
-## Current safe runtime
+## Core capabilities
 
-Default safety flags:
-- ATLAS_LIVE_TRADING=false
-- ATLAS_DASHBOARD_ONLY=true
-- ATLAS_AGENT_PAPER_EXECUTION_ENABLED=false
+- **Market intelligence:** normalized market inputs and deterministic technical/structure analysis.
+- **Multi-agent reasoning:** specialist opinions are aggregated by the ATLAS Council.
+- **Risk governance:** Senior Risk validates evidence and fails closed when inputs are missing, stale, malformed, non-finite, low-quality, or materially conflicting.
+- **Paper simulation:** simulated positions and outcomes are recorded separately from broker execution.
+- **Council learning:** settled Paper outcomes support bounded candidate-weight analysis; learned profiles remain in shadow review until explicitly approved.
+- **Operational tooling:** API, dashboard compatibility routes, monitoring, deployment documentation, and regression tests.
 
-Core rules:
-- Senior Risk must explicitly return RISK_ACCEPTABLE before an actionable Paper intent can be produced.
-- Missing, malformed, stale, non-finite, low-quality, or highly conflicting input fails closed to HOLD.
-- Executive output is always PAPER and broker_execution_allowed is false.
-- Council training accepts only settled Paper outcomes.
-- Old trades without Council opinion metadata are not used for learning.
-- Agent weights remain at baseline until the minimum sample threshold is reached.
+## Demo setup profiles
 
-See docs/ATLAS_STRUCTURE.md for the final repository and runtime structure.
+Credential-free setup templates and step-by-step instructions are available in [`demo-setups/`](demo-setups/README.md): MT5 forward-paper monitoring, cTrader demo status (read-only), and local paper-only research. These templates do not enable broker order placement.
 
-## Repository layout
+## Claude and Anthropic
 
-app/analysis
-Deterministic technical and structure analysis.
+ATLAS includes an Anthropic/Claude integration path in the isolated Council pilot under `runtime/council-pilot/`. The pilot uses Claude structured outputs for scoped Market Structure and Macro/News evidence seats; a deterministic Chair requires agreement, and a deterministic Risk Manager independently checks the result.
 
-app/agent
-Assistant APIs and safe tools.
+- Claude product: [Claude.me](https://claude.me)
+- API provider: [Anthropic](https://www.anthropic.com/)
+- Pilot setup: configure `ANTHROPIC_API_KEY` and `CLAUDE_MODEL` as server-side Worker secrets/variables, following the pilot README.
+- Never put API keys in source code, browser bundles, README files, or client-side environment variables.
 
-app/billing
-Subscription and payment surfaces.
+The pilot is separately deployed and configured. Its Claude seats do not grant trading or broker-write permissions.
 
-app/dashboard
-Dashboard APIs and UI helpers.
+## Safety boundary
 
-app/data
-Market-data providers and normalization.
+Default runtime flags:
 
-app/database
-Local Paper account and trade persistence.
+```env
+ATLAS_LIVE_TRADING=false
+ATLAS_DASHBOARD_ONLY=true
+ATLAS_AGENT_PAPER_EXECUTION_ENABLED=false
+```
 
-app/execution
-Isolated broker adapters. This layer must not be imported into Council training.
+- Missing or unreliable evidence fails closed to HOLD.
+- Executive output remains PAPER and `broker_execution_allowed` is false.
+- Council training accepts settled Paper outcomes only.
+- Old trades without Council opinion metadata are excluded from learning.
+- Active Council decisions use baseline weights; learned profiles and sizing proposals are shadow-review artifacts.
+- No public or subscriber surface may silently gain broker execution permissions.
 
-app/intelligence
-Council, Executive, scoring, regime, adapters, journal, and training.
+## Repository map
 
-app/monitor
-Compatibility and runtime monitoring.
-
-app/paper_trading
-Simulated Paper position engine and ledgers.
-
-app/risk
-Deterministic Senior Risk controls.
-
-app/strategies
-Signal and trade-candidate logic.
-
-scripts/
-Validation, build, runtime, and Council-training utilities.
-
-tests/
-Python and Node regression and safety tests.
-
-web/
-Public static website.
-
-frontend/
-Source for the browser authentication bundle.
-
-docs/
-Architecture, deployment, and operations documentation.
-
-supabase/
-Database migrations and policies. Migration history is preserved.
-
-cloudflare/
-Tunnel and deployment support.
-
-atlas-skills/
-ATLAS skill definitions.
-
-Runtime data, caches, local databases, generated builds, logs, secrets, backup files, and temporary files are excluded from Git.
-
-## Council training
-
-The Paper-only learning path is implemented by:
-- app/intelligence/council.py
-- app/intelligence/executive.py
-- app/intelligence/council_adapters.py
-- app/intelligence/council_training.py
-- scripts/train_atlas_council.py
-
-Training is conservative. Each agent begins at weight 1.0 and does not receive a learned weight until enough settled Paper examples exist. Learned weights are bounded so a small sample cannot dominate the Council.
+| Path | Responsibility |
+|---|---|
+| `app/analysis` | Deterministic technical and structure analysis |
+| `app/agent` | Assistant APIs and safe tools |
+| `app/data` | Market-data providers and normalization |
+| `app/database` | Local Paper account and trade persistence |
+| `app/intelligence` | Council, Executive, scoring, adapters, journal, training |
+| `app/paper_trading` | Simulated Paper position engine and ledgers |
+| `app/risk` | Deterministic Senior Risk controls |
+| `app/strategies` | Signal and trade-candidate logic |
+| `runtime/council-pilot` | Isolated Cloudflare/Claude research pilot |
+| `scripts/` | Validation, build, runtime, and training utilities |
+| `tests/` | Python and Node regression and safety tests |
+| `docs/` | Architecture, deployment, and operations documentation |
 
 ## Local API
 
-Create the Python environment, install requirements, then start Uvicorn with live trading disabled and dashboard-only enabled.
+Create a Python environment, install the repository requirements, and start Uvicorn with live trading disabled and dashboard-only enabled.
 
-Recommended local API port: 8012.
-
-Health endpoint: GET /health
-
-Public dashboard and website surfaces must not expose private broker telemetry or broker-write permissions.
-
-## Public website
-
-The public website is under web/.
-
-It may contain clearly labelled synthetic examples for explanation. Synthetic examples must never be represented as broker P/L, live account state, or verified performance.
-
-Build and validation utilities are under scripts/.
-
-## MT5
-
-MT5 is a separate Windows-side integration boundary.
-
-Read README_MT5.md and ATLAS_LAUNCH.md before changing the connector.
-
-Council training, Paper simulation, and dashboard rendering must remain usable without broker-write access.
+- Recommended local API port: `8012`
+- Health check: `GET /health`
+- Private broker telemetry and broker-write permissions must never be exposed through the public API.
 
 ## Validation
 
-Full Python suite:
+```bash
 python -m pytest -q
-
-Focused Council suite:
 python -m pytest -q tests/test_atlas_executive_paper_architecture.py tests/test_atlas_council_training.py tests/test_atlas_council_adapters.py
-
-Browser/auth checks:
 node --test tests/test_google_auth.mjs
 node --test tests/test_demo_model.cjs
+```
 
-## Deployment references
+## Related projects
 
-- docs/GOOGLE_CLOUD_DEPLOY.md
-- docs/GOOGLE_SIGN_IN.md
-- docs/DEPLOY_EXECUTION_STATUS.md
-- docs/DEMO_OPERATIONS.md
-
-Some demo-named modules and scripts remain only because current compatibility tests and runtime workflows still reference them. They are not the canonical architecture. New work should target the Council -> Senior Risk -> Executive -> Paper flow.
-
-## Repository hygiene
-
-Do not commit secrets, .env files, local databases, runtime data, logs, caches, generated build output, or backup/temp artifacts.
-
-Supabase migrations are historical database state and must not be deleted merely because files look similar.
+- [ATLAS Command Center](https://github.com/imsamtaha/atlas-trading-ai) — private bilingual Paper operations dashboard and Council tracker.
+- [ATLAS Council pilot](runtime/council-pilot/README.md) — isolated Claude-powered evidence-seat research pilot.
+- [Project portfolio](https://github.com/imsamtaha/Imsamtaha.ai)
 
 ## Product boundary
 
-ATLAS provides market intelligence, risk controls, Paper simulation, monitoring, and decision-support context. It does not guarantee outcomes. Public and subscriber surfaces must not silently acquire broker execution permissions.
+ATLAS provides market intelligence, risk controls, Paper simulation, monitoring, and decision-support context. It does not guarantee outcomes. Synthetic research, historical evaluations, and simulated results must remain clearly labeled and must not be presented as live performance.
+
+ATLAS Council v3 research implementation and activation requirements: [documentation](docs/council/ATLAS_V3_RESEARCH_IMPLEMENTATION.md).
+
+## Tiger Shield frontend audit
+
+The Next.js app at `runtime/web-ui` serves `/robots.txt` and `/sitemap.xml`. By default, `robots.txt` tells crawlers that honor it to skip all paths, and the sitemap is empty. Publicly reachable URLs can still appear in search results if discovered elsewhere. To keep a deployment private, restrict access at the deployment level and require application authentication for protected pages.
+
+For a publicly accessible Next.js deployment, set `ATLAS_PUBLIC_SITE_URL` at build time to its canonical HTTPS origin, with no path. This allows crawling of exactly `/login` and `/subscribe` and lists only those paths in the sitemap.
+
+## Repository hygiene
+
+Do not commit secrets, `.env` files, local databases, runtime data, logs, caches, generated build output, or backup/temp artifacts. Preserve Supabase migration history.

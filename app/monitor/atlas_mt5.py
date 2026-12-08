@@ -3,8 +3,10 @@ from __future__ import annotations
 import json
 import math
 import os
+import subprocess
 import time
 from datetime import datetime, timezone
+from itertools import chain
 from pathlib import Path
 from typing import Any
 
@@ -13,16 +15,22 @@ from app.analysis.technical import analyze_candles
 from app.execution.atlas import AtlasExecutionService, ExecutionPolicy
 from app.execution.heartbeat import AtlasHeartbeat
 from app.execution.mt5 import MT5Broker, MT5Config, MT5ExecutionError, mt5
+from app.intelligence.shadow_selector import ShadowSelector
 from app.intelligence.confidence import SignalQualityEngine
-from app.intelligence.council_adapters import build_paper_council, record_settled_paper_outcome
-from app.intelligence.council_training import AtlasCouncilTrainer, CouncilTrainingJournal, save_profile
+from app.intelligence.council_adapters import build_paper_council
+from app.intelligence.council_training import (
+    AtlasCouncilTrainer, CouncilTrainingJournal, merge_training_examples, save_profile,
+)
+from app.intelligence.paper_memory import (
+    SettledPaperSetup, paper_setups, read_paper_archive, sizing_evidence,
+)
 from app.intelligence.decision.engine import DecisionInput, UnifiedDecisionEngine
 from app.intelligence.journal import SignalJournal
 from app.paper_trading.mt5_ledger import MT5PaperLedger, PaperLedgerError
 from app.risk.ledger_metrics import calculate_ledger_risk_state
 from app.risk.manager import calculate_risk
-from app.strategies.router import generate_strategy_candidate
-from app.strategy.universe import build_universe, diversify_universe
+from app.strategies.router import MODES, generate_strategy_candidate
+from app.strategy.universe import build_universe, diversify_universe, normalize_symbol, classify_symbol
 
 
 TIMEFRAME_MAP = {
@@ -129,8 +137,30 @@ class AtlasMT5Monitor:
         self.council_minimum_samples = max(
             1, int(os.getenv("ATLAS_COUNCIL_MINIMUM_SAMPLES", "5"))
         )
+        self.shadow_enabled = os.getenv("ATLAS_SHADOW_TRAINING_ENABLED", "false").lower() == "true"
+        self.shadow_selector = ShadowSelector()
+        self.shadow_report_path = Path(os.getenv("ATLAS_SHADOW_REPORT", "data/atlas_shadow_report.json"))
+        self.shadow_journal_path = Path(os.getenv("ATLAS_SHADOW_JOURNAL", "data/atlas_shadow_predictions.jsonl"))
+        self.shadow_closed_count = -1
+        self.cycle_rotation = 0
+        self.accelerator_enabled = os.getenv("ATLAS_TRAINING_ACCELERATOR_ENABLED", "false").lower() == "true"
+        self.accelerator_node = os.getenv("ATLAS_NODE_EXE", "node")
+        self.category_position_limit = max(0, int(os.getenv("ATLAS_CATEGORY_POSITION_LIMIT", "0")))
         self.signal_quality_engine = SignalQualityEngine()
         self.council_profile = self._load_council_profile()
+        self.paper_memory: list[SettledPaperSetup] = []
+        self.archived_paper: list[dict[str, Any]] = []
+        if self.council_training_enabled:
+            archive_path = os.getenv("ATLAS_COUNCIL_HISTORY_LEDGER")
+            try:
+                self.archived_paper = read_paper_archive(Path(archive_path) if archive_path else None)
+                self._refresh_paper_memory()
+                if self.paper_memory or self.council_training_journal.path.is_file():
+                    self._refresh_council_profile()
+            except (OSError, PaperLedgerError, TypeError, ValueError) as exc:
+                self.paper_memory = []
+                self.council_profile = None
+                print(f"Council history unavailable: {exc}", flush=True)
 
     @staticmethod
     def _safe_float(value: object, default: float = 0.0) -> float:
@@ -154,13 +184,21 @@ class AtlasMT5Monitor:
             return None
         return payload
 
+    def _refresh_paper_memory(self) -> None:
+        self.paper_memory = []
+        self.paper_memory = paper_setups(
+            chain(self.archived_paper, self.ledger.closed_trades()),
+            before=datetime.now(timezone.utc),
+        )
+
     def _refresh_council_profile(self) -> dict[str, Any] | None:
         if not self.council_training_enabled:
             return self.council_profile
-        examples = self.council_training_journal.load()
-        profile = AtlasCouncilTrainer(
-            minimum_samples=self.council_minimum_samples
-        ).fit(examples)
+        examples = merge_training_examples(
+            self.council_training_journal.load(),
+            (setup.example for setup in self.paper_memory),
+        )
+        profile = AtlasCouncilTrainer(minimum_samples=self.council_minimum_samples).fit(examples)
         save_profile(profile, str(self.council_profile_path))
         self.council_profile = profile
         return profile
@@ -199,39 +237,19 @@ class AtlasMT5Monitor:
             risk=risk,
             data_quality=1.0,
             quality=quality,
-            agent_profile=self.council_profile,
         )
 
     def _record_council_training_outcome(self, trade: dict[str, Any]) -> dict[str, Any] | None:
         if not self.council_training_enabled:
             return None
-        context = trade.get("training_context")
-        if not isinstance(context, dict):
+        if not isinstance(trade.get("training_context"), dict):
             return None
-        council = context.get("council")
-        trade_intent = context.get("trade_intent")
-        if not isinstance(council, dict) or not isinstance(trade_intent, dict):
-            return None
-
-        direction = "BUY" if str(trade.get("direction", "")).upper() == "LONG" else "SELL"
-        r_multiple = self._safe_float(trade.get("r_multiple"))
-        if r_multiple > 0:
-            realized_direction = direction
-        elif r_multiple < 0:
-            realized_direction = "SELL" if direction == "BUY" else "BUY"
-        else:
-            realized_direction = "HOLD"
-
-        record = record_settled_paper_outcome(
-            council=council,
-            trade_intent=trade_intent,
-            realized_direction=realized_direction,
-            journal=self.council_training_journal,
-        )
+        setup = SettledPaperSetup.from_trade(trade)
+        record = self.council_training_journal.append(setup.example)
         profile = self._refresh_council_profile() or {}
         return {
             "snapshot_id": record.get("snapshot_id"),
-            "realized_direction": realized_direction,
+            "realized_direction": setup.example.realized_direction,
             "total_examples": profile.get("total_examples", 0),
             "minimum_samples": profile.get(
                 "minimum_samples", self.council_minimum_samples
@@ -240,14 +258,18 @@ class AtlasMT5Monitor:
 
     def _validate_quote_freshness(self, quote: dict[str, Any]) -> tuple[bool, str]:
         """Fail closed when an MT5 quote has no trustworthy current timestamp."""
-        time_msc = int(quote.get("time_msc", 0) or 0)
-        time_sec = int(quote.get("time", 0) or 0)
+        try:
+            time_msc = int(quote.get("time_msc", 0) or 0)
+            if time_msc:
+                quote_timestamp = time_msc / 1000.0
+            else:
+                quote_timestamp = float(int(quote.get("time", 0) or 0))
+        except (TypeError, ValueError, OverflowError):
+            return False, "MT5 quote timestamp is invalid."
 
-        if time_msc > 0:
-            quote_timestamp = time_msc / 1000.0
-        elif time_sec > 0:
-            quote_timestamp = float(time_sec)
-        else:
+        if quote_timestamp < 0:
+            return False, "MT5 quote timestamp is invalid."
+        if quote_timestamp == 0:
             return False, "MT5 quote timestamp is missing."
 
         quote_timestamp -= self.quote_time_offset_seconds
@@ -294,14 +316,12 @@ class AtlasMT5Monitor:
         if not self.auto_discover and self.symbols:
             return self.symbols
 
-        ranked = build_universe(self.broker.symbols(), top_n=max(self.top_n, 30))
-        ranked = diversify_universe(ranked, top_n=self.top_n)
-        preferred = [
-            item
-            for item in ranked
-            if item.canonical_symbol in self.preferred_canonical and item.tradeable
-        ]
-        selected = preferred or ranked
+        raw = self.broker.symbols()
+        ranked = build_universe(raw, top_n=max(self.top_n, len(raw)))
+        # Preferences prioritize within each category rather than removing categories.
+        ranked.sort(key=lambda item: (item.canonical_symbol not in self.preferred_canonical,
+                                     -item.opportunity_score, item.priority, item.canonical_symbol))
+        selected = diversify_universe(ranked, top_n=self.top_n)
         self.universe = [item.to_dict() for item in selected]
         discovered = [item.broker_symbol for item in selected if item.tradeable]
         if discovered:
@@ -375,6 +395,9 @@ class AtlasMT5Monitor:
         for symbol in symbols:
             try:
                 quote = self.broker.quote(symbol)
+                quote_fresh, quote_reason = self._validate_quote_freshness(quote)
+                if not quote_fresh:
+                    raise MT5ExecutionError(quote_reason)
                 for trade in self.ledger.close_due_positions(
                     symbol,
                     bid=float(quote["bid"]),
@@ -465,6 +488,17 @@ class AtlasMT5Monitor:
                 "decision": decision,
             }
 
+        category = (classify_symbol(normalize_symbol(symbol)) or ("UNKNOWN", 3))[0]
+        if self.category_position_limit and category in {"CRYPTO", "STOCKS"}:
+            same_category = sum(
+                (classify_symbol(normalize_symbol(str(p["symbol"]))) or ("UNKNOWN", 3))[0] == category
+                for p in self.ledger.open_positions()
+            )
+            if same_category >= self.category_position_limit:
+                return {"timestamp": timestamp, "symbol": symbol, "timeframe": self.interval,
+                        "status": "NO_TRADE", "reason": f"{category} concentration limit reached.",
+                        "candidate": candidate, "decision": decision}
+
         quote = self.broker.quote(symbol)
         quote_fresh, quote_reason = self._validate_quote_freshness(quote)
         if not quote_fresh:
@@ -482,17 +516,18 @@ class AtlasMT5Monitor:
         stop_loss, take_profit = self._rebase_levels(candidate, entry)
         base_risk = candidate.get("metadata", {}).get("risk", {})
         ledger_risk = calculate_ledger_risk_state(self.ledger, self.account_equity)
-        risk = calculate_risk(
-            direction=candidate["direction"],
-            entry=entry,
-            stop_loss=stop_loss,
-            take_profit=take_profit,
-            account_balance=self.account_equity,
-            risk_percent=self._safe_float(base_risk.get("risk_percent"), 0.5),
-            daily_realized_pnl=ledger_risk["daily_realized_pnl"],
-            open_risk_percent=ledger_risk["open_risk_percent"],
-        )
-        if not risk.get("approved", False):
+        base_risk_percent = self._safe_float(base_risk.get("risk_percent"), 0.5)
+        risk_inputs = {
+            "direction": candidate["direction"],
+            "entry": entry,
+            "stop_loss": stop_loss,
+            "take_profit": take_profit,
+            "account_balance": self.account_equity,
+            "daily_realized_pnl": ledger_risk["daily_realized_pnl"],
+            "open_risk_percent": ledger_risk["open_risk_percent"],
+        }
+        risk = calculate_risk(**risk_inputs, risk_percent=base_risk_percent)
+        if risk.get("approved") is not True:
             return {
                 "timestamp": timestamp,
                 "symbol": symbol,
@@ -503,6 +538,33 @@ class AtlasMT5Monitor:
                 "decision": decision,
                 "risk": risk,
             }
+
+        experiment = None
+        mode = MODES.get(self.strategy_mode, MODES["BALANCED"])
+        raised_risk = min(mode.prime_risk_percent, round(base_risk_percent * 1.10, 6))
+        spread_in_r = (float(quote["ask"]) - float(quote["bid"])) / abs(entry - stop_loss)
+        if (
+            self.council_training_enabled and self.council_profile is not None
+            and raised_risk > base_risk_percent
+            and candidate.get("qualified") is True
+            and 70.0 <= self._safe_float(candidate.get("confidence")) <= 100.0
+            and risk["risk_reward"] >= 2.0 and 0 <= spread_in_r <= 0.10
+        ):
+            evidence = sizing_evidence(
+                self.paper_memory,
+                key=(symbol.upper(), str(candidate["strategy"]).upper(),
+                     self.interval.upper(), candidate["direction"]),
+                before=datetime.now(timezone.utc),
+            )
+            if evidence:
+                raised = calculate_risk(**risk_inputs, risk_percent=raised_risk)
+                if raised["approved"] and raised["position_size"] > risk["position_size"]:
+                    experiment = {
+                        **evidence,
+                        "status": "SHADOW_REVIEW",
+                        "base_risk_percent": base_risk_percent,
+                        "candidate_risk_percent": raised_risk,
+                    }
 
         training_context = None
         if self.council_training_enabled:
@@ -541,6 +603,9 @@ class AtlasMT5Monitor:
                     "trade_intent": trade_intent,
                 }
 
+        if experiment and training_context is not None:
+            training_context["paper_sizing_experiment"] = experiment
+
         trade = self.ledger.open_trade(
             symbol=symbol,
             direction=candidate["direction"],
@@ -554,6 +619,7 @@ class AtlasMT5Monitor:
             timeframe=self.interval,
             decision=decision,
             training_context=training_context,
+            account_balance=self.account_equity,
         )
         return {
             "timestamp": timestamp,
@@ -573,17 +639,71 @@ class AtlasMT5Monitor:
             "trade": trade,
         }
 
+    def _refresh_shadow_training(self) -> None:
+        if not self.shadow_enabled:
+            return
+        try:
+            closed = self.ledger.closed_trades()
+            if len(closed) != self.shadow_closed_count:
+                self.shadow_selector.fit(closed)
+                self.shadow_selector.save_report(self.shadow_report_path)
+                self.shadow_closed_count = len(closed)
+                if self.accelerator_enabled:
+                    root = Path(__file__).resolve().parents[2]
+                    try:
+                        result = subprocess.run(
+                            [self.accelerator_node, str(root / "scripts/atlas_training_accelerator.mjs"),
+                             "--journal", str(self.council_training_journal.path.resolve()),
+                             "--ledger", str(self.ledger.path.resolve()),
+                             "--output-dir", str(root / ".runtime/research/training-accelerator")],
+                            cwd=root, capture_output=True, text=True, timeout=15,
+                        )
+                        if result.returncode:
+                            print(f"Agent accelerator deferred: {result.stderr[:300]}", flush=True)
+                    except (OSError, subprocess.TimeoutExpired) as exc:
+                        print(f"Agent accelerator unavailable: {exc}", flush=True)
+        except (OSError, TypeError, ValueError) as exc:
+            print(f"Shadow training unavailable: {exc}", flush=True)
+
+    def _record_shadow_prediction(self, timestamp, symbol, candidate):
+        if not self.shadow_enabled or not candidate:
+            return
+        try:
+            record = {"timestamp": timestamp, "symbol": symbol,
+                      "direction": candidate["direction"], "strategy": candidate["strategy"],
+                      "confidence": candidate["confidence"],
+                      "qualified": bool(candidate.get("qualified")),
+                      "opened_at": timestamp}
+            record["prediction_id"] = f"{timestamp}:{symbol}"
+            prediction = self.shadow_selector.predict(record)
+            self.shadow_journal_path.parent.mkdir(parents=True, exist_ok=True)
+            with self.shadow_journal_path.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps({**record, "shadow": prediction}, allow_nan=False)+"\n")
+            return {**prediction, "prediction_id": record["prediction_id"]}
+        except (OSError, TypeError, ValueError, KeyError) as exc:
+            print(f"Shadow prediction unavailable: {exc}", flush=True)
+
     def cycle(self) -> list[dict[str, Any]]:
         timestamp = datetime.now(timezone.utc).isoformat()
         events = self._close_due_positions(timestamp)
+        if self.council_training_enabled:
+            try:
+                self._refresh_paper_memory()
+            except (OSError, PaperLedgerError, TypeError, ValueError) as exc:
+                print(f"Paper sizing memory unavailable: {exc}", flush=True)
+        self._refresh_shadow_training()
         if self.auto_discover:
             self.discover_symbols()
 
-        for symbol in self.symbols:
+        offset = self.cycle_rotation % max(1, len(self.symbols))
+        ordered_symbols = self.symbols[offset:] + self.symbols[:offset]
+        self.cycle_rotation += 1
+        for symbol in ordered_symbols:
             try:
                 analysis = self.analyze_symbol(symbol)
                 candidate = analysis["candidate"]
                 decision = analysis["decision"]
+                shadow = self._record_shadow_prediction(timestamp, symbol, candidate)
                 if not candidate:
                     event = {
                         "timestamp": timestamp,
@@ -610,6 +730,8 @@ class AtlasMT5Monitor:
                         candidate=candidate,
                         decision=decision,
                     )
+                if shadow:
+                    event["shadow"] = shadow
                 self._record_event(event)
                 events.append(event)
             except (MT5ExecutionError, PaperLedgerError) as exc:

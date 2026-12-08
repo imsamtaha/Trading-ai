@@ -1,22 +1,15 @@
 from fastapi.testclient import TestClient
 
 from app.main import app
-from scripts.build_website import validate
 
 
-def test_public_home_and_assets_work_in_dashboard_only_mode(monkeypatch):
+def test_service_entry_and_public_auth_asset_work_in_read_only_mode(monkeypatch):
     monkeypatch.setenv("ATLAS_DASHBOARD_ONLY", "true")
     monkeypatch.setenv("ATLAS_LIVE_TRADING", "false")
     with TestClient(app) as client:
-        page = client.get("/")
-        assert page.status_code == 200
-        assert "text/html" in page.headers["content-type"]
-        assert "ATLAS ULTIMATE" in page.text
-        for asset in (
-            "site.css", "site.js", "demo-model.js", "favicon.svg", "google-auth.js",
-            "atlas-brand.css", "atlas-main-logo.svg",
-        ):
-            assert client.get(f"/assets/{asset}").status_code == 200
+        assert client.get("/").json()["api"] == "/api"
+        assert client.get("/assets/google-auth.js").status_code == 200
+        assert client.get("/assets/site.js").status_code == 404
         assert client.get("/api").json()["system"] == "ATLAS ULTIMATE"
 
 
@@ -30,5 +23,14 @@ def test_public_assets_cannot_read_private_files_and_orders_stay_blocked(monkeyp
         assert client.get("/mt5/positions").status_code == 403
 
 
-def test_public_package_is_complete_and_has_no_private_configuration():
-    validate()
+def test_historical_council_exercise_remains_available(monkeypatch):
+    monkeypatch.setenv("ATLAS_DASHBOARD_ONLY", "true")
+    with TestClient(app) as client:
+        exercise = client.get("/council/btc-2026-08-31.html")
+        assert exercise.status_code == 200
+        assert '<html lang="ar" dir="rtl">' in exercise.text
+        assert "بيانات تاريخية — ليست بيانات سوق مباشرة." in exercise.text
+        assert "78,548.63" in exercise.text
+        assert "لم تُقيّم" in exercise.text
+        assert "historical-analysis.json" in exercise.text
+        assert exercise.text.count("<summary>STC-") == 9

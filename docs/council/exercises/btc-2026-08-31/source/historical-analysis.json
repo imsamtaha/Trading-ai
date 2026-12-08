@@ -1,0 +1,1693 @@
+{
+  "historicalAnalysis": {
+    "schema_version": 1,
+    "as_of": "2026-08-31",
+    "reviewed_on": "2026-10-16",
+    "mode": "retrospective_revised_history",
+    "sources": [
+      {
+        "id": "yahoo",
+        "title": "Yahoo BTC-USD daily history",
+        "url": "https://ca.finance.yahoo.com/quote/BTC-USD/history/",
+        "kind": "historical_dataset"
+      },
+      {
+        "id": "farside",
+        "title": "Farside US spot Bitcoin ETF net flows",
+        "url": "https://farside.co.uk/bitcoin-etf-flow-all-data/",
+        "kind": "historical_dataset"
+      },
+      {
+        "id": "fed",
+        "title": "Federal Reserve FOMC calendar",
+        "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+        "kind": "primary"
+      },
+      {
+        "id": "bls",
+        "title": "BLS September 2026 calendar",
+        "url": "https://www.bls.gov/schedule/2026/09_sched.htm",
+        "kind": "primary"
+      },
+      {
+        "id": "goldman-rates",
+        "title": "August 17 report of Goldman outlook and FedWatch",
+        "url": "https://finance.yahoo.com/markets/crypto/articles/goldman-sachs-says-rate-hike-123438428.html",
+        "kind": "secondary",
+        "published_on": "2026-08-17"
+      },
+      {
+        "id": "clarity",
+        "title": "Thune confirms CLARITY vote delay",
+        "url": "https://www.theblock.co/news/regulation/2026-08-06-senate-delays-clarity-act-vote-411083",
+        "kind": "original_reporting",
+        "published_on": "2026-08-06"
+      },
+      {
+        "id": "mastercard-terms",
+        "title": "Mastercard announces BVNK agreement",
+        "url": "https://www.mastercard.com/in/en/news-and-trends/press/2026/march/Mastercard-to-acquire-BVNK-to-connect-on-chain-payments-and-fiat-rails.html",
+        "kind": "primary",
+        "published_on": "2026-03-17"
+      },
+      {
+        "id": "mastercard-close",
+        "title": "Mastercard completes BVNK acquisition",
+        "url": "https://www.mastercard.com/us/en/news-and-trends/press/2026/august/mastercard-completes-acquisition-of-bvnk-to-advance-global-stabl.html",
+        "kind": "primary",
+        "published_on": "2026-08-03"
+      },
+      {
+        "id": "neos",
+        "title": "Goldman announces NEOS agreement",
+        "url": "https://www.goldmansachs.com/pressroom/press-releases/2026/goldman-sachs-announces-agreement-to-acquire-NEOS-investments",
+        "kind": "primary",
+        "published_on": "2026-08-12"
+      },
+      {
+        "id": "anchorpoint",
+        "title": "Anchorpoint stablecoin issuer licence",
+        "url": "https://www.sc.com/en/press-release/standard-chartered-backed-anchorpoint-granted-stablecoin-issuer-licence-by-the-hong-kong-monetary-authority/",
+        "kind": "primary",
+        "published_on": "2026-04-10"
+      },
+      {
+        "id": "hive",
+        "title": "HIVE Q1 FY2027 results, quarter ended June 30",
+        "url": "https://www.hivedigitaltechnologies.com/static/hivesite/filings/000106299326004447/exhibit99-1.htm",
+        "kind": "primary",
+        "published_on": "2026-08-15"
+      },
+      {
+        "id": "coincall",
+        "title": "Coincall August 13 commentary",
+        "url": "https://support.coincall.com/hc/en-us/articles/61125898250009-August-13-2026-ETF-Flows-Turn-Uneven-Volatility-Stays-Compressed-Institutional-Rails-Expand",
+        "kind": "exchange_commentary",
+        "published_on": "2026-08-13"
+      },
+      {
+        "id": "deribit",
+        "title": "Block Scholes August 27 derivatives report",
+        "url": "https://insights.deribit.com/industry/crypto-derivatives-analytics-report-week-35-2026/",
+        "kind": "market_analytics",
+        "published_on": "2026-08-27"
+      },
+      {
+        "id": "rsi",
+        "title": "Schwab RSI smoothing documentation",
+        "url": "https://toslc.thinkorswim.com/center/reference/Tech-Indicators/studies-library/R-S/RSI",
+        "kind": "methodology"
+      },
+      {
+        "id": "atr",
+        "title": "Fidelity ATR methodology",
+        "url": "https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/atr",
+        "kind": "methodology"
+      },
+      {
+        "id": "mempool",
+        "title": "mempool.space read-only API",
+        "url": "https://mempool.space/docs/api/rest",
+        "kind": "api_documentation"
+      }
+    ],
+    "macro": [
+      {
+        "title": "Fed outlook",
+        "status": "Dated report",
+        "date": "2026-08-17",
+        "text": "Goldman's low-hike forecast and the reported 30.6% hike / 69.4% hold probabilities describe a mid-August snapshot. A hold was favoured; a dovish surprise remains conditional.",
+        "sources": [
+          "fed",
+          "goldman-rates"
+        ]
+      },
+      {
+        "title": "CLARITY Act",
+        "status": "Reported delay",
+        "date": "2026-08-06",
+        "text": "A procedural vote was postponed until after the August recess. Delayed rules extend uncertainty; an accumulation window is an untested interpretation.",
+        "sources": [
+          "clarity"
+        ]
+      },
+      {
+        "title": "Institutional infrastructure",
+        "status": "Confirmed announcements",
+        "date": "2026-08-12",
+        "text": "Mastercard closed BVNK on August 3 after announcing consideration up to $1.8B including $300M contingent payments. Goldman announced NEOS for up to $2.25B, with closing expected in Q1 2027. These transactions do not measure immediate BTC purchases.",
+        "sources": [
+          "mastercard-terms",
+          "mastercard-close",
+          "neos"
+        ]
+      },
+      {
+        "title": "HKD stablecoin",
+        "status": "Licence confirmed",
+        "date": "2026-04-10",
+        "text": "Standard Chartered-backed Anchorpoint obtained an issuer licence and planned phased HKDAP issuance from Q2. This announcement does not verify an August launch milestone.",
+        "sources": [
+          "anchorpoint"
+        ]
+      },
+      {
+        "title": "HIVE production",
+        "status": "Quarterly period corrected",
+        "date": "2026-08-15",
+        "text": "The 1,004 BTC figure covers the quarter ended June 30, not August production. Average operational hashrate rose from 8.7 to 24.0 EH/s year over year.",
+        "sources": [
+          "hive"
+        ]
+      },
+      {
+        "title": "Options positioning",
+        "status": "Dates and tenors matter",
+        "date": "2026-08-27",
+        "text": "37.5% IV appears in August 13 commentary. The August 27 report describes front-end volatility breaking higher after August 19 and positive options skew. The supplied strike concentrations and weekly put-flow claim lack a matched expiry and trade-direction record.",
+        "sources": [
+          "coincall",
+          "deribit"
+        ]
+      }
+    ],
+    "events": [
+      {
+        "date": "2026-09-04",
+        "display": "Sep 4",
+        "title": "August employment report",
+        "time": "08:30 ET",
+        "status": "Scheduled at cutoff",
+        "text": "Payrolls, unemployment and wages can change rate expectations. Review the release against consensus expectations.",
+        "source": "bls"
+      },
+      {
+        "date": "2026-09-11",
+        "display": "Sep 11",
+        "title": "August CPI release",
+        "time": "08:30 ET",
+        "status": "Scheduled at cutoff",
+        "text": "Compare headline and core inflation with expectations. Outcomes after August 31 are excluded.",
+        "source": "bls"
+      },
+      {
+        "date": "2026-09-15",
+        "display": "Sep 15–16",
+        "title": "FOMC meeting",
+        "time": "Two-day meeting",
+        "status": "Scheduled at cutoff",
+        "text": "The decision and guidance could reprice risk assets. A dovish outcome remains a scenario.",
+        "source": "fed"
+      },
+      {
+        "date": null,
+        "display": "US sessions",
+        "title": "ETF flow updates",
+        "time": "After reporting",
+        "status": "Ongoing monitoring",
+        "text": "Monitor daily net flows and persistence across sessions. AUM changes also reflect the price of underlying assets.",
+        "source": "farside"
+      }
+    ],
+    "triggers": [
+      {
+        "title": "Support fails",
+        "text": "A sustained loss of $74,762.84 raises deeper-retracement risk. The illustrative $74,700 stop is an intraday price trigger; a daily-close rule needs a different loss model."
+      },
+      {
+        "title": "ETF demand reverses",
+        "text": "Persistent net redemptions would weaken the demand thesis. A single inflow streak does not establish future returns."
+      },
+      {
+        "title": "Custody or exchange disruption",
+        "text": "A confirmed custody incident, exchange failure or major stablecoin depeg requires reassessment of liquidity and counterparties."
+      },
+      {
+        "title": "Rates and dollar shock",
+        "text": "A surprise shift in inflation, rate expectations or dollar funding can change the backdrop. Correlations are variable."
+      },
+      {
+        "title": "Sovereign BTC sale",
+        "text": "A verified government sale announcement could change expected supply and demand. Assess amount, timing and execution; a headline alone does not establish that coins have been sold."
+      }
+    ],
+    "limitations": [
+      "This August 31 retrospective uses historical rows reviewed later. Revised prices and flows are not a point-in-time archive.",
+      "The 34 daily candles support the displayed daily indicators. Weekly, 4H and 1H trend ratings are not assessed.",
+      "RSI and ATR use 14-period simple averages. Wilder-smoothed platform readings may differ.",
+      "No strategy backtest, win probability, calibrated conviction score or liquidation estimate is available.",
+      "The $85,000 target is a scenario round-number target. The chosen swing's 1.618 extension is about $91,998.72.",
+      "The supplied $99B ETF asset estimate lacks a valuation snapshot here. AUM changes include returns and net flows."
+    ],
+    "prices": [
+      {
+        "date": "2026-07-29",
+        "open": 63871.39,
+        "high": 64638.7,
+        "low": 63206.21,
+        "close": 63908.17,
+        "volume": 28611167472,
+        "sma_5": null,
+        "sma_10": null,
+        "sma_20": null,
+        "atr_14_simple": null,
+        "rsi_14_simple": null,
+        "volume_sma_5": null
+      },
+      {
+        "date": "2026-07-30",
+        "open": 63908.63,
+        "high": 65071.45,
+        "low": 63533.91,
+        "close": 64725.31,
+        "volume": 26250039650,
+        "sma_5": null,
+        "sma_10": null,
+        "sma_20": null,
+        "atr_14_simple": null,
+        "rsi_14_simple": null,
+        "volume_sma_5": null
+      },
+      {
+        "date": "2026-07-31",
+        "open": 64723.97,
+        "high": 65328.18,
+        "low": 62410.87,
+        "close": 62813.75,
+        "volume": 30439749629,
+        "sma_5": null,
+        "sma_10": null,
+        "sma_20": null,
+        "atr_14_simple": null,
+        "rsi_14_simple": null,
+        "volume_sma_5": null
+      },
+      {
+        "date": "2026-08-01",
+        "open": 62813.66,
+        "high": 63091.6,
+        "low": 62233.01,
+        "close": 62763.32,
+        "volume": 13553286543,
+        "sma_5": null,
+        "sma_10": null,
+        "sma_20": null,
+        "atr_14_simple": null,
+        "rsi_14_simple": null,
+        "volume_sma_5": null
+      },
+      {
+        "date": "2026-08-02",
+        "open": 62763.45,
+        "high": 63714.61,
+        "low": 62745.25,
+        "close": 63482,
+        "volume": 15901776708,
+        "sma_5": 63538.51,
+        "sma_10": null,
+        "sma_20": null,
+        "atr_14_simple": null,
+        "rsi_14_simple": null,
+        "volume_sma_5": 22951204000.4
+      },
+      {
+        "date": "2026-08-03",
+        "open": 63485.44,
+        "high": 64020.32,
+        "low": 62226.58,
+        "close": 63460.9,
+        "volume": 26038889824,
+        "sma_5": 63449.056,
+        "sma_10": null,
+        "sma_20": null,
+        "atr_14_simple": null,
+        "rsi_14_simple": null,
+        "volume_sma_5": 22436748470.8
+      },
+      {
+        "date": "2026-08-04",
+        "open": 63458.41,
+        "high": 64466.94,
+        "low": 63277.68,
+        "close": 64055.95,
+        "volume": 23662357784,
+        "sma_5": 63315.184,
+        "sma_10": null,
+        "sma_20": null,
+        "atr_14_simple": null,
+        "rsi_14_simple": null,
+        "volume_sma_5": 21919212097.6
+      },
+      {
+        "date": "2026-08-05",
+        "open": 64054.88,
+        "high": 64954.35,
+        "low": 63829.72,
+        "close": 64597.5,
+        "volume": 23568584891,
+        "sma_5": 63671.934,
+        "sma_10": null,
+        "sma_20": null,
+        "atr_14_simple": null,
+        "rsi_14_simple": null,
+        "volume_sma_5": 20544979150
+      },
+      {
+        "date": "2026-08-06",
+        "open": 64595.45,
+        "high": 64934.49,
+        "low": 64098.48,
+        "close": 64262.11,
+        "volume": 18529402711,
+        "sma_5": 63971.692,
+        "sma_10": null,
+        "sma_20": null,
+        "atr_14_simple": null,
+        "rsi_14_simple": null,
+        "volume_sma_5": 21540202383.6
+      },
+      {
+        "date": "2026-08-07",
+        "open": 64257.49,
+        "high": 65330.61,
+        "low": 64113.27,
+        "close": 64880.19,
+        "volume": 22165720102,
+        "sma_5": 64251.33,
+        "sma_10": 63894.92,
+        "sma_20": null,
+        "atr_14_simple": null,
+        "rsi_14_simple": null,
+        "volume_sma_5": 22792991062.4
+      },
+      {
+        "date": "2026-08-08",
+        "open": 64882.55,
+        "high": 65140.48,
+        "low": 64797.11,
+        "close": 64904.69,
+        "volume": 12350094271,
+        "sma_5": 64540.088,
+        "sma_10": 63994.572,
+        "sma_20": null,
+        "atr_14_simple": null,
+        "rsi_14_simple": null,
+        "volume_sma_5": 20055231951.8
+      },
+      {
+        "date": "2026-08-09",
+        "open": 64906.55,
+        "high": 65401.69,
+        "low": 64677.6,
+        "close": 64844.89,
+        "volume": 13234538380,
+        "sma_5": 64697.876000000004,
+        "sma_10": 64006.53,
+        "sma_20": null,
+        "atr_14_simple": null,
+        "rsi_14_simple": null,
+        "volume_sma_5": 17969668071
+      },
+      {
+        "date": "2026-08-10",
+        "open": 64845.38,
+        "high": 65321.84,
+        "low": 63752.57,
+        "close": 63910.59,
+        "volume": 22384770392,
+        "sma_5": 64560.494,
+        "sma_10": 64116.214,
+        "sma_20": null,
+        "atr_14_simple": null,
+        "rsi_14_simple": null,
+        "volume_sma_5": 17732905171.2
+      },
+      {
+        "date": "2026-08-11",
+        "open": 63910.18,
+        "high": 64433.68,
+        "low": 63185.47,
+        "close": 63551.88,
+        "volume": 20824820662,
+        "sma_5": 64418.448,
+        "sma_10": 64195.07,
+        "sma_20": null,
+        "atr_14_simple": 1268.657857142856,
+        "rsi_14_simple": null,
+        "volume_sma_5": 18191988761.4
+      },
+      {
+        "date": "2026-08-12",
+        "open": 63551.87,
+        "high": 64381.08,
+        "low": 63251.11,
+        "close": 63402.43,
+        "volume": 23063864553,
+        "sma_5": 64122.896,
+        "sma_10": 64187.113,
+        "sma_20": null,
+        "atr_14_simple": 1247.049285714285,
+        "rsi_14_simple": 46.45628904640586,
+        "volume_sma_5": 18371617651.6
+      },
+      {
+        "date": "2026-08-13",
+        "open": 63404.43,
+        "high": 63926.33,
+        "low": 62799.29,
+        "close": 63402.17,
+        "volume": 18765583756,
+        "sma_5": 63822.392,
+        "sma_10": 64181.24,
+        "sma_20": null,
+        "atr_14_simple": 1217.7278571428567,
+        "rsi_14_simple": 39.53023171901262,
+        "volume_sma_5": 19654715548.6
+      },
+      {
+        "date": "2026-08-14",
+        "open": 63402.09,
+        "high": 63551.56,
+        "low": 62487.7,
+        "close": 62975.59,
+        "volume": 20280053024,
+        "sma_5": 63448.532,
+        "sma_10": 64073.204,
+        "sma_20": null,
+        "atr_14_simple": 1085.3385714285712,
+        "rsi_14_simple": 51.67401755939325,
+        "volume_sma_5": 21063818477.4
+      },
+      {
+        "date": "2026-08-15",
+        "open": 62974.34,
+        "high": 63119.13,
+        "low": 62850.96,
+        "close": 63024.32,
+        "volume": 10033057106,
+        "sma_5": 63271.278,
+        "sma_10": 63915.886,
+        "sma_20": null,
+        "atr_14_simple": 1043.1657142857143,
+        "rsi_14_simple": 52.700644429636306,
+        "volume_sma_5": 18593475820.2
+      },
+      {
+        "date": "2026-08-16",
+        "open": 63023.42,
+        "high": 63310.78,
+        "low": 62648.57,
+        "close": 62818.65,
+        "volume": 9078986635,
+        "sma_5": 63124.632,
+        "sma_10": 63771.54,
+        "sma_20": null,
+        "atr_14_simple": 1021.2264285714284,
+        "rsi_14_simple": 42.3208625731333,
+        "volume_sma_5": 16244309014.8
+      },
+      {
+        "date": "2026-08-17",
+        "open": 62819.38,
+        "high": 64547.85,
+        "low": 62687.1,
+        "close": 64506.25,
+        "volume": 21555405073,
+        "sma_5": 63345.396,
+        "sma_10": 63734.146,
+        "sma_20": 63814.532999999996,
+        "atr_14_simple": 1026.0128571428572,
+        "rsi_14_simple": 58.732105177866444,
+        "volume_sma_5": 15942617118.8
+      },
+      {
+        "date": "2026-08-18",
+        "open": 64506.52,
+        "high": 64987.71,
+        "low": 63980.32,
+        "close": 64680.71,
+        "volume": 18728001793,
+        "sma_5": 63601.104,
+        "sma_10": 63711.748,
+        "sma_20": 63853.159999999996,
+        "atr_14_simple": 1013.0221428571427,
+        "rsi_14_simple": 55.61321670128732,
+        "volume_sma_5": 15935100726.2
+      },
+      {
+        "date": "2026-08-19",
+        "open": 64680.05,
+        "high": 69996.95,
+        "low": 64111.07,
+        "close": 69266.19,
+        "volume": 46228098443,
+        "sma_5": 64859.224,
+        "sma_10": 64153.878,
+        "sma_20": 64080.204,
+        "atr_14_simple": 1353.1114285714284,
+        "rsi_14_simple": 74.29329348184672,
+        "volume_sma_5": 21124709810
+      },
+      {
+        "date": "2026-08-20",
+        "open": 69268.25,
+        "high": 73369.8,
+        "low": 68867.53,
+        "close": 73032.76,
+        "volume": 55444322363,
+        "sma_5": 66860.912,
+        "sma_10": 65066.095,
+        "sma_20": 64591.1545,
+        "atr_14_simple": 1614.9871428571435,
+        "rsi_14_simple": 83.62930294727298,
+        "volume_sma_5": 30206962861.4
+      },
+      {
+        "date": "2026-08-21",
+        "open": 73031.09,
+        "high": 79463.71,
+        "low": 73011.41,
+        "close": 78335.19,
+        "volume": 74478039014,
+        "sma_5": 69964.22,
+        "sma_10": 66544.426,
+        "sma_20": 65369.748,
+        "atr_14_simple": 1988.9128571428575,
+        "rsi_14_simple": 87.9558510404219,
+        "volume_sma_5": 43286773337.2
+      },
+      {
+        "date": "2026-08-22",
+        "open": 78332.55,
+        "high": 78801.15,
+        "low": 76526.71,
+        "close": 77083.41,
+        "volume": 42131959963,
+        "sma_5": 72479.652,
+        "sma_10": 67912.524,
+        "sma_20": 66049.8185,
+        "atr_14_simple": 2126.846428571428,
+        "rsi_14_simple": 82.13073995004173,
+        "volume_sma_5": 47402084315.2
+      },
+      {
+        "date": "2026-08-23",
+        "open": 77082.84,
+        "high": 78036.87,
+        "low": 75624.95,
+        "close": 77755.27,
+        "volume": 31158396908,
+        "sma_5": 75094.564,
+        "sma_10": 69347.834,
+        "sma_20": 66764.537,
+        "atr_14_simple": 2247.405714285713,
+        "rsi_14_simple": 82.99544875556383,
+        "volume_sma_5": 49888163338.2
+      },
+      {
+        "date": "2026-08-24",
+        "open": 77748.88,
+        "high": 79970.11,
+        "low": 76688.83,
+        "close": 78964.48,
+        "volume": 55502180329,
+        "sma_5": 77034.222,
+        "sma_10": 70946.723,
+        "sma_20": 67509.9635,
+        "atr_14_simple": 2369.692142857142,
+        "rsi_14_simple": 87.94054476104643,
+        "volume_sma_5": 51742979715.4
+      },
+      {
+        "date": "2026-08-25",
+        "open": 78960.09,
+        "high": 81235.03,
+        "low": 77870.63,
+        "close": 78564.98,
+        "volume": 46728068401,
+        "sma_5": 78140.666,
+        "sma_10": 72500.789,
+        "sma_20": 68208.3375,
+        "atr_14_simple": 2520.8485714285703,
+        "rsi_14_simple": 87.76010358367733,
+        "volume_sma_5": 49999728923
+      },
+      {
+        "date": "2026-08-26",
+        "open": 78538.59,
+        "high": 79240.5,
+        "low": 77639.84,
+        "close": 79027.42,
+        "volume": 29329039002,
+        "sma_5": 78279.112,
+        "sma_10": 74121.666,
+        "sma_20": 68946.603,
+        "atr_14_simple": 2554.4692857142845,
+        "rsi_14_simple": 88.68994882771237,
+        "volume_sma_5": 40969928920.6
+      },
+      {
+        "date": "2026-08-27",
+        "open": 79037.92,
+        "high": 80806.56,
+        "low": 78591.1,
+        "close": 80257.54,
+        "volume": 34033075972,
+        "sma_5": 78913.938,
+        "sma_10": 75696.795,
+        "sma_20": 69715.4705,
+        "atr_14_simple": 2632.2135714285696,
+        "rsi_14_simple": 89.34047164584037,
+        "volume_sma_5": 39350152122.4
+      },
+      {
+        "date": "2026-08-28",
+        "open": 80264.65,
+        "high": 81346.95,
+        "low": 76909.35,
+        "close": 77830.29,
+        "volume": 39362871737,
+        "sma_5": 78928.942,
+        "sma_10": 77011.753,
+        "sma_20": 70361.7505,
+        "atr_14_simple": 2873.1949999999974,
+        "rsi_14_simple": 81.70950898898951,
+        "volume_sma_5": 40991047088.2
+      },
+      {
+        "date": "2026-08-29",
+        "open": 77830.89,
+        "high": 78327.95,
+        "low": 77381.9,
+        "close": 78245.81,
+        "volume": 14053131399,
+        "sma_5": 78785.208,
+        "sma_10": 77909.715,
+        "sma_20": 71031.7965,
+        "atr_14_simple": 2921.614999999998,
+        "rsi_14_simple": 81.99150983884331,
+        "volume_sma_5": 32701237302.2
+      },
+      {
+        "date": "2026-08-30",
+        "open": 78246.17,
+        "high": 79373.18,
+        "low": 77056.15,
+        "close": 77667.57,
+        "volume": 19314839672,
+        "sma_5": 78605.726,
+        "sma_10": 78373.196,
+        "sma_20": 71719.6455,
+        "atr_14_simple": 3039.8164285714265,
+        "rsi_14_simple": 80.72725210926374,
+        "volume_sma_5": 27218591556.4
+      },
+      {
+        "date": "2026-08-31",
+        "open": 77673.7,
+        "high": 79247.34,
+        "low": 77378.44,
+        "close": 78548.63,
+        "volume": 30608386987,
+        "sma_5": 78509.968,
+        "sma_10": 78394.54,
+        "sma_20": 72469.483,
+        "atr_14_simple": 3040.398571428569,
+        "rsi_14_simple": 80.06171454603376,
+        "volume_sma_5": 27474461153.4
+      }
+    ],
+    "etf_daily": [
+      {
+        "date": "2026-01-02",
+        "ibit_usd_m": 287.4,
+        "total_usd_m": 471.3
+      },
+      {
+        "date": "2026-01-05",
+        "ibit_usd_m": 372.5,
+        "total_usd_m": 697.2
+      },
+      {
+        "date": "2026-01-06",
+        "ibit_usd_m": 228.7,
+        "total_usd_m": -243.2
+      },
+      {
+        "date": "2026-01-07",
+        "ibit_usd_m": -130,
+        "total_usd_m": -486.1
+      },
+      {
+        "date": "2026-01-08",
+        "ibit_usd_m": -193.3,
+        "total_usd_m": -398.8
+      },
+      {
+        "date": "2026-01-09",
+        "ibit_usd_m": -252,
+        "total_usd_m": -250
+      },
+      {
+        "date": "2026-01-12",
+        "ibit_usd_m": -70.7,
+        "total_usd_m": 116.7
+      },
+      {
+        "date": "2026-01-13",
+        "ibit_usd_m": 126.3,
+        "total_usd_m": 753.8
+      },
+      {
+        "date": "2026-01-14",
+        "ibit_usd_m": 648.4,
+        "total_usd_m": 840.6
+      },
+      {
+        "date": "2026-01-15",
+        "ibit_usd_m": 315.8,
+        "total_usd_m": 100.2
+      },
+      {
+        "date": "2026-01-16",
+        "ibit_usd_m": 15.1,
+        "total_usd_m": -394.7
+      },
+      {
+        "date": "2026-01-20",
+        "ibit_usd_m": -56.9,
+        "total_usd_m": -479.7
+      },
+      {
+        "date": "2026-01-21",
+        "ibit_usd_m": -356.6,
+        "total_usd_m": -708.7
+      },
+      {
+        "date": "2026-01-22",
+        "ibit_usd_m": -22.4,
+        "total_usd_m": -32.2
+      },
+      {
+        "date": "2026-01-23",
+        "ibit_usd_m": -101.6,
+        "total_usd_m": -103.5
+      },
+      {
+        "date": "2026-01-26",
+        "ibit_usd_m": 15.9,
+        "total_usd_m": 6.8
+      },
+      {
+        "date": "2026-01-27",
+        "ibit_usd_m": -102.8,
+        "total_usd_m": -147.4
+      },
+      {
+        "date": "2026-01-28",
+        "ibit_usd_m": -14.2,
+        "total_usd_m": -19.6
+      },
+      {
+        "date": "2026-01-29",
+        "ibit_usd_m": -317.8,
+        "total_usd_m": -817.8
+      },
+      {
+        "date": "2026-01-30",
+        "ibit_usd_m": -528.3,
+        "total_usd_m": -509.7
+      },
+      {
+        "date": "2026-02-02",
+        "ibit_usd_m": 142,
+        "total_usd_m": 561.8
+      },
+      {
+        "date": "2026-02-03",
+        "ibit_usd_m": 60,
+        "total_usd_m": -272
+      },
+      {
+        "date": "2026-02-04",
+        "ibit_usd_m": -373.4,
+        "total_usd_m": -544.9
+      },
+      {
+        "date": "2026-02-05",
+        "ibit_usd_m": -175.3,
+        "total_usd_m": -434.1
+      },
+      {
+        "date": "2026-02-06",
+        "ibit_usd_m": 231.6,
+        "total_usd_m": 371.1
+      },
+      {
+        "date": "2026-02-09",
+        "ibit_usd_m": -20.9,
+        "total_usd_m": 144.9
+      },
+      {
+        "date": "2026-02-10",
+        "ibit_usd_m": 26.5,
+        "total_usd_m": 166.5
+      },
+      {
+        "date": "2026-02-11",
+        "ibit_usd_m": -73.4,
+        "total_usd_m": -276.3
+      },
+      {
+        "date": "2026-02-12",
+        "ibit_usd_m": -157.6,
+        "total_usd_m": -410.2
+      },
+      {
+        "date": "2026-02-13",
+        "ibit_usd_m": -9.4,
+        "total_usd_m": 15.1
+      },
+      {
+        "date": "2026-02-17",
+        "ibit_usd_m": -119.7,
+        "total_usd_m": -104.9
+      },
+      {
+        "date": "2026-02-18",
+        "ibit_usd_m": -84.2,
+        "total_usd_m": -133.3
+      },
+      {
+        "date": "2026-02-19",
+        "ibit_usd_m": -164.1,
+        "total_usd_m": -165.8
+      },
+      {
+        "date": "2026-02-20",
+        "ibit_usd_m": 64.5,
+        "total_usd_m": 88.1
+      },
+      {
+        "date": "2026-02-23",
+        "ibit_usd_m": -116.4,
+        "total_usd_m": -203.8
+      },
+      {
+        "date": "2026-02-24",
+        "ibit_usd_m": 78.9,
+        "total_usd_m": 257.7
+      },
+      {
+        "date": "2026-02-25",
+        "ibit_usd_m": 297.4,
+        "total_usd_m": 506.6
+      },
+      {
+        "date": "2026-02-26",
+        "ibit_usd_m": 275.8,
+        "total_usd_m": 254.4
+      },
+      {
+        "date": "2026-02-27",
+        "ibit_usd_m": -32.7,
+        "total_usd_m": -27.5
+      },
+      {
+        "date": "2026-03-02",
+        "ibit_usd_m": 263.2,
+        "total_usd_m": 458.2
+      },
+      {
+        "date": "2026-03-03",
+        "ibit_usd_m": 322.4,
+        "total_usd_m": 225.2
+      },
+      {
+        "date": "2026-03-04",
+        "ibit_usd_m": 306.6,
+        "total_usd_m": 461.9
+      },
+      {
+        "date": "2026-03-05",
+        "ibit_usd_m": -88.7,
+        "total_usd_m": -227.9
+      },
+      {
+        "date": "2026-03-06",
+        "ibit_usd_m": -143.5,
+        "total_usd_m": -348.9
+      },
+      {
+        "date": "2026-03-09",
+        "ibit_usd_m": 109.3,
+        "total_usd_m": 167.1
+      },
+      {
+        "date": "2026-03-10",
+        "ibit_usd_m": 185.8,
+        "total_usd_m": 246.9
+      },
+      {
+        "date": "2026-03-11",
+        "ibit_usd_m": 115.3,
+        "total_usd_m": 115.2
+      },
+      {
+        "date": "2026-03-12",
+        "ibit_usd_m": 46.1,
+        "total_usd_m": 53.8
+      },
+      {
+        "date": "2026-03-13",
+        "ibit_usd_m": 143.6,
+        "total_usd_m": 180.4
+      },
+      {
+        "date": "2026-03-16",
+        "ibit_usd_m": 139.4,
+        "total_usd_m": 199.4
+      },
+      {
+        "date": "2026-03-17",
+        "ibit_usd_m": 169.3,
+        "total_usd_m": 199.4
+      },
+      {
+        "date": "2026-03-18",
+        "ibit_usd_m": -33.9,
+        "total_usd_m": -163.5
+      },
+      {
+        "date": "2026-03-19",
+        "ibit_usd_m": -38.3,
+        "total_usd_m": -90.2
+      },
+      {
+        "date": "2026-03-20",
+        "ibit_usd_m": -45.9,
+        "total_usd_m": -52
+      },
+      {
+        "date": "2026-03-23",
+        "ibit_usd_m": 160.8,
+        "total_usd_m": 167.2
+      },
+      {
+        "date": "2026-03-24",
+        "ibit_usd_m": -4.7,
+        "total_usd_m": -74.5
+      },
+      {
+        "date": "2026-03-25",
+        "ibit_usd_m": -70.7,
+        "total_usd_m": 7.8
+      },
+      {
+        "date": "2026-03-26",
+        "ibit_usd_m": -41.9,
+        "total_usd_m": -171.3
+      },
+      {
+        "date": "2026-03-27",
+        "ibit_usd_m": -201.5,
+        "total_usd_m": -225.5
+      },
+      {
+        "date": "2026-03-30",
+        "ibit_usd_m": 7.5,
+        "total_usd_m": 69.4
+      },
+      {
+        "date": "2026-03-31",
+        "ibit_usd_m": 98.4,
+        "total_usd_m": 117.5
+      },
+      {
+        "date": "2026-04-01",
+        "ibit_usd_m": -86.5,
+        "total_usd_m": -173.7
+      },
+      {
+        "date": "2026-04-02",
+        "ibit_usd_m": -3,
+        "total_usd_m": 9
+      },
+      {
+        "date": "2026-04-06",
+        "ibit_usd_m": 181.9,
+        "total_usd_m": 471.4
+      },
+      {
+        "date": "2026-04-07",
+        "ibit_usd_m": -17.1,
+        "total_usd_m": -159.1
+      },
+      {
+        "date": "2026-04-08",
+        "ibit_usd_m": 40.4,
+        "total_usd_m": -93.9
+      },
+      {
+        "date": "2026-04-09",
+        "ibit_usd_m": 269.3,
+        "total_usd_m": 358.1
+      },
+      {
+        "date": "2026-04-10",
+        "ibit_usd_m": 137.6,
+        "total_usd_m": 256.7
+      },
+      {
+        "date": "2026-04-13",
+        "ibit_usd_m": 34.7,
+        "total_usd_m": -291
+      },
+      {
+        "date": "2026-04-14",
+        "ibit_usd_m": 213.8,
+        "total_usd_m": 411.4
+      },
+      {
+        "date": "2026-04-15",
+        "ibit_usd_m": 291.9,
+        "total_usd_m": 186.1
+      },
+      {
+        "date": "2026-04-16",
+        "ibit_usd_m": 81.7,
+        "total_usd_m": 26.1
+      },
+      {
+        "date": "2026-04-17",
+        "ibit_usd_m": 284,
+        "total_usd_m": 663.9
+      },
+      {
+        "date": "2026-04-20",
+        "ibit_usd_m": 256,
+        "total_usd_m": 238.4
+      },
+      {
+        "date": "2026-04-21",
+        "ibit_usd_m": 39.3,
+        "total_usd_m": 11.8
+      },
+      {
+        "date": "2026-04-22",
+        "ibit_usd_m": 246.9,
+        "total_usd_m": 335.8
+      },
+      {
+        "date": "2026-04-23",
+        "ibit_usd_m": 167.5,
+        "total_usd_m": 223.3
+      },
+      {
+        "date": "2026-04-24",
+        "ibit_usd_m": 22.9,
+        "total_usd_m": 14.4
+      },
+      {
+        "date": "2026-04-27",
+        "ibit_usd_m": 0,
+        "total_usd_m": -263.2
+      },
+      {
+        "date": "2026-04-28",
+        "ibit_usd_m": -112.2,
+        "total_usd_m": -89.7
+      },
+      {
+        "date": "2026-04-29",
+        "ibit_usd_m": -54.7,
+        "total_usd_m": -137.6
+      },
+      {
+        "date": "2026-04-30",
+        "ibit_usd_m": 19.1,
+        "total_usd_m": 23.5
+      },
+      {
+        "date": "2026-05-01",
+        "ibit_usd_m": 284.4,
+        "total_usd_m": 629.8
+      },
+      {
+        "date": "2026-05-04",
+        "ibit_usd_m": 335.5,
+        "total_usd_m": 532.3
+      },
+      {
+        "date": "2026-05-05",
+        "ibit_usd_m": 251.4,
+        "total_usd_m": 467.3
+      },
+      {
+        "date": "2026-05-06",
+        "ibit_usd_m": 134.6,
+        "total_usd_m": 46.2
+      },
+      {
+        "date": "2026-05-07",
+        "ibit_usd_m": -98,
+        "total_usd_m": -268.5
+      },
+      {
+        "date": "2026-05-08",
+        "ibit_usd_m": -27.2,
+        "total_usd_m": -145.7
+      },
+      {
+        "date": "2026-05-11",
+        "ibit_usd_m": -7.4,
+        "total_usd_m": 27.2
+      },
+      {
+        "date": "2026-05-12",
+        "ibit_usd_m": -32.9,
+        "total_usd_m": -233.2
+      },
+      {
+        "date": "2026-05-13",
+        "ibit_usd_m": -284.7,
+        "total_usd_m": -630.4
+      },
+      {
+        "date": "2026-05-14",
+        "ibit_usd_m": 144.1,
+        "total_usd_m": 131.3
+      },
+      {
+        "date": "2026-05-15",
+        "ibit_usd_m": -136.2,
+        "total_usd_m": -290.4
+      },
+      {
+        "date": "2026-05-18",
+        "ibit_usd_m": -448.4,
+        "total_usd_m": -648.6
+      },
+      {
+        "date": "2026-05-19",
+        "ibit_usd_m": -325.6,
+        "total_usd_m": -331.1
+      },
+      {
+        "date": "2026-05-20",
+        "ibit_usd_m": -61.5,
+        "total_usd_m": -70.5
+      },
+      {
+        "date": "2026-05-21",
+        "ibit_usd_m": -103.7,
+        "total_usd_m": -100.9
+      },
+      {
+        "date": "2026-05-22",
+        "ibit_usd_m": -68.9,
+        "total_usd_m": -105.2
+      },
+      {
+        "date": "2026-05-26",
+        "ibit_usd_m": -192.4,
+        "total_usd_m": -333.6
+      },
+      {
+        "date": "2026-05-27",
+        "ibit_usd_m": -527.8,
+        "total_usd_m": -733.4
+      },
+      {
+        "date": "2026-05-28",
+        "ibit_usd_m": -177.9,
+        "total_usd_m": -223.3
+      },
+      {
+        "date": "2026-05-29",
+        "ibit_usd_m": -68.2,
+        "total_usd_m": -125.3
+      },
+      {
+        "date": "2026-06-01",
+        "ibit_usd_m": -440.3,
+        "total_usd_m": -483.8
+      },
+      {
+        "date": "2026-06-02",
+        "ibit_usd_m": -388.6,
+        "total_usd_m": -519.1
+      },
+      {
+        "date": "2026-06-03",
+        "ibit_usd_m": -342.3,
+        "total_usd_m": -396.6
+      },
+      {
+        "date": "2026-06-04",
+        "ibit_usd_m": 47.7,
+        "total_usd_m": 3.2
+      },
+      {
+        "date": "2026-06-05",
+        "ibit_usd_m": -213.7,
+        "total_usd_m": -325.7
+      },
+      {
+        "date": "2026-06-08",
+        "ibit_usd_m": -232.9,
+        "total_usd_m": -91.4
+      },
+      {
+        "date": "2026-06-09",
+        "ibit_usd_m": -61.6,
+        "total_usd_m": -77.4
+      },
+      {
+        "date": "2026-06-10",
+        "ibit_usd_m": -148.5,
+        "total_usd_m": -213.9
+      },
+      {
+        "date": "2026-06-11",
+        "ibit_usd_m": 30.3,
+        "total_usd_m": -22.5
+      },
+      {
+        "date": "2026-06-12",
+        "ibit_usd_m": 57.7,
+        "total_usd_m": 85.9
+      },
+      {
+        "date": "2026-06-15",
+        "ibit_usd_m": 66.4,
+        "total_usd_m": -64.8
+      },
+      {
+        "date": "2026-06-16",
+        "ibit_usd_m": 16.4,
+        "total_usd_m": 10.2
+      },
+      {
+        "date": "2026-06-17",
+        "ibit_usd_m": -30.8,
+        "total_usd_m": -82.2
+      },
+      {
+        "date": "2026-06-18",
+        "ibit_usd_m": -96.7,
+        "total_usd_m": -90.7
+      },
+      {
+        "date": "2026-06-22",
+        "ibit_usd_m": -172,
+        "total_usd_m": -68.3
+      },
+      {
+        "date": "2026-06-23",
+        "ibit_usd_m": -182,
+        "total_usd_m": -113.8
+      },
+      {
+        "date": "2026-06-24",
+        "ibit_usd_m": -239.3,
+        "total_usd_m": -469
+      },
+      {
+        "date": "2026-06-25",
+        "ibit_usd_m": -265.7,
+        "total_usd_m": -691.7
+      },
+      {
+        "date": "2026-06-26",
+        "ibit_usd_m": -444.5,
+        "total_usd_m": -444.5
+      },
+      {
+        "date": "2026-06-29",
+        "ibit_usd_m": -300.4,
+        "total_usd_m": -231
+      },
+      {
+        "date": "2026-06-30",
+        "ibit_usd_m": -212.4,
+        "total_usd_m": -222.6
+      },
+      {
+        "date": "2026-07-01",
+        "ibit_usd_m": -219.4,
+        "total_usd_m": -296
+      },
+      {
+        "date": "2026-07-02",
+        "ibit_usd_m": -40.4,
+        "total_usd_m": 223.5
+      },
+      {
+        "date": "2026-07-06",
+        "ibit_usd_m": 209.4,
+        "total_usd_m": 265.7
+      },
+      {
+        "date": "2026-07-07",
+        "ibit_usd_m": 54.8,
+        "total_usd_m": 21.5
+      },
+      {
+        "date": "2026-07-08",
+        "ibit_usd_m": -59.1,
+        "total_usd_m": -84.9
+      },
+      {
+        "date": "2026-07-09",
+        "ibit_usd_m": 0,
+        "total_usd_m": -95.3
+      },
+      {
+        "date": "2026-07-10",
+        "ibit_usd_m": 86.8,
+        "total_usd_m": 90.4
+      },
+      {
+        "date": "2026-07-13",
+        "ibit_usd_m": -185.5,
+        "total_usd_m": -424.7
+      },
+      {
+        "date": "2026-07-14",
+        "ibit_usd_m": 138.9,
+        "total_usd_m": 181.1
+      },
+      {
+        "date": "2026-07-15",
+        "ibit_usd_m": 80.8,
+        "total_usd_m": 107.7
+      },
+      {
+        "date": "2026-07-16",
+        "ibit_usd_m": 33.4,
+        "total_usd_m": 79.1
+      },
+      {
+        "date": "2026-07-17",
+        "ibit_usd_m": 136.5,
+        "total_usd_m": 132.3
+      },
+      {
+        "date": "2026-07-20",
+        "ibit_usd_m": 116.5,
+        "total_usd_m": 226.8
+      },
+      {
+        "date": "2026-07-21",
+        "ibit_usd_m": 163.9,
+        "total_usd_m": 203.2
+      },
+      {
+        "date": "2026-07-22",
+        "ibit_usd_m": 38.8,
+        "total_usd_m": 69.1
+      },
+      {
+        "date": "2026-07-23",
+        "ibit_usd_m": -202.5,
+        "total_usd_m": -225.1
+      },
+      {
+        "date": "2026-07-24",
+        "ibit_usd_m": -212.2,
+        "total_usd_m": -240.1
+      },
+      {
+        "date": "2026-07-27",
+        "ibit_usd_m": -8.8,
+        "total_usd_m": -11.6
+      },
+      {
+        "date": "2026-07-28",
+        "ibit_usd_m": -54.8,
+        "total_usd_m": -49.7
+      },
+      {
+        "date": "2026-07-29",
+        "ibit_usd_m": 89.8,
+        "total_usd_m": 32.1
+      },
+      {
+        "date": "2026-07-30",
+        "ibit_usd_m": 183.4,
+        "total_usd_m": 233.1
+      },
+      {
+        "date": "2026-07-31",
+        "ibit_usd_m": -122.7,
+        "total_usd_m": -265.4
+      },
+      {
+        "date": "2026-08-03",
+        "ibit_usd_m": 111.4,
+        "total_usd_m": 170.1
+      },
+      {
+        "date": "2026-08-04",
+        "ibit_usd_m": 170.3,
+        "total_usd_m": 211.5
+      },
+      {
+        "date": "2026-08-05",
+        "ibit_usd_m": 196.8,
+        "total_usd_m": 244.4
+      },
+      {
+        "date": "2026-08-06",
+        "ibit_usd_m": 128.3,
+        "total_usd_m": 137.6
+      },
+      {
+        "date": "2026-08-07",
+        "ibit_usd_m": 86.7,
+        "total_usd_m": 101.7
+      },
+      {
+        "date": "2026-08-10",
+        "ibit_usd_m": -53.6,
+        "total_usd_m": -144.6
+      },
+      {
+        "date": "2026-08-11",
+        "ibit_usd_m": 50.2,
+        "total_usd_m": 7.8
+      },
+      {
+        "date": "2026-08-12",
+        "ibit_usd_m": -14.3,
+        "total_usd_m": -61.1
+      },
+      {
+        "date": "2026-08-13",
+        "ibit_usd_m": -5.7,
+        "total_usd_m": -131.1
+      },
+      {
+        "date": "2026-08-14",
+        "ibit_usd_m": -55.5,
+        "total_usd_m": -56.2
+      },
+      {
+        "date": "2026-08-17",
+        "ibit_usd_m": 160.2,
+        "total_usd_m": 297.5
+      },
+      {
+        "date": "2026-08-18",
+        "ibit_usd_m": 143.6,
+        "total_usd_m": 189.3
+      },
+      {
+        "date": "2026-08-19",
+        "ibit_usd_m": 284.7,
+        "total_usd_m": 517.2
+      },
+      {
+        "date": "2026-08-20",
+        "ibit_usd_m": 503,
+        "total_usd_m": 606.3
+      },
+      {
+        "date": "2026-08-21",
+        "ibit_usd_m": 239.3,
+        "total_usd_m": 307.5
+      },
+      {
+        "date": "2026-08-24",
+        "ibit_usd_m": 208.9,
+        "total_usd_m": 337.6
+      },
+      {
+        "date": "2026-08-25",
+        "ibit_usd_m": 284.4,
+        "total_usd_m": 314.3
+      },
+      {
+        "date": "2026-08-26",
+        "ibit_usd_m": 200.8,
+        "total_usd_m": 232.2
+      },
+      {
+        "date": "2026-08-27",
+        "ibit_usd_m": 277.6,
+        "total_usd_m": 242.3
+      },
+      {
+        "date": "2026-08-28",
+        "ibit_usd_m": -33.4,
+        "total_usd_m": -201.9
+      },
+      {
+        "date": "2026-08-31",
+        "ibit_usd_m": 205.9,
+        "total_usd_m": 216.7
+      }
+    ],
+    "latest": {
+      "date": "2026-08-31",
+      "open": 77673.7,
+      "high": 79247.34,
+      "low": 77378.44,
+      "close": 78548.63,
+      "volume": 30608386987,
+      "sma_5": 78509.968,
+      "sma_10": 78394.54,
+      "sma_20": 72469.483,
+      "atr_14_simple": 3040.398571428569,
+      "rsi_14_simple": 80.06171454603376,
+      "volume_sma_5": 27474461153.4
+    },
+    "technical": {
+      "period_high": 81346.95,
+      "period_low": 62226.58,
+      "swing_low": 64111.07,
+      "swing_high": 81346.95,
+      "impulse_pct": 26.884405454471437,
+      "pullback_pct": -3.4399814621199565,
+      "fib": {
+        "0.382": 74762.84384,
+        "0.5": 72729.01,
+        "0.618": 70695.17616
+      },
+      "extension_1618": 91998.72383999999,
+      "early_volume": 18957120047.133335,
+      "late_volume": 39345359312.25,
+      "late_volume_change_pct": 107.54924384307914,
+      "latest_volume_vs_sma_pct": 11.40668716340656,
+      "atr_pct": 3.8707213243930143,
+      "above_sma20_pct": 8.388561292758245,
+      "timeframes": {
+        "daily": "bullish",
+        "weekly": "not_assessed",
+        "4h": "not_assessed",
+        "1h": "not_assessed"
+      }
+    },
+    "etf": {
+      "august_total_usd_m": 3539.1,
+      "august_ibit_usd_m": 3089.6,
+      "ibit_share_pct": 87.29903082704642,
+      "ytd_total_usd_m": -1677.9,
+      "streak_sessions": 9,
+      "streak_total_usd_m": 3044.2,
+      "august_28_usd_m": -201.9
+    },
+    "plan": {
+      "entry_low": 76700,
+      "entry_high": 77800,
+      "entry_mid": 77250,
+      "stop": 74700,
+      "tp1": 81300,
+      "tp2": 85000,
+      "risk_budget": 100,
+      "cost_bps": 0,
+      "stop_rule": "intraday_price_trigger"
+    },
+    "trades": [
+      {
+        "entry": 76700,
+        "stop": 74700,
+        "tp1": 81300,
+        "tp2": 85000,
+        "gross_risk_per_btc": 2000,
+        "price_risk_pct": 2.607561929595828,
+        "round_trip_cost_per_btc": 0,
+        "effective_risk_per_btc": 2000,
+        "tp1_r": 2.3,
+        "tp2_r": 4.15,
+        "quantity_btc": 0.05,
+        "risk_budget": 100,
+        "cost_bps": 0
+      },
+      {
+        "entry": 77250,
+        "stop": 74700,
+        "tp1": 81300,
+        "tp2": 85000,
+        "gross_risk_per_btc": 2550,
+        "price_risk_pct": 3.300970873786408,
+        "round_trip_cost_per_btc": 0,
+        "effective_risk_per_btc": 2550,
+        "tp1_r": 1.588235294117647,
+        "tp2_r": 3.0392156862745097,
+        "quantity_btc": 0.0392156862745098,
+        "risk_budget": 100,
+        "cost_bps": 0
+      },
+      {
+        "entry": 77800,
+        "stop": 74700,
+        "tp1": 81300,
+        "tp2": 85000,
+        "gross_risk_per_btc": 3100,
+        "price_risk_pct": 3.984575835475578,
+        "round_trip_cost_per_btc": 0,
+        "effective_risk_per_btc": 3100,
+        "tp1_r": 1.1290322580645162,
+        "tp2_r": 2.3225806451612905,
+        "quantity_btc": 0.03225806451612903,
+        "risk_budget": 100,
+        "cost_bps": 0
+      }
+    ],
+    "data_quality": {
+      "price_rows": 34,
+      "august_candles": 31,
+      "etf_sessions": 166,
+      "missing_dates": [],
+      "warmup_start": "2026-07-29",
+      "original_corrections": [
+        "Restored August 29 and 30; corrected August 31 OHLCV.",
+        "Excluded incomplete July 28; filtered early volume to August.",
+        "Corrected the entry/Fibonacci and target/extension labels.",
+        "Corrected payroll date to September 4; removed unassessed timeframe ratings."
+      ]
+    },
+    "source_sha256": {
+      "btc_usd_daily.csv": "9211ba59dbc45bb4206f21c5ac52ee9be25c17cccc2e79d75c3f543370e5e654",
+      "us_spot_btc_etf_flows_2026.csv": "813f46f252aae41d4e41cfafa852d208b6d46a4552cefc3686f337437cd3c0c7",
+      "context.json": "a8210fb680818105dbaa332c1e137e5cdb83c43951aca49feffa00b4aa240073"
+    },
+    "chart_status": "available"
+  },
+  "scenario": {
+    "entry_low": 76700,
+    "entry_high": 77800,
+    "stop": 74700,
+    "tp1": 81300,
+    "tp2": 85000,
+    "risk_budget": 100,
+    "cost_bps": 0,
+    "selectedEntry": 77250,
+    "effectiveRisk": 2550,
+    "rr1": 1.588235294117647,
+    "rr2": 3.0392156862745097,
+    "quantity": 0.0392156862745098
+  }
+}

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from math import isfinite
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import Any, Iterable, Mapping
 
 
@@ -61,6 +62,16 @@ class PaperTrainingExample:
         )
 
 
+def merge_training_examples(*sources: Iterable[PaperTrainingExample]) -> list[PaperTrainingExample]:
+    unique: dict[str, PaperTrainingExample] = {}
+    for source in sources:
+        for example in source:
+            previous = unique.setdefault(example.snapshot_id, example)
+            if previous != example:
+                raise ValueError("Conflicting PAPER outcomes for a duplicate snapshot")
+    return list(unique.values())
+
+
 class AtlasCouncilTrainer:
     """Calibrates agent reliability from settled Paper outcomes only."""
 
@@ -79,16 +90,21 @@ class AtlasCouncilTrainer:
 
     def fit(self, examples: Iterable[PaperTrainingExample]) -> dict[str, Any]:
         stats: dict[str, dict[str, float]] = {}
-        total_examples = 0
+        examples = merge_training_examples(examples)
 
         for example in examples:
-            total_examples += 1
+            votes: dict[str, tuple[str, float]] = {}
             for opinion in example.opinions:
                 agent = str(opinion.get("agent", "")).strip()
                 decision = str(opinion.get("decision", "")).upper()
                 if not agent or decision not in VALID_OUTCOMES:
                     continue
                 confidence = _score(opinion.get("confidence", 0.0), field="confidence")
+                vote = (decision, confidence)
+                if votes.setdefault(agent, vote) != vote:
+                    raise ValueError("Conflicting opinions from the same Council agent.")
+
+            for agent, (decision, confidence) in votes.items():
                 correct = 1.0 if decision == example.realized_direction else 0.0
                 row = stats.setdefault(agent, {"samples": 0.0, "correct": 0.0, "brier_sum": 0.0})
                 row["samples"] += 1.0
@@ -115,12 +131,12 @@ class AtlasCouncilTrainer:
             }
 
         return {
-            "version": 1,
+            "version": 2,
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "training_environment": "PAPER",
             "broker_execution_allowed": False,
             "minimum_samples": self.minimum_samples,
-            "total_examples": total_examples,
+            "total_examples": len(examples),
             "agents": agents,
         }
 
@@ -176,6 +192,12 @@ class CouncilTrainingJournal:
                     continue
                 try:
                     payload = json.loads(line, parse_constant=_reject_constant)
+                    if (
+                        not isinstance(payload, Mapping)
+                        or payload.get("execution_environment") != "PAPER"
+                        or payload.get("broker_execution_allowed") is not False
+                    ):
+                        raise ValueError("Missing explicit PAPER provenance")
                     examples.append(PaperTrainingExample.from_dict(payload))
                 except (json.JSONDecodeError, TypeError, ValueError) as exc:
                     raise ValueError(f"Invalid council training record at line {line_number}") from exc
@@ -185,5 +207,14 @@ class CouncilTrainingJournal:
 def save_profile(profile: Mapping[str, Any], path: str | None = None) -> Path:
     target = Path(path or os.getenv("ATLAS_COUNCIL_PROFILE", "data/atlas_council_profile.json"))
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(dict(profile), indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+    content = json.dumps(dict(profile), indent=2, sort_keys=True, allow_nan=False) + "\n"
+    temporary = None
+    try:
+        with NamedTemporaryFile(mode="w", encoding="utf-8", dir=target.parent, delete=False) as handle:
+            temporary = Path(handle.name)
+            handle.write(content)
+        temporary.replace(target)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
     return target
