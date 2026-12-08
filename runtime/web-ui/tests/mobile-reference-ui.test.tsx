@@ -27,7 +27,7 @@ describe("approved mobile reference UI", () => {
     render(<MobileNav />);
     const nav = screen.getByRole("navigation", { name: "Mobile navigation" });
     expect(nav.querySelectorAll("a")).toHaveLength(5);
-    expect(screen.getByRole("link", { name: "الأسواق" })).toHaveAttribute("href", "https://atlas-tiger-shield-command-center.imsamtaha-ai.chatgpt.site/#market");
+    expect(screen.getByRole("link", { name: "الأسواق" })).toHaveAttribute("href", "https://justai-atlas.online/#market");
     expect(nav.querySelectorAll(".atlas-mobile-nav__icon")).toHaveLength(5);
   });
 
