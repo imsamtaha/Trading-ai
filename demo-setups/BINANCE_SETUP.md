@@ -1,6 +1,6 @@
 # Binance Demo and Live Account Setup
 
-The ATLAS dashboard now includes a **read-only Binance Spot market-data adapter** for public prices, candles, and deterministic technical/structure analysis. It does not authenticate a Binance account, read private balances/positions, or submit orders. The credential templates below are preparation only; they do not prove that a private account is connected.
+The ATLAS dashboard now includes public Spot prices/candles, deterministic technical/structure analysis, and a signed **read-only account connectivity check**. The account check verifies access to Binance's signed `/api/v3/account` endpoint but deliberately does not return balances or positions and contains no order-placement methods. The client cannot prove the API key's permission scope; restrict the key to read-only in Binance itself.
 
 ## Account label
 
@@ -14,7 +14,7 @@ The requested account owner label is `business.samirtaha@gmail.com`. This is met
 4. Copy `binance-demo.env.example` to a private runtime environment file.
 5. Set `BINANCE_API_KEY` and `BINANCE_API_SECRET` in the secret manager.
 6. Use the official Spot Demo REST base URL: `https://demo-api.binance.com/api`.
-7. Test connectivity and account permissions before implementing any order workflow.
+7. Set `BINANCE_READ_ONLY_ACK=true` to enable the account connectivity check. The adapter uses only the signed account-information endpoint; no trading endpoints are implemented.
 
 Official API reference: [Binance Spot Demo Mode](https://developers.binance.com/en/docs/products/spot/demo-mode/general-info).
 
@@ -27,7 +27,7 @@ Binance notes that Demo Trading is a simulated environment and may differ from p
 3. Apply IP restrictions for the server's fixed outbound IP where available.
 4. Copy `binance-live-readonly.env.example` into a private server environment.
 5. Store the production API key and secret in AWS Secrets Manager or an equivalent secret manager.
-6. Verify account identity and read-only permissions before exposing any account telemetry to a dashboard.
+6. Set `BINANCE_ENVIRONMENT=live_read_only` and `BINANCE_LIVE_READ_ONLY_ACK=true` only after checking the key is read-only. The adapter uses separate `BINANCE_LIVE_API_KEY` and `BINANCE_LIVE_API_SECRET` variables.
 
 Live base URL: `https://api.binance.com/api`.
 
@@ -49,5 +49,8 @@ A live account connection is not the same as live trading. This setup is intende
 - Demo credential template: added.
 - Live read-only credential template: added.
 - Setup instructions: added.
-- Binance adapter, authentication, account verification, and dashboard telemetry: **not implemented or tested by these documentation/configuration changes**.
+- Signed demo account connectivity check: implemented at `GET /dashboard/binance-account-status`.
+- Signed live read-only connectivity check: implemented behind `BINANCE_LIVE_READ_ONLY_ACK=true` and separate production credentials.
+- Dashboard displays market data and account-connection status; private balances are never returned.
+- Regression tests cover HMAC signing, environment separation, live opt-in, and balance redaction; run them in the deployment environment before release.
 - No credentials were supplied or stored.
