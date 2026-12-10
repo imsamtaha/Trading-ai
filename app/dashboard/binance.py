@@ -8,6 +8,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 
 from app.data.market import get_candles, get_price
+from app.data.binance_account import get_account_status
 from app.analysis.technical import analyze_candles
 from app.analysis.structure import analyze_structure
 from app.strategies.signal import generate_signal
@@ -34,6 +35,18 @@ def binance_status() -> dict[str, Any]:
         "checked_at": datetime.now(timezone.utc).isoformat(),
         "note": "Public prices and candles do not require API credentials. Account balances require separately configured server-side credentials.",
     }
+
+
+@router.get("/binance-account-status")
+def binance_account_status() -> dict[str, Any]:
+    """Verify signed Binance account read access without returning private balances."""
+    try:
+        return get_account_status()
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Binance account verification failed. Check server-side credentials, environment, and API restrictions.",
+        ) from exc
 
 
 @router.get("/binance-market")
