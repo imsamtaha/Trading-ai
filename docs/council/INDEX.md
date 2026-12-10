@@ -247,8 +247,8 @@ Run these commands **inside the Ubuntu distribution launched by Termux**, from t
 #   proot-distro login ubuntu
 
 # Inside Ubuntu:
-sudo apt update
-sudo apt install -y git python3
+apt update
+apt install -y git python3
 git clone https://github.com/imsamtaha/Trading-ai.git
 cd Trading-ai
 bash scripts/setup_atlas_termux_ubuntu.sh
