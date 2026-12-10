@@ -96,3 +96,25 @@ def test_missing_credentials_report_not_configured(monkeypatch):
     monkeypatch.delenv("BINANCE_API_SECRET", raising=False)
     result = binance_account.get_account_status()
     assert result["status"] == "not_configured"
+
+
+def test_dashboard_account_status_endpoint_returns_only_connection_metadata(monkeypatch):
+    from app.dashboard import binance as dashboard_binance
+
+    monkeypatch.setattr(
+        dashboard_binance,
+        "get_account_status",
+        lambda: {
+            "provider": "Binance Spot",
+            "status": "connected",
+            "environment": "demo",
+            "account_type": "SPOT",
+            "order_execution": "disabled",
+            "balances_exposed": False,
+        },
+    )
+    result = dashboard_binance.binance_account_status()
+    assert result["status"] == "connected"
+    assert result["order_execution"] == "disabled"
+    assert result["balances_exposed"] is False
+    assert "balances" not in result
