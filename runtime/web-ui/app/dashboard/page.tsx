@@ -13,6 +13,7 @@ import { ActivityPanel } from "@/features/activity/activity-panel";
 import { AtlasWordmark } from "@/components/brand/atlas-wordmark";
 
 type BinanceMarketView = { symbol: string; price: number; interval: string; signal?: { decision?: string }; technical?: { trend?: string }; as_of: string; execution: "disabled" };
+type BinanceAccountView = { status: "connected" | "not_configured"; environment: string; account_type?: string; order_execution: "disabled"; balances_exposed: false };
 import styles from "./shield.module.css";
 
 import { commandCenterUrl as site } from "@/lib/navigation";
@@ -35,6 +36,8 @@ export default function DashboardPage() {
   const [attempt, setAttempt] = useState(0);
   const [binance, setBinance] = useState<BinanceMarketView | null>(null);
   const [binanceStatus, setBinanceStatus] = useState<"loading" | "ready" | "unavailable">("loading");
+  const [binanceAccount, setBinanceAccount] = useState<BinanceAccountView | null>(null);
+  const [binanceAccountStatus, setBinanceAccountStatus] = useState<"loading" | "ready" | "unavailable">("loading");
   const ar = language === "ar";
 
   useEffect(() => {
@@ -53,11 +56,12 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    Promise.all([
-      atlasFetch<BinanceMarketView>(apiPath("/dashboard/binance-market?symbol=BTCUSDT&interval=1h&limit=120"), { cache: "no-store", signal: controller.signal }),
-      atlasFetch<{ status: string; order_execution: string }>(apiPath("/dashboard/binance-status"), { cache: "no-store", signal: controller.signal }),
-    ]).then(([market]) => { if (!controller.signal.aborted) { setBinance(market); setBinanceStatus("ready"); } })
+    atlasFetch<BinanceMarketView>(apiPath("/dashboard/binance-market?symbol=BTCUSDT&interval=1h&limit=120"), { cache: "no-store", signal: controller.signal })
+      .then(market => { if (!controller.signal.aborted) { setBinance(market); setBinanceStatus("ready"); } })
       .catch(() => { if (!controller.signal.aborted) setBinanceStatus("unavailable"); });
+    atlasFetch<BinanceAccountView>(apiPath("/dashboard/binance-account-status"), { cache: "no-store", signal: controller.signal })
+      .then(account => { if (!controller.signal.aborted) { setBinanceAccount(account); setBinanceAccountStatus("ready"); } })
+      .catch(() => { if (!controller.signal.aborted) setBinanceAccountStatus("unavailable"); });
     return () => controller.abort();
   }, []);
 
@@ -92,8 +96,15 @@ export default function DashboardPage() {
         {binanceStatus === "ready" && binance && <div>
           <strong>{binance.symbol}</strong> · {Number(binance.price).toLocaleString(undefined, { maximumFractionDigits: 8 })}
           <p>{ar ? "الاتجاه" : "Trend"}: {binance.technical?.trend ?? "—"} · {ar ? "الإشارة" : "Signal"}: {binance.signal?.decision ?? "—"}</p>
-          <small>{ar ? "بيانات عامة من Binance. لا يوجد اتصال بحساب أو تنفيذ أوامر." : "Public Binance data. No account connection or order execution."}</small>
+          <small>{ar ? "بيانات السوق العامة من Binance. تنفيذ الأوامر معطّل." : "Public Binance market data. Order execution is disabled."}</small>
         </div>}
+        <p aria-live="polite">
+          {binanceAccountStatus === "loading" && (ar ? "جارٍ التحقق من اتصال حساب Binance…" : "Checking Binance account connection…")}
+          {binanceAccountStatus === "unavailable" && (ar ? "التحقق من حساب Binance غير متاح." : "Binance account verification is unavailable.")}
+          {binanceAccountStatus === "ready" && binanceAccount?.status === "connected" && (ar ? "حساب Binance متصل · " + binanceAccount.environment + " · قراءة فقط" : "Binance account connected · " + binanceAccount.environment + " · read-only client")}
+          {binanceAccountStatus === "ready" && binanceAccount?.status === "not_configured" && (ar ? "لم يتم إعداد مفاتيح Binance على الخادم." : "Binance API credentials are not configured on the server.")}
+        </p>
+        <small>{ar ? "لا تُعرض الأرصدة ولا تُرسل أوامر. يجب تقييد صلاحيات المفتاح من Binance." : "Balances are not exposed and no orders are sent. Restrict API-key permissions in Binance."}</small>
       </div>
     </section>
     <section className={styles.account} aria-labelledby="account-title">
