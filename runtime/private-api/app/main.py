@@ -68,6 +68,7 @@ async def dashboard_only_guard(request: Request, call_next):
                 "/dashboard/market-briefing",
                 "/dashboard/binance-status",
                 "/dashboard/binance-market",
+                "/dashboard/binance-account-status",
                 "/app/dashboard",
                 "/ui/preferences.js",
                 "/subscribe",
