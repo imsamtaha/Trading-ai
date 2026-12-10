@@ -22,7 +22,11 @@ _DEFAULT_SYMBOLS = ("BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT", "ADAU
 @router.get("/binance-status")
 def binance_status() -> dict[str, Any]:
     """Report the Binance market-data adapter state without exposing credentials."""
-    configured = bool(os.getenv("BINANCE_API_KEY") and os.getenv("BINANCE_API_SECRET"))
+    environment = os.getenv("BINANCE_ENVIRONMENT", "demo").strip().lower()
+    if environment == "live_read_only":
+        configured = bool(os.getenv("BINANCE_LIVE_API_KEY") and os.getenv("BINANCE_LIVE_API_SECRET"))
+    else:
+        configured = bool(os.getenv("BINANCE_API_KEY") and os.getenv("BINANCE_API_SECRET"))
     return {
         "provider": "Binance Spot",
         "market_data": "public_rest",
@@ -30,7 +34,7 @@ def binance_status() -> dict[str, Any]:
         "account_auth_configured": configured,
         "account_access": "not_checked",
         "order_execution": "disabled",
-        "environment": os.getenv("BINANCE_ENVIRONMENT", "public"),
+        "environment": environment,
         "symbols": list(_DEFAULT_SYMBOLS),
         "checked_at": datetime.now(timezone.utc).isoformat(),
         "note": "Public prices and candles do not require API credentials. Account balances require separately configured server-side credentials.",
