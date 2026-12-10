@@ -14,7 +14,7 @@ The requested account owner label is `business.samirtaha@gmail.com`. This is met
 4. Copy `binance-demo.env.example` to a private runtime environment file.
 5. Set `BINANCE_API_KEY` and `BINANCE_API_SECRET` in the secret manager.
 6. Use the official Spot Demo REST base URL: `https://demo-api.binance.com/api`.
-7. Set `BINANCE_READ_ONLY_ACK=true` to enable the account connectivity check. The adapter uses only the signed account-information endpoint; no trading endpoints are implemented.
+7. The adapter uses only the signed account-information endpoint; no trading endpoints are implemented.
 
 Official API reference: [Binance Spot Demo Mode](https://developers.binance.com/en/docs/products/spot/demo-mode/general-info).
 
