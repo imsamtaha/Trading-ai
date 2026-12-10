@@ -37,7 +37,7 @@ def binance_status() -> dict[str, Any]:
         "environment": environment,
         "symbols": list(_DEFAULT_SYMBOLS),
         "checked_at": datetime.now(timezone.utc).isoformat(),
-        "note": "Public prices and candles need no credentials. Account balances require separately configured server-side credentials.",
+        "note": "Public prices and candles need no credentials. A separate signed account check verifies read access without returning balances or positions.",
     }
 
 
