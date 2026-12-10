@@ -28,7 +28,7 @@ while (($#)); do
 done
 
 command -v "$PYTHON_BIN" >/dev/null 2>&1 || {
-  echo "Python 3 is required. In Ubuntu run: sudo apt update && sudo apt install -y python3" >&2
+  echo "Python 3 is required. In Ubuntu run: apt update && apt install -y python3" >&2
   exit 1
 }
 
