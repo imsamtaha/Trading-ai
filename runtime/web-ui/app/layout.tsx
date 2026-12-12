@@ -14,8 +14,8 @@ export const metadata: Metadata = {
   title: { default: title, template: "%s · ATLAS INTELLIGENCE" },
   description,
   icons: {
-    icon: "/atlas-logo.webp",
-    shortcut: "/atlas-logo.webp",
+    icon: "/atlas-jaguar-shield.svg",
+    shortcut: "/atlas-jaguar-shield.svg",
     apple: "/apple-touch-icon.png",
   },
   openGraph: {
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     description,
     url: siteOrigin,
     siteName: "ATLAS INTELLIGENCE",
-    images: [{ url: ogImage, width: 2172, height: 724, alt: "ATLAS Tiger Shield" }],
+    images: [{ url: ogImage, width: 2172, height: 724, alt: "ATLAS Jaguar Shield" }],
     type: "website",
   },
   twitter: {
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#07090d",
+  themeColor: "#f4f0e8",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
