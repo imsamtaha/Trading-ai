@@ -32,7 +32,7 @@ Set these as server-side environment variables or deployment secrets. Never put 
 
 ```env
 BINANCE_ENVIRONMENT=demo
-BINANCE_REST_BASE_URL=https://demo-api.binance.com/api
+BINANCE_REST_BASE_URL=https://testnet.binance.vision/api
 BINANCE_API_KEY=
 BINANCE_API_SECRET=
 ATLAS_BINANCE_DEMO_BRIDGE_TOKEN=
