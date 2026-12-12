@@ -1053,3 +1053,67 @@ html{scroll-behavior:smooth}
   border-color: var(--atlas-border);
 }
 :focus-visible { outline: 3px solid #77defb; outline-offset: 3px; }
+
+
+/* ATLAS Jaguar light identity — December 2026 */
+:root {
+  color-scheme: light;
+  --atlas-bg: #f4f0e8;
+  --atlas-surface: #fffdf8;
+  --atlas-surface-2: #eee8dd;
+  --atlas-text: #211a14;
+  --atlas-muted: #76685b;
+  --atlas-orange: #ed7414;
+  --atlas-green: #247b4c;
+  --atlas-warning: #a84d13;
+  --atlas-blue: #9a4b13;
+  --atlas-border: rgba(87, 57, 30, .16);
+  --atlas-gold: #e67b19;
+}
+html, body { background: var(--atlas-bg); color: var(--atlas-text); }
+.atlas-layout, .atlas-login {
+  background:
+    radial-gradient(ellipse at 84% 0%, rgba(237,116,20,.13), transparent 42%),
+    linear-gradient(135deg, #faf7f0, #f0e9dd 70%, #fffaf2);
+}
+.atlas-sidebar, .atlas-mobile-nav {
+  background: rgba(255,253,248,.96);
+  border-color: rgba(87,57,30,.16);
+  box-shadow: 0 10px 30px rgba(79,51,27,.06);
+}
+.atlas-card, .atlas-login-card, .atlas-dashboard-hero, .atlas-runtime-box,
+.atlas-auth-gate, .atlas-chart-placeholder, .atlas-market-workspace,
+.atlas-account, .atlas-positions, .atlas-signals, .atlas-assistant,
+.atlas-risk-panel, .atlas-activity-card {
+  color: var(--atlas-text);
+  background: linear-gradient(145deg, #fffdf9, #f1eadf);
+  border-color: rgba(237,116,20,.22);
+  box-shadow: 0 14px 34px rgba(75,48,23,.07), inset 0 1px 0 rgba(255,255,255,.85);
+}
+.atlas-dashboard-hero { background: radial-gradient(circle at 50% 0%,rgba(237,116,20,.10),transparent 46%), #fffdf8; }
+.atlas-nav-link { color: #6e5d4d; }
+.atlas-nav-link[aria-current="page"], .atlas-mobile-nav__link[aria-current="page"] {
+  color: #fffaf3; background: var(--atlas-orange); box-shadow: inset 3px 0 0 #b94f08;
+}
+.atlas-nav-link:hover, .atlas-connection-link a:hover { color: #b6530c; }
+.atlas-market-tile, .atlas-position-row, .atlas-signal-list article, .atlas-activity-list li,
+.atlas-runtime-info-item, .atlas-runtime-link-card, .atlas-runtime-note-card,
+.atlas-chart-grid, .atlas-chart-empty {
+  background-color: #f8f4ed;
+  border-color: rgba(87,57,30,.14);
+}
+.atlas-market-strip .atlas-market-tile strong, .atlas-stat strong,
+.atlas-runtime-info-item strong { color: #b6530c; }
+.atlas-primary-button, .atlas-timeframes button[aria-pressed="true"] {
+  color: #fffaf3; background: linear-gradient(135deg,#ff9a32,#df650d); border-color: #d9600b;
+}
+.atlas-timeframes button, .atlas-assistant-input input, .atlas-chart-toolbar select {
+  color: var(--atlas-text); background: #fffdf8; border-color: rgba(87,57,30,.2);
+}
+.atlas-chart-grid {
+  background-image: linear-gradient(rgba(111,79,48,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(111,79,48,.08) 1px,transparent 1px);
+}
+.atlas-paper-safety-banner { background: rgba(36,123,76,.07); border-color: rgba(36,123,76,.2); }
+.atlas-assistant-answer { color: #39271a; background: rgba(237,116,20,.08); border-color: var(--atlas-orange); }
+.atlas-live-pill, .atlas-paper-pill, .atlas-mode-pill { color: #a84d13; background: rgba(237,116,20,.08); border-color: rgba(237,116,20,.3); }
+:focus-visible { outline: 3px solid #ed7414; outline-offset: 3px; }
