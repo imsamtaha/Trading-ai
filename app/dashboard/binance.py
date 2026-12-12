@@ -12,6 +12,7 @@ from app.analysis.technical import analyze_candles
 from app.analysis.structure import analyze_structure
 from app.strategies.signal import generate_signal
 from app.analysis.smc import analyze_smc_scalping
+from app.execution.binance_demo_readonly import BinanceDemoBridgeError, BinanceDemoReadOnlyClient, BinanceDemoReadOnlyConfig
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard", "binance"])
 _SYMBOL = re.compile(r"^[A-Z0-9]{2,16}USDT$")
@@ -120,3 +121,43 @@ def binance_scalping(symbol: str = "BTCUSDT", interval: str = "1m", limit: int =
         "as_of": datetime.now(timezone.utc).isoformat(), "execution": "disabled",
         "disclaimer": "Research output only. Higher timeframes determine bias; lower timeframe is entry timing only. No account access, order placement, or performance guarantee."
     }
+
+
+def _demo_client() -> BinanceDemoReadOnlyClient:
+    try:
+        return BinanceDemoReadOnlyClient(BinanceDemoReadOnlyConfig.from_env())
+    except BinanceDemoBridgeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@router.get("/binance-demo-status")
+def binance_demo_status() -> dict[str, Any]:
+    """Expose configuration readiness only; never claim account access without a signed check."""
+    configured = bool(
+        os.getenv("BINANCE_ENVIRONMENT", "demo").strip().lower() == "demo"
+        and os.getenv("BINANCE_API_KEY")
+        and os.getenv("BINANCE_API_SECRET")
+        and os.getenv("ATLAS_BINANCE_DEMO_BRIDGE_TOKEN")
+        and os.getenv("ATLAS_LIVE_TRADING", "false").strip().lower() != "true"
+        and os.getenv("BINANCE_REST_BASE_URL", "https://demo-api.binance.com/api").rstrip("/") == "https://demo-api.binance.com/api"
+    )
+    return {
+        "provider": "Binance Spot Demo",
+        "environment": "demo",
+        "bridge": "credentials_configured_unverified" if configured else "awaiting_demo_credentials_or_private_token",
+        "account_access": "not_checked",
+        "order_execution": "disabled",
+        "live_trading": False,
+    }
+
+
+@router.get("/binance-demo-account")
+def binance_demo_account(x_atlas_demo_token: str | None = None) -> dict[str, Any]:
+    """Read-only private Demo account summary, protected by a server-side bridge token."""
+    client = _demo_client()
+    if not client.verify_bridge_token(x_atlas_demo_token):
+        raise HTTPException(status_code=403, detail="Binance Demo bridge authorization required.")
+    try:
+        return client.account_summary()
+    except BinanceDemoBridgeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
