@@ -91,3 +91,27 @@ def binance_market(symbol: str = "BTCUSDT", interval: str = "1h", limit: int = 1
         "execution": "disabled",
         "disclaimer": "Market analysis only. No account access, order placement, or performance guarantee.",
     }
+
+
+@router.get("/binance-tickers")
+def binance_tickers(symbols: str = "BTCUSDT,ETHUSDT,BNBUSDT,SOLUSDT,XRPUSDT,ADAUSDT") -> dict[str, Any]:
+    """Return current public Binance Spot quotes for the dashboard price strip."""
+    requested = [item.strip().upper() for item in symbols.split(",") if item.strip()]
+    if not requested or len(requested) > 12 or any(not _SYMBOL.fullmatch(item) for item in requested):
+        raise HTTPException(status_code=400, detail="Provide between 1 and 12 valid USDT spot symbols.")
+    prices = []
+    errors = []
+    for symbol in requested:
+        try:
+            quote = get_price(symbol)
+            prices.append({"symbol": symbol, "price": quote.get("price")})
+        except Exception:
+            errors.append(symbol)
+    return {
+        "provider": "Binance Spot",
+        "market_data": "public_rest_poll",
+        "prices": prices,
+        "unavailable_symbols": errors,
+        "as_of": datetime.now(timezone.utc).isoformat(),
+        "execution": "disabled",
+    }
