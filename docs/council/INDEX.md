@@ -236,3 +236,42 @@ Bigdata.com can supply advisory research through the connected ChatGPT tools. No
 Sites lists an older private dashboard prototype with no custom domain attached. The original justai-atlas.online/sam deployment source remains unresolved. This change does not publish over that domain or replace it with the older prototype. Production worker heartbeat, Windows execution, live MLflow endpoint and original website deployment still require verification on the original host.
 
 Implementation status: [v3 research measuring stick](ATLAS_V3_RESEARCH_IMPLEMENTATION.md). This is separate from historical designs and does not activate trading.
+
+
+## Ubuntu on Termux quick setup
+
+Run these commands **inside the Ubuntu distribution launched by Termux**, from the repository checkout. The mobile Council is an offline zipapp and does not need NumPy, pandas, broker libraries, API keys, or an MT5 terminal.
+
+```sh
+# In Termux, enter your Ubuntu proot first (example):
+#   proot-distro login ubuntu
+
+# Inside Ubuntu:
+apt update
+apt install -y git python3
+git clone https://github.com/imsamtaha/Trading-ai.git
+cd Trading-ai
+bash scripts/setup_atlas_termux_ubuntu.sh
+```
+
+The setup script checks for Python 3.10+, builds `dist/ATLAS_Paper_Council.pyz`, and runs its synthetic self-test. It refuses to overwrite an existing artifact. To choose another output path:
+
+```sh
+ATLAS_COUNCIL_OUTPUT="$HOME/ATLAS_Paper_Council.pyz" bash scripts/setup_atlas_termux_ubuntu.sh
+```
+
+To evaluate a private, locally copied settled-PAPER journal after building:
+
+```sh
+python3 dist/ATLAS_Paper_Council.pyz --journal "$HOME/atlas_council_training.jsonl"
+```
+
+Keep the journal private and verify that it contains only settled PAPER records. The runner rejects records without explicit PAPER provenance, broker-execution false, valid finite outcomes, or consistent snapshot IDs. It deduplicates identical snapshots. The generated profile is advisory calibration output; it does not alter active Council weights, start a worker, connect to a broker, or place orders.
+
+For repeatable local validation, run the repository's focused Council suite from the checkout:
+
+```sh
+python3 -m pytest -q tests/test_atlas_council_training.py tests/test_atlas_council_adapters.py tests/test_nine_seat_paper_council.py
+```
+
+This integration is independent of Android's native Termux Python environment: install and run it inside the Ubuntu proot distribution. The setup script does not install system packages automatically and does not change trading or risk flags.
