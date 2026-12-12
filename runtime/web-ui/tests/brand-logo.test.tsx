@@ -11,10 +11,10 @@ describe("ATLAS brand logo", () => {
   });
   it("uses the same logo on sign-in", () => {
     render(<LoginPage />);
-    expect(screen.getByRole("img", { name: "ATLAS" })).toHaveAttribute("src", "/atlas-jaguar-shield.svg");
+    expect(screen.getByRole("img", { name: "ATLAS Jaguar Shield" })).toHaveAttribute("src", "/atlas-jaguar-shield.svg");
   });
   it("keeps the logo visible in the mobile app header", () => {
     render(<AtlasShell>workspace</AtlasShell>);
-    expect(screen.getAllByRole("img", { name: "ATLAS" })).toHaveLength(2);
+    expect(screen.getAllByRole("img", { name: "ATLAS Jaguar Shield" })).toHaveLength(2);
   });
 });
