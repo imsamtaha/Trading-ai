@@ -15,7 +15,7 @@ import { AtlasWordmark } from "@/components/brand/atlas-wordmark";
 type BinanceMarketView = { symbol: string; price: number; interval: string; signal?: { decision?: string }; technical?: { trend?: string }; as_of: string; execution: "disabled" };
 type BinanceAccountView = { status: "connected" | "not_configured"; environment: string; account_type?: string; order_execution: "disabled"; balances_exposed: false };
 type BinanceTickerView = { symbol: string; price: number };
-type BinanceDemoStatusView = { bridge: string; credentials_configured: boolean; demo_order_submission_enabled: boolean; environment: "demo"; atlas_live_trading: boolean };
+type BinanceDemoStatusView = { bridge: string; credentials_configured: boolean; bridge_token_configured: boolean; demo_order_submission_enabled: boolean; environment: string; atlas_live_trading: boolean };
 import styles from "./shield.module.css";
 
 import { commandCenterUrl as site } from "@/lib/navigation";
@@ -147,7 +147,7 @@ export default function DashboardPage() {
     <section className={styles.account} aria-labelledby="binance-demo-title">
       <header><h2 id="binance-demo-title">{ar ? "جسر Binance التجريبي" : "Binance Demo Trading Bridge"}</h2><span>{ar ? "بيئة تجريبية فقط" : "DEMO ENVIRONMENT ONLY"}</span></header>
       <p>{ar ? "حالة الجسر: " : "Bridge status: "}<strong>{binanceDemo?.bridge ?? "checking"}</strong></p>
-      <p>{ar ? "بيانات اعتماد التجريبي: " : "Demo credentials: "}<strong>{binanceDemo?.credentials_configured ? (ar ? "مهيأة" : "configured") : (ar ? "بانتظار الإعداد" : "awaiting setup")}</strong></p>
+      <p>{ar ? "بيانات اعتماد التجريبي: " : "Demo credentials: "}<strong>{binanceDemo?.credentials_configured ? (ar ? "موجودة" : "present") : (ar ? "بانتظار الإعداد" : "awaiting setup")}</strong></p>
       <p>{ar ? "إرسال أوامر تجريبية: " : "Demo order submission: "}<strong>{binanceDemo?.demo_order_submission_enabled ? (ar ? "مفعّل بإعداد الخادم" : "server opt-in enabled") : (ar ? "مقفول افتراضياً" : "locked by default")}</strong></p>
       <small>{ar ? "لا يسمح هذا الجسر بالتداول بأموال حقيقية." : "This bridge does not permit real-money trading."}</small>
     </section>
