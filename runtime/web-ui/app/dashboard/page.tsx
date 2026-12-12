@@ -12,7 +12,9 @@ import { RiskPanel } from "@/features/risk/risk-panel";
 import { ActivityPanel } from "@/features/activity/activity-panel";
 import { AtlasWordmark } from "@/components/brand/atlas-wordmark";
 
-type BinanceMarketView = { symbol: string; price: number; interval: string; signal?: { decision?: string }; technical?: { trend?: string }; as_of: string; execution: "disabled" };\ntype BinanceTickerView = { symbol: string; price: number };\ntype BinanceDemoStatusView = { bridge: string; credentials_configured: boolean; demo_order_submission_enabled: boolean; environment: "demo"; atlas_live_trading: false };
+type BinanceMarketView = { symbol: string; price: number; interval: string; signal?: { decision?: string }; technical?: { trend?: string }; as_of: string; execution: "disabled" };
+type BinanceTickerView = { symbol: string; price: number };
+type BinanceDemoStatusView = { bridge: string; credentials_configured: boolean; demo_order_submission_enabled: boolean; environment: "demo"; atlas_live_trading: false };
 import styles from "./shield.module.css";
 
 import { commandCenterUrl as site } from "@/lib/navigation";
@@ -34,7 +36,10 @@ export default function DashboardPage() {
   const [status, setStatus] = useState<"loading" | "signedOut" | "error" | "ready">("loading");
   const [attempt, setAttempt] = useState(0);
   const [binance, setBinance] = useState<BinanceMarketView | null>(null);
-  const [binanceStatus, setBinanceStatus] = useState<"loading" | "ready" | "unavailable">("loading");\n  const [binancePrices, setBinancePrices] = useState<BinanceTickerView[]>([]);\n  const [binancePricesAt, setBinancePricesAt] = useState<string>("");\n  const [binanceDemo, setBinanceDemo] = useState<BinanceDemoStatusView | null>(null);
+  const [binanceStatus, setBinanceStatus] = useState<"loading" | "ready" | "unavailable">("loading");
+  const [binancePrices, setBinancePrices] = useState<BinanceTickerView[]>([]);
+  const [binancePricesAt, setBinancePricesAt] = useState<string>("");
+  const [binanceDemo, setBinanceDemo] = useState<BinanceDemoStatusView | null>(null);
   const ar = language === "ar";
 
   useEffect(() => {
