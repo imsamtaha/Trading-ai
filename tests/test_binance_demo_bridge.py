@@ -1,0 +1,69 @@
+import hashlib
+import hmac
+from urllib.parse import parse_qs
+
+import pytest
+
+from app.execution.binance_demo import (
+    BinanceDemoClient,
+    BinanceDemoConfig,
+    BinanceDemoError,
+)
+
+
+def test_demo_config_never_accepts_production_endpoint(monkeypatch):
+    monkeypatch.setenv("BINANCE_ENVIRONMENT", "demo")
+    monkeypatch.setenv("BINANCE_API_KEY", "demo-key")
+    monkeypatch.setenv("BINANCE_API_SECRET", "demo-secret")
+    monkeypatch.setenv("BINANCE_REST_BASE_URL", "https://api.binance.com/api")
+    with pytest.raises(BinanceDemoError):
+        BinanceDemoConfig.from_env()
+
+
+def test_demo_client_signs_requests_and_uses_demo_host(monkeypatch):
+    monkeypatch.setenv("BINANCE_ENVIRONMENT", "demo")
+    monkeypatch.setenv("BINANCE_API_KEY", "demo-key")
+    monkeypatch.setenv("BINANCE_API_SECRET", "demo-secret")
+    config = BinanceDemoConfig.from_env()
+    captured = {}
+
+    class Response:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"canTrade": True, "balances": []}
+
+    def fake_request(method, url, params, headers, timeout):
+        captured.update(method=method, url=url, params=params, headers=headers)
+        return Response()
+
+    monkeypatch.setattr("app.execution.binance_demo.requests.request", fake_request)
+    client = BinanceDemoClient(config)
+    assert client.account()["canTrade"] is True
+    assert captured["url"].startswith("https://demo-api.binance.com/api/")
+    assert captured["headers"]["X-MBX-APIKEY"] == "demo-key"
+    query = parse_qs(captured["params"])
+    unsigned = captured["params"].rsplit("&signature=", 1)[0]
+    expected = hmac.new(b"demo-secret", unsigned.encode(), hashlib.sha256).hexdigest()
+    assert query["signature"] == [expected]
+
+
+def test_demo_order_requires_explicit_confirmation(monkeypatch):
+    monkeypatch.setenv("BINANCE_ENVIRONMENT", "demo")
+    monkeypatch.setenv("BINANCE_API_KEY", "demo-key")
+    monkeypatch.setenv("BINANCE_API_SECRET", "demo-secret")
+    client = BinanceDemoClient(BinanceDemoConfig.from_env())
+    with pytest.raises(BinanceDemoError):
+        client.place_market_order("BTCUSDT", "BUY", 0.001, confirmed=False)
+
+
+def test_demo_order_rejects_invalid_symbols_and_quantities(monkeypatch):
+    monkeypatch.setenv("BINANCE_ENVIRONMENT", "demo")
+    monkeypatch.setenv("BINANCE_API_KEY", "demo-key")
+    monkeypatch.setenv("BINANCE_API_SECRET", "demo-secret")
+    client = BinanceDemoClient(BinanceDemoConfig.from_env())
+    with pytest.raises(BinanceDemoError):
+        client.place_market_order("BTC/USD", "BUY", 0.001, confirmed=True)
+    with pytest.raises(BinanceDemoError):
+        client.place_market_order("BTCUSDT", "BUY", float("nan"), confirmed=True)
