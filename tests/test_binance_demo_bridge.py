@@ -107,3 +107,17 @@ def test_demo_order_is_disabled_without_explicit_opt_in(monkeypatch):
     client = BinanceDemoClient(BinanceDemoConfig.from_env())
     with pytest.raises(BinanceDemoError):
         client.place_market_order("BTCUSDT", "BUY", 0.001, confirmed=True)
+
+
+def test_demo_status_reports_live_policy_and_keeps_demo_order_disabled(monkeypatch):
+    from app.dashboard.binance_demo import binance_demo_status
+
+    monkeypatch.setenv("BINANCE_API_KEY", "demo-key")
+    monkeypatch.setenv("BINANCE_API_SECRET", "demo-secret")
+    monkeypatch.setenv("ATLAS_BINANCE_DEMO_TRADING_ENABLED", "true")
+    monkeypatch.setenv("ATLAS_LIVE_TRADING", "true")
+    status = binance_demo_status()
+    assert status["bridge"] == "blocked_by_live_policy"
+    assert status["atlas_live_trading"] is True
+    assert status["demo_order_submission_enabled"] is False
+    assert status["production_endpoint_allowed"] is False
