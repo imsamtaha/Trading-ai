@@ -97,7 +97,8 @@ export default function DashboardPage() {
         {binanceStatus === "ready" && binance && <div>
           <strong>{binance.symbol}</strong> · {Number(binance.price).toLocaleString(undefined, { maximumFractionDigits: 8 })}
           <p>{ar ? "الاتجاه" : "Trend"}: {binance.technical?.trend ?? "—"} · SMC: {binance.smc?.bias ?? "—"} · {ar ? "الهيكل" : "Structure"}: {binance.structure?.structure ?? "—"}</p>
-          <p>{ar ? "حالة الإعداد" : "Setup"}: {binance.setup_status ?? "—"} · HTF: {binance.higher_timeframe_bias ?? "—"} · BOS: {binance.smc?.break_of_structure ?? "—"}</p>\n          <small>{ar ? "تحديث كل 20 ثانية · بيانات عامة · تنفيذ الأوامر معطّل." : "Refreshes every 20 seconds · Public market data · Order execution disabled."}</small>
+          <p>{ar ? "حالة الإعداد" : "Setup"}: {binance.setup_status ?? "—"} · HTF: {binance.higher_timeframe_bias ?? "—"} · BOS: {binance.smc?.break_of_structure ?? "—"}</p>
+          <small>{ar ? "تحديث كل 20 ثانية · بيانات عامة · تنفيذ الأوامر معطّل." : "Refreshes every 20 seconds · Public market data · Order execution disabled."}</small>
         </div>}
       </div>
     </section>
