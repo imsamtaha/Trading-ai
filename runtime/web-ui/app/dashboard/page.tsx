@@ -12,7 +12,7 @@ import { RiskPanel } from "@/features/risk/risk-panel";
 import { ActivityPanel } from "@/features/activity/activity-panel";
 import { AtlasWordmark } from "@/components/brand/atlas-wordmark";
 
-type BinanceMarketView = { symbol: string; price: number; interval: string; signal?: { decision?: string }; technical?: { trend?: string }; as_of: string; execution: "disabled" };
+type BinanceMarketView = { symbol: string; price: number; interval: string; signal?: { decision?: string }; technical?: { trend?: string }; as_of: string; execution: "disabled" };\ntype BinanceTickerView = { symbol: string; price: number } ;
 import styles from "./shield.module.css";
 
 import { commandCenterUrl as site } from "@/lib/navigation";
@@ -34,7 +34,7 @@ export default function DashboardPage() {
   const [status, setStatus] = useState<"loading" | "signedOut" | "error" | "ready">("loading");
   const [attempt, setAttempt] = useState(0);
   const [binance, setBinance] = useState<BinanceMarketView | null>(null);
-  const [binanceStatus, setBinanceStatus] = useState<"loading" | "ready" | "unavailable">("loading");
+  const [binanceStatus, setBinanceStatus] = useState<"loading" | "ready" | "unavailable">("loading");\n  const [binancePrices, setBinancePrices] = useState<BinanceTickerView[]>([]);\n  const [binancePricesAt, setBinancePricesAt] = useState<string>("");
   const ar = language === "ar";
 
   useEffect(() => {
@@ -59,6 +59,25 @@ export default function DashboardPage() {
     ]).then(([market]) => { if (!controller.signal.aborted) { setBinance(market); setBinanceStatus("ready"); } })
       .catch(() => { if (!controller.signal.aborted) setBinanceStatus("unavailable"); });
     return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+    const refresh = async () => {
+      try {
+        const result = await atlasFetch<{ prices: BinanceTickerView[]; as_of: string }>(
+          apiPath("/dashboard/binance-tickers"),
+          { cache: "no-store", signal: controller.signal },
+        );
+        if (active) { setBinancePrices(result.prices ?? []); setBinancePricesAt(result.as_of ?? ""); }
+      } catch {
+        if (active && !controller.signal.aborted) setBinancePrices([]);
+      }
+    };
+    void refresh();
+    const timer = window.setInterval(() => { void refresh(); }, 10000);
+    return () => { active = false; window.clearInterval(timer); controller.abort(); };
   }, []);
 
   function switchLanguage() {
@@ -95,6 +114,17 @@ export default function DashboardPage() {
           <small>{ar ? "بيانات عامة من Binance. لا يوجد اتصال بحساب أو تنفيذ أوامر." : "Public Binance data. No account connection or order execution."}</small>
         </div>}
       </div>
+    </section>
+    <section className={styles.account} aria-labelledby="binance-prices-title">
+      <header><h2 id="binance-prices-title">{ar ? "أسعار Binance المباشرة" : "Live Binance Spot Prices"}</h2><span>{ar ? "تحديث كل 10 ثوانٍ" : "10-second refresh"}</span></header>
+      <div className={styles.panels}>
+        {binancePrices.map(item => <div className={styles.account} key={item.symbol}>
+          <strong>{item.symbol}</strong>
+          <p>{Number(item.price).toLocaleString(undefined, { maximumFractionDigits: 8 })}</p>
+        </div>)}
+        {!binancePrices.length && <p role="status">{ar ? "بيانات الأسعار غير متاحة حالياً." : "Live prices are temporarily unavailable."}</p>}
+      </div>
+      <small>{ar ? "مصدر البيانات: Binance Spot API العام · آخر تحديث: " : "Source: public Binance Spot API · Last update: "}{binancePricesAt || "—"}</small>
     </section>
     <section className={styles.account} aria-labelledby="account-title">
       <header><h2 id="account-title">{ar ? "حالة الحساب" : "Account status"}</h2><a href="/connect">{ar ? "إدارة الاتصال" : "Manage connection"}</a></header>
