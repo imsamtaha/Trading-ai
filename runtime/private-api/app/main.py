@@ -55,7 +55,14 @@ async def dashboard_only_guard(request: Request, call_next):
 
     dashboard_only = os.getenv("ATLAS_DASHBOARD_ONLY", "false").lower() == "true"
     if dashboard_only:
-        allowed = (
+        binance_demo_order = (
+            request.method == "POST"
+            and path == "/dashboard/binance-demo-order"
+            and os.getenv("BINANCE_ENVIRONMENT", "demo").lower() == "demo"
+            and os.getenv("ATLAS_BINANCE_DEMO_TRADING_ENABLED", "false").lower() == "true"
+            and os.getenv("ATLAS_LIVE_TRADING", "false").lower() != "true"
+        )
+        allowed = binance_demo_order or (
             path.startswith("/billing/")
             or path.startswith("/auth/")
             or path.startswith("/api/")
@@ -69,6 +76,9 @@ async def dashboard_only_guard(request: Request, call_next):
                 "/dashboard/binance-status",
                 "/dashboard/binance-market",
                 "/dashboard/binance-account-status",
+                "/dashboard/binance-demo-status",
+                "/dashboard/binance-demo-account",
+                "/dashboard/binance-tickers",
                 "/app/dashboard",
                 "/ui/preferences.js",
                 "/subscribe",
