@@ -59,3 +59,14 @@ def test_binance_scalping_rejects_non_entry_timeframes(interval):
     with pytest.raises(HTTPException) as error:
         binance.binance_scalping("BTCUSDT", interval, 40)
     assert error.value.status_code == 400
+
+
+def test_binance_demo_account_requires_private_bridge_token(monkeypatch):
+    class Client:
+        def verify_bridge_token(self, supplied):
+            return False
+
+    monkeypatch.setattr(binance, "_demo_client", lambda: Client())
+    with pytest.raises(HTTPException) as error:
+        binance.binance_demo_account("wrong-token")
+    assert error.value.status_code == 403
