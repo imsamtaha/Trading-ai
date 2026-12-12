@@ -41,15 +41,25 @@ def binance_demo_status() -> dict[str, Any]:
     credentials_configured = bool(
         os.getenv("BINANCE_API_KEY") and os.getenv("BINANCE_API_SECRET")
     )
+    bridge_token_configured = bool(os.getenv("ATLAS_BINANCE_DEMO_BRIDGE_TOKEN"))
+    environment = os.getenv("BINANCE_ENVIRONMENT", "demo").strip().lower()
     enabled = os.getenv("ATLAS_BINANCE_DEMO_TRADING_ENABLED", "false").lower() == "true"
     live_trading = os.getenv("ATLAS_LIVE_TRADING", "false").lower() == "true"
-    bridge = "blocked_by_live_policy" if live_trading else ("ready" if credentials_configured else "awaiting_demo_credentials")
+    if live_trading:
+        bridge = "blocked_by_live_policy"
+    elif environment != "demo":
+        bridge = "blocked_by_environment"
+    elif credentials_configured and bridge_token_configured:
+        bridge = "credentials_present_unverified"
+    else:
+        bridge = "awaiting_demo_credentials_or_bridge_token"
     return {
         "provider": "Binance Spot Demo",
-        "environment": "demo",
+        "environment": environment,
         "credentials_configured": credentials_configured,
+        "bridge_token_configured": bridge_token_configured,
         "bridge": bridge,
-        "demo_order_submission_enabled": enabled and not live_trading,
+        "demo_order_submission_enabled": enabled and not live_trading and environment == "demo" and credentials_configured and bridge_token_configured,
         "production_endpoint_allowed": False,
         "atlas_live_trading": live_trading,
         "note": "Demo API only. Real-money trading is not available through this bridge.",
