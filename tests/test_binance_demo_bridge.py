@@ -53,6 +53,7 @@ def test_demo_order_requires_explicit_confirmation(monkeypatch):
     monkeypatch.setenv("BINANCE_ENVIRONMENT", "demo")
     monkeypatch.setenv("BINANCE_API_KEY", "demo-key")
     monkeypatch.setenv("BINANCE_API_SECRET", "demo-secret")
+    monkeypatch.setenv("ATLAS_BINANCE_DEMO_TRADING_ENABLED", "true")
     client = BinanceDemoClient(BinanceDemoConfig.from_env())
     with pytest.raises(BinanceDemoError):
         client.place_market_order("BTCUSDT", "BUY", 0.001, confirmed=False)
@@ -62,6 +63,7 @@ def test_demo_order_rejects_invalid_symbols_and_quantities(monkeypatch):
     monkeypatch.setenv("BINANCE_ENVIRONMENT", "demo")
     monkeypatch.setenv("BINANCE_API_KEY", "demo-key")
     monkeypatch.setenv("BINANCE_API_SECRET", "demo-secret")
+    monkeypatch.setenv("ATLAS_BINANCE_DEMO_TRADING_ENABLED", "true")
     client = BinanceDemoClient(BinanceDemoConfig.from_env())
     with pytest.raises(BinanceDemoError):
         client.place_market_order("BTC/USD", "BUY", 0.001, confirmed=True)
