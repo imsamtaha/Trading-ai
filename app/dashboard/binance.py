@@ -149,7 +149,7 @@ def binance_demo_status() -> dict[str, Any]:
         "bridge": "credentials_configured_unverified" if configured else "awaiting_demo_credentials_or_private_token",
         "account_access": "not_checked",
         "order_execution": "disabled",
-        "live_trading": False,
+        "live_trading": live_trading_enabled,
     }
 
 
