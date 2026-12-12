@@ -80,7 +80,6 @@ def snapshot() -> dict:
             "p95_ms": _percentile(durations, 0.95),
             "p99_ms": _percentile(durations, 0.99),
             "5xx_count": sum(status >= 500 for status, _ in entries),
-            "timeout_count": 0,
         }
     stage_groups: dict[str, list[float]] = defaultdict(list)
     for _, stage, duration in stages:
