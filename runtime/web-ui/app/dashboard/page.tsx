@@ -12,7 +12,7 @@ import { RiskPanel } from "@/features/risk/risk-panel";
 import { ActivityPanel } from "@/features/activity/activity-panel";
 import { AtlasWordmark } from "@/components/brand/atlas-wordmark";
 
-type BinanceMarketView = { symbol: string; price: number; interval: string; signal?: { decision?: string }; technical?: { trend?: string }; as_of: string; execution: "disabled" };\ntype BinanceTickerView = { symbol: string; price: number } ;
+type BinanceMarketView = { symbol: string; price: number; interval: string; signal?: { decision?: string }; technical?: { trend?: string }; as_of: string; execution: "disabled" };\ntype BinanceTickerView = { symbol: string; price: number };\ntype BinanceDemoStatusView = { bridge: string; credentials_configured: boolean; demo_order_submission_enabled: boolean; environment: "demo"; atlas_live_trading: false };
 import styles from "./shield.module.css";
 
 import { commandCenterUrl as site } from "@/lib/navigation";
@@ -34,7 +34,7 @@ export default function DashboardPage() {
   const [status, setStatus] = useState<"loading" | "signedOut" | "error" | "ready">("loading");
   const [attempt, setAttempt] = useState(0);
   const [binance, setBinance] = useState<BinanceMarketView | null>(null);
-  const [binanceStatus, setBinanceStatus] = useState<"loading" | "ready" | "unavailable">("loading");\n  const [binancePrices, setBinancePrices] = useState<BinanceTickerView[]>([]);\n  const [binancePricesAt, setBinancePricesAt] = useState<string>("");
+  const [binanceStatus, setBinanceStatus] = useState<"loading" | "ready" | "unavailable">("loading");\n  const [binancePrices, setBinancePrices] = useState<BinanceTickerView[]>([]);\n  const [binancePricesAt, setBinancePricesAt] = useState<string>("");\n  const [binanceDemo, setBinanceDemo] = useState<BinanceDemoStatusView | null>(null);
   const ar = language === "ar";
 
   useEffect(() => {
@@ -56,7 +56,8 @@ export default function DashboardPage() {
     Promise.all([
       atlasFetch<BinanceMarketView>(apiPath("/dashboard/binance-market?symbol=BTCUSDT&interval=1h&limit=120"), { cache: "no-store", signal: controller.signal }),
       atlasFetch<{ status: string; order_execution: string }>(apiPath("/dashboard/binance-status"), { cache: "no-store", signal: controller.signal }),
-    ]).then(([market]) => { if (!controller.signal.aborted) { setBinance(market); setBinanceStatus("ready"); } })
+      atlasFetch<BinanceDemoStatusView>(apiPath("/dashboard/binance-demo-status"), { cache: "no-store", signal: controller.signal }),
+    ]).then(([market, _marketStatus, demo]) => { if (!controller.signal.aborted) { setBinance(market); setBinanceDemo(demo); setBinanceStatus("ready"); } })
       .catch(() => { if (!controller.signal.aborted) setBinanceStatus("unavailable"); });
     return () => controller.abort();
   }, []);
@@ -125,6 +126,13 @@ export default function DashboardPage() {
         {!binancePrices.length && <p role="status">{ar ? "بيانات الأسعار غير متاحة حالياً." : "Live prices are temporarily unavailable."}</p>}
       </div>
       <small>{ar ? "مصدر البيانات: Binance Spot API العام · آخر تحديث: " : "Source: public Binance Spot API · Last update: "}{binancePricesAt || "—"}</small>
+    </section>
+    <section className={styles.account} aria-labelledby="binance-demo-title">
+      <header><h2 id="binance-demo-title">{ar ? "جسر Binance التجريبي" : "Binance Demo Trading Bridge"}</h2><span>{ar ? "بيئة تجريبية فقط" : "DEMO ENVIRONMENT ONLY"}</span></header>
+      <p>{ar ? "حالة الجسر: " : "Bridge status: "}<strong>{binanceDemo?.bridge ?? "checking"}</strong></p>
+      <p>{ar ? "بيانات اعتماد التجريبي: " : "Demo credentials: "}<strong>{binanceDemo?.credentials_configured ? (ar ? "مهيأة" : "configured") : (ar ? "بانتظار الإعداد" : "awaiting setup")}</strong></p>
+      <p>{ar ? "إرسال أوامر تجريبية: " : "Demo order submission: "}<strong>{binanceDemo?.demo_order_submission_enabled ? (ar ? "مفعّل بإعداد الخادم" : "server opt-in enabled") : (ar ? "مقفول افتراضياً" : "locked by default")}</strong></p>
+      <small>{ar ? "لا يسمح هذا الجسر بالتداول بأموال حقيقية." : "This bridge does not permit real-money trading."}</small>
     </section>
     <section className={styles.account} aria-labelledby="account-title">
       <header><h2 id="account-title">{ar ? "حالة الحساب" : "Account status"}</h2><a href="/connect">{ar ? "إدارة الاتصال" : "Manage connection"}</a></header>
