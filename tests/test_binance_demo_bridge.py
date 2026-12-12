@@ -121,3 +121,17 @@ def test_demo_status_reports_live_policy_and_keeps_demo_order_disabled(monkeypat
     assert status["atlas_live_trading"] is True
     assert status["demo_order_submission_enabled"] is False
     assert status["production_endpoint_allowed"] is False
+
+
+def test_demo_status_blocks_when_environment_is_live_read_only(monkeypatch):
+    from app.dashboard.binance_demo import binance_demo_status
+
+    monkeypatch.setenv("BINANCE_ENVIRONMENT", "live_read_only")
+    monkeypatch.setenv("BINANCE_API_KEY", "demo-key")
+    monkeypatch.setenv("BINANCE_API_SECRET", "demo-secret")
+    monkeypatch.setenv("ATLAS_BINANCE_DEMO_BRIDGE_TOKEN", "private-token")
+    monkeypatch.setenv("ATLAS_BINANCE_DEMO_TRADING_ENABLED", "true")
+    monkeypatch.setenv("ATLAS_LIVE_TRADING", "false")
+    status = binance_demo_status()
+    assert status["bridge"] == "blocked_by_environment"
+    assert status["demo_order_submission_enabled"] is False
