@@ -67,3 +67,7 @@ def test_demo_account_summary_uses_only_the_official_demo_endpoint(monkeypatch):
     assert result["environment"] == "demo"
     assert result["balances"] == [{"asset": "USDT", "free": 10000.0, "locked": 0.0}]
     assert result["order_execution"] == "disabled"
+
+
+def test_demo_endpoint_matches_official_spot_testnet_host():
+    assert DEMO_REST_BASE_URL == "https://testnet.binance.vision/api"
