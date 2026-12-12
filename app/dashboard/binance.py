@@ -79,31 +79,44 @@ def binance_market(symbol: str = "BTCUSDT", interval: str = "1h", limit: int = 1
 
 @router.get("/binance-scalping")
 def binance_scalping(symbol: str = "BTCUSDT", interval: str = "1m", limit: int = 180) -> dict[str, Any]:
-    """Return timestamped Binance spot scalping/SMC research; this route cannot execute orders."""
+    """Return multi-timeframe Binance SMC research; 1m/3m/5m are entry timing, never standalone bias."""
     symbol = symbol.strip().upper()
     interval = interval.strip().lower()
     if not _SYMBOL.fullmatch(symbol):
         raise HTTPException(status_code=400, detail="Use a valid Binance USDT spot symbol, such as BTCUSDT.")
     if interval not in {"1m", "3m", "5m"}:
-        raise HTTPException(status_code=400, detail="Scalping analysis supports 1m, 3m, or 5m candles only.")
+        raise HTTPException(status_code=400, detail="Scalping entry timing supports 1m, 3m, or 5m candles only.")
     if not 30 <= limit <= 500:
         raise HTTPException(status_code=400, detail="Limit must be between 30 and 500.")
     try:
         quote = get_price(symbol)
-        market = get_candles(symbol, interval, limit)
-        candles = market.get("candles", [])
-        smc = analyze_smc_scalping(candles)
-        technical = analyze_candles(candles)
-        structure = analyze_structure(candles)
+        entry_market = get_candles(symbol, interval, limit)
+        entry_candles = entry_market.get("candles", [])
+        smc_by_timeframe: dict[str, Any] = {interval: analyze_smc_scalping(entry_candles)}
+        context_frames = ("5m", "15m", "30m", "1h")
+        for timeframe in context_frames:
+            market = get_candles(symbol, timeframe, limit)
+            smc_by_timeframe[timeframe] = analyze_smc_scalping(market.get("candles", []))
+        higher_biases = [smc_by_timeframe[timeframe]["bias"] for timeframe in context_frames]
+        directional = [bias for bias in higher_biases if bias in {"BULLISH", "BEARISH"}]
+        aligned = len(directional) == len(context_frames) and len(set(directional)) == 1
+        higher_bias = directional[0] if aligned else "MIXED_OR_NEUTRAL"
+        entry_bias = smc_by_timeframe[interval]["bias"]
+        setup_status = "WATCH" if aligned and entry_bias == higher_bias else "WAIT_FOR_ALIGNMENT"
+        five_minute_candles = get_candles(symbol, "5m", limit).get("candles", [])
+        technical = analyze_candles(five_minute_candles)
+        structure = analyze_structure(five_minute_candles)
     except Exception as exc:
         raise HTTPException(status_code=503, detail="Binance scalping data or analysis is temporarily unavailable.") from exc
     return {
         "provider": "Binance Spot", "environment": "public_market_data",
-        "council_version": "4.2.0", "strategy": "scalping_smc",
-        "symbol": symbol, "interval": interval, "price": quote.get("price"),
-        "candles_count": len(candles), "candles": candles,
-        "technical": technical, "structure": structure, "smc": smc,
-        "as_of": datetime.now(timezone.utc).isoformat(),
-        "execution": "disabled",
-        "disclaimer": "Research output only. No account access, order placement, or performance guarantee."
+        "strategy_profile": "ATLAS Council v4.2 SMC Scalping research",
+        "strategy": "scalping_smc", "symbol": symbol, "interval": interval,
+        "price": quote.get("price"), "candles_count": len(entry_candles), "candles": entry_candles,
+        "technical": technical, "structure": structure,
+        "smc": smc_by_timeframe[interval], "timeframe_analysis": smc_by_timeframe,
+        "higher_timeframe_bias": higher_bias, "higher_timeframe_alignment": aligned,
+        "setup_status": setup_status,
+        "as_of": datetime.now(timezone.utc).isoformat(), "execution": "disabled",
+        "disclaimer": "Research output only. Higher timeframes determine bias; lower timeframe is entry timing only. No account access, order placement, or performance guarantee."
     }
