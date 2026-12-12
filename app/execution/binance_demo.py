@@ -69,8 +69,8 @@ class BinanceDemoClient:
         try:
             response = requests.request(
                 method.upper(),
-                f"{self.config.base_url}/{path.lstrip('/')}?{signed_query}",
-                params=None,
+                f"{self.config.base_url}/{path.lstrip('/')}",
+                params=signed_query,
                 headers={"X-MBX-APIKEY": self.config.api_key},
                 timeout=self.config.timeout,
             )
