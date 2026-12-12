@@ -14,7 +14,7 @@ import { AtlasWordmark } from "@/components/brand/atlas-wordmark";
 
 type BinanceMarketView = { symbol: string; price: number; interval: string; signal?: { decision?: string }; technical?: { trend?: string }; as_of: string; execution: "disabled" };
 type BinanceTickerView = { symbol: string; price: number };
-type BinanceDemoStatusView = { bridge: string; credentials_configured: boolean; demo_order_submission_enabled: boolean; environment: "demo"; atlas_live_trading: false };
+type BinanceDemoStatusView = { bridge: string; credentials_configured: boolean; demo_order_submission_enabled: boolean; environment: "demo"; atlas_live_trading: boolean };
 import styles from "./shield.module.css";
 
 import { commandCenterUrl as site } from "@/lib/navigation";
