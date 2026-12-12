@@ -12,7 +12,7 @@ import { RiskPanel } from "@/features/risk/risk-panel";
 import { ActivityPanel } from "@/features/activity/activity-panel";
 import { AtlasWordmark } from "@/components/brand/atlas-wordmark";
 
-type BinanceMarketView = { symbol: string; price: number; interval: string; signal?: { decision?: string }; technical?: { trend?: string }; as_of: string; execution: "disabled" };
+type BinanceMarketView = { symbol: string; price: number; interval: string; technical?: { trend?: string }; structure?: { structure?: string }; smc?: { bias?: string; break_of_structure?: string | null; setup_status?: string; evidence?: string[] }; as_of: string; execution: "disabled" };
 import styles from "./shield.module.css";
 
 import { commandCenterUrl as site } from "@/lib/navigation";
@@ -54,7 +54,7 @@ export default function DashboardPage() {
   useEffect(() => {
     const controller = new AbortController();
     Promise.all([
-      atlasFetch<BinanceMarketView>(apiPath("/dashboard/binance-market?symbol=BTCUSDT&interval=1h&limit=120"), { cache: "no-store", signal: controller.signal }),
+      atlasFetch<BinanceMarketView>(apiPath("/dashboard/binance-scalping?symbol=BTCUSDT&interval=1m&limit=180"), { cache: "no-store", signal: controller.signal }),
       atlasFetch<{ status: string; order_execution: string }>(apiPath("/dashboard/binance-status"), { cache: "no-store", signal: controller.signal }),
     ]).then(([market]) => { if (!controller.signal.aborted) { setBinance(market); setBinanceStatus("ready"); } })
       .catch(() => { if (!controller.signal.aborted) setBinanceStatus("unavailable"); });
@@ -91,8 +91,8 @@ export default function DashboardPage() {
         {binanceStatus === "unavailable" && (ar ? "بيانات Binance غير متاحة حالياً." : "Binance market data is currently unavailable.")}
         {binanceStatus === "ready" && binance && <div>
           <strong>{binance.symbol}</strong> · {Number(binance.price).toLocaleString(undefined, { maximumFractionDigits: 8 })}
-          <p>{ar ? "الاتجاه" : "Trend"}: {binance.technical?.trend ?? "—"} · {ar ? "الإشارة" : "Signal"}: {binance.signal?.decision ?? "—"}</p>
-          <small>{ar ? "بيانات عامة من Binance. لا يوجد اتصال بحساب أو تنفيذ أوامر." : "Public Binance data. No account connection or order execution."}</small>
+          <p>{ar ? "الاتجاه" : "Trend"}: {binance.technical?.trend ?? "—"} · SMC: {binance.smc?.bias ?? "—"} · {ar ? "الهيكل" : "Structure"}: {binance.structure?.structure ?? "—"}</p>
+          <p>{ar ? "حالة الإعداد" : "Setup"}: {binance.smc?.setup_status ?? "—"} · BOS: {binance.smc?.break_of_structure ?? "—"}</p>\n          <small>{ar ? "تحديث كل 20 ثانية · بيانات عامة · تنفيذ الأوامر معطّل." : "Refreshes every 20 seconds · Public market data · Order execution disabled."}</small>
         </div>}
       </div>
     </section>
