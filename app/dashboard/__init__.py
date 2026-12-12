@@ -4,7 +4,6 @@ from fastapi import APIRouter
 
 from app.dashboard.api import router as api_router
 from app.dashboard.binance import router as binance_router
-from app.dashboard.binance_demo import router as binance_demo_router
 from app.dashboard.agent_panel import router as agent_panel_router
 from app.dashboard.demo_panel import router as demo_panel_router
 from app.dashboard.fxpro_onboarding import router as fxpro_onboarding_router
@@ -16,7 +15,6 @@ LEGACY_ATLAS_PATH = "/atlas-ultimate"
 
 router.include_router(api_router)
 router.include_router(binance_router)
-router.include_router(binance_demo_router)
 router.include_router(agent_panel_router)
 router.include_router(demo_panel_router)
 router.include_router(setups_panel_router)

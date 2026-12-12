@@ -35,24 +35,3 @@ def test_binance_market_status_never_claims_account_connected(monkeypatch):
     assert result["status"] == "public_data_available"
     assert result["account_access"] == "not_checked"
     assert result["order_execution"] == "disabled"
-
-
-def test_binance_tickers_returns_current_quotes(monkeypatch):
-    monkeypatch.setattr(
-        binance,
-        "get_price",
-        lambda symbol: {"symbol": symbol, "price": 100.0 + len(symbol)},
-    )
-    result = binance.binance_tickers("BTCUSDT,ETHUSDT")
-    assert result["market_data"] == "public_rest_poll"
-    assert [item["symbol"] for item in result["prices"]] == ["BTCUSDT", "ETHUSDT"]
-    assert result["execution"] == "disabled"
-
-
-def test_binance_tickers_rejects_invalid_or_oversized_symbol_lists():
-    with pytest.raises(HTTPException) as invalid:
-        binance.binance_tickers("BTC/USD")
-    assert invalid.value.status_code == 400
-    with pytest.raises(HTTPException) as too_many:
-        binance.binance_tickers(",".join(["BTCUSDT"] * 13))
-    assert too_many.value.status_code == 400
