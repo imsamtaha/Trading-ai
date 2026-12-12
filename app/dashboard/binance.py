@@ -5,7 +5,7 @@ import os
 import re
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Header, HTTPException
 
 from app.data.market import get_candles, get_price
 from app.analysis.technical import analyze_candles
@@ -133,8 +133,10 @@ def _demo_client() -> BinanceDemoReadOnlyClient:
 @router.get("/binance-demo-status")
 def binance_demo_status() -> dict[str, Any]:
     """Expose configuration readiness only; never claim account access without a signed check."""
+    live_trading_enabled = os.getenv("ATLAS_LIVE_TRADING", "false").strip().lower() == "true"
     configured = bool(
-        os.getenv("BINANCE_ENVIRONMENT", "demo").strip().lower() == "demo"
+        not live_trading_enabled
+        and os.getenv("BINANCE_ENVIRONMENT", "demo").strip().lower() == "demo"
         and os.getenv("BINANCE_API_KEY")
         and os.getenv("BINANCE_API_SECRET")
         and os.getenv("ATLAS_BINANCE_DEMO_BRIDGE_TOKEN")
@@ -152,7 +154,7 @@ def binance_demo_status() -> dict[str, Any]:
 
 
 @router.get("/binance-demo-account")
-def binance_demo_account(x_atlas_demo_token: str | None = None) -> dict[str, Any]:
+def binance_demo_account(x_atlas_demo_token: str | None = Header(default=None)) -> dict[str, Any]:
     """Read-only private Demo account summary, protected by a server-side bridge token."""
     client = _demo_client()
     if not client.verify_bridge_token(x_atlas_demo_token):
