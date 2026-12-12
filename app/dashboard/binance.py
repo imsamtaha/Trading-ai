@@ -141,7 +141,7 @@ def binance_demo_status() -> dict[str, Any]:
         and os.getenv("BINANCE_API_SECRET")
         and os.getenv("ATLAS_BINANCE_DEMO_BRIDGE_TOKEN")
         and os.getenv("ATLAS_LIVE_TRADING", "false").strip().lower() != "true"
-        and os.getenv("BINANCE_REST_BASE_URL", "https://demo-api.binance.com/api").rstrip("/") == "https://demo-api.binance.com/api"
+        and os.getenv("BINANCE_REST_BASE_URL", "https://testnet.binance.vision/api").rstrip("/") == "https://testnet.binance.vision/api"
     )
     return {
         "provider": "Binance Spot Demo",
