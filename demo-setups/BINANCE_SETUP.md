@@ -14,7 +14,7 @@ The requested account owner label is `business.samirtaha@gmail.com`. This is met
 4. Copy `binance-demo.env.example` to a private runtime environment file.
 5. Set `BINANCE_API_KEY` and `BINANCE_API_SECRET` in the secret manager.
 6. Use the official Spot Demo REST base URL: `https://demo-api.binance.com/api`.
-7. The adapter uses only the signed account-information endpoint; no trading endpoints are implemented.
+7. Configure ATLAS_BINANCE_DEMO_BRIDGE_TOKEN as a high-entropy server secret. Keep ATLAS_BINANCE_DEMO_TRADING_ENABLED=false until the Demo account and controls are verified.
 
 Official API reference: [Binance Spot Demo Mode](https://developers.binance.com/en/docs/products/spot/demo-mode/general-info).
 
@@ -44,13 +44,36 @@ ATLAS_AGENT_PAPER_EXECUTION_ENABLED=false
 
 A live account connection is not the same as live trading. This setup is intended for read-only account observation; it must not enable order placement.
 
-## 4. Current implementation status
+## 4. ATLAS Binance Demo bridge
+
+The repository provides:
+- GET /dashboard/binance-tickers — public current Spot quotes for the dashboard, refreshed every 10 seconds.
+- GET /dashboard/binance-demo-status — safe bridge readiness only; it does not expose credentials or claim an account is verified.
+- GET /dashboard/binance-demo-account — private account/balance read protected by the X-Atlas-Demo-Token header.
+- POST /dashboard/binance-demo-order — explicitly confirmed Spot MARKET order on the official Demo REST host only, protected by the same token and a server-side opt-in.
+
+Set these values only in the private server environment:
+
+    BINANCE_ENVIRONMENT=demo
+    BINANCE_REST_BASE_URL=https://demo-api.binance.com/api
+    BINANCE_API_KEY=<demo-api-key>
+    BINANCE_API_SECRET=<demo-api-secret>
+    ATLAS_BINANCE_DEMO_BRIDGE_TOKEN=<high-entropy-private-token>
+    ATLAS_BINANCE_DEMO_TRADING_ENABLED=false
+    ATLAS_LIVE_TRADING=false
+    ATLAS_DASHBOARD_ONLY=true
+
+To enable demo order submission after verifying the Demo account, set ATLAS_BINANCE_DEMO_TRADING_ENABLED=true. Every order still requires the private bridge token and explicit confirmed=true. The adapter rejects a production REST URL and refuses operation if ATLAS_LIVE_TRADING=true. Never put the bridge token or API credentials in browser code, GitHub, or chat.
+
+The live price strip uses public REST polling every 10 seconds, not a WebSocket stream. Private account/order routes remain unverified against your Binance Demo account until credentials and the server-side token are configured.
+
+## 5. Current implementation status
 
 - Demo credential template: added.
 - Live read-only credential template: added.
 - Setup instructions: added.
 - Signed demo account connectivity check: implemented at `GET /dashboard/binance-account-status`.
 - Signed live read-only connectivity check: implemented behind `BINANCE_LIVE_READ_ONLY_ACK=true` and separate production credentials.
-- Dashboard displays market data and account-connection status; private balances are never returned.
-- Regression tests cover HMAC signing, environment separation, live opt-in, and balance redaction; run them in the deployment environment before release.
-- No credentials were supplied or stored.
+- Dashboard displays market data, account-connection status, live public prices, and Binance Demo bridge readiness; private balances are not exposed by the read-only status check.
+- Regression tests cover HMAC signing, environment separation, live opt-in, balance redaction, Demo-only order routing, explicit confirmation, and ticker validation; run them in the deployment environment before release.
+- No credentials were supplied or stored. Demo order submission remains disabled by default.
