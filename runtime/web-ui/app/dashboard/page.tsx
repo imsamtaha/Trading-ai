@@ -79,7 +79,7 @@ export default function DashboardPage() {
       <button onClick={switchLanguage} lang={ar ? "en" : "ar"}>{ar ? "English" : "العربية"}</button>
     </header>
     <section className={styles.hero}>
-      <Image src="/atlas-tiger-shield.webp" width={480} height={360} alt="" priority />
+      <Image src="/atlas-jaguar-shield.svg" width={512} height={512} alt="ATLAS Jaguar Shield" priority />
       <div>
         <h1>{ar ? "مركز قيادة أطلس" : "Tiger Shield Command Center"}</h1>
         <p>{ar ? "راجع المحفظة الورقية، وحلّل الأسواق، واختبر قرارات المجلس." : "Review your paper portfolio, inspect markets, and test Council decisions."}</p>
