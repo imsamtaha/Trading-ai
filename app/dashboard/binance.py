@@ -11,10 +11,11 @@ from app.data.market import get_candles, get_price
 from app.analysis.technical import analyze_candles
 from app.analysis.structure import analyze_structure
 from app.strategies.signal import generate_signal
+from app.analysis.smc import analyze_smc_scalping
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard", "binance"])
 _SYMBOL = re.compile(r"^[A-Z0-9]{2,16}USDT$")
-_INTERVALS = {"5m", "15m", "30m", "1h", "4h", "1d"}
+_INTERVALS = {"1m", "3m", "5m", "15m", "30m", "1h", "4h", "1d"}
 _DEFAULT_SYMBOLS = ("BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT", "ADAUSDT")
 
 
@@ -73,4 +74,36 @@ def binance_market(symbol: str = "BTCUSDT", interval: str = "1h", limit: int = 1
         "as_of": datetime.now(timezone.utc).isoformat(),
         "execution": "disabled",
         "disclaimer": "Market analysis only. No account access, order placement, or performance guarantee.",
+    }
+
+
+@router.get("/binance-scalping")
+def binance_scalping(symbol: str = "BTCUSDT", interval: str = "1m", limit: int = 180) -> dict[str, Any]:
+    """Return timestamped Binance spot scalping/SMC research; this route cannot execute orders."""
+    symbol = symbol.strip().upper()
+    interval = interval.strip().lower()
+    if not _SYMBOL.fullmatch(symbol):
+        raise HTTPException(status_code=400, detail="Use a valid Binance USDT spot symbol, such as BTCUSDT.")
+    if interval not in {"1m", "3m", "5m"}:
+        raise HTTPException(status_code=400, detail="Scalping analysis supports 1m, 3m, or 5m candles only.")
+    if not 30 <= limit <= 500:
+        raise HTTPException(status_code=400, detail="Limit must be between 30 and 500.")
+    try:
+        quote = get_price(symbol)
+        market = get_candles(symbol, interval, limit)
+        candles = market.get("candles", [])
+        smc = analyze_smc_scalping(candles)
+        technical = analyze_candles(candles)
+        structure = analyze_structure(candles)
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Binance scalping data or analysis is temporarily unavailable.") from exc
+    return {
+        "provider": "Binance Spot", "environment": "public_market_data",
+        "council_version": "4.2.0", "strategy": "scalping_smc",
+        "symbol": symbol, "interval": interval, "price": quote.get("price"),
+        "candles_count": len(candles), "candles": candles,
+        "technical": technical, "structure": structure, "smc": smc,
+        "as_of": datetime.now(timezone.utc).isoformat(),
+        "execution": "disabled",
+        "disclaimer": "Research output only. No account access, order placement, or performance guarantee."
     }
