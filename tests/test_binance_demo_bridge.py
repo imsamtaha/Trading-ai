@@ -69,3 +69,41 @@ def test_demo_order_rejects_invalid_symbols_and_quantities(monkeypatch):
         client.place_market_order("BTC/USD", "BUY", 0.001, confirmed=True)
     with pytest.raises(BinanceDemoError):
         client.place_market_order("BTCUSDT", "BUY", float("nan"), confirmed=True)
+
+
+def test_demo_order_submits_only_to_demo_endpoint_when_enabled(monkeypatch):
+    monkeypatch.setenv("BINANCE_ENVIRONMENT", "demo")
+    monkeypatch.setenv("BINANCE_API_KEY", "demo-key")
+    monkeypatch.setenv("BINANCE_API_SECRET", "demo-secret")
+    monkeypatch.setenv("ATLAS_BINANCE_DEMO_TRADING_ENABLED", "true")
+    captured = {}
+
+    class Response:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"symbol": "BTCUSDT", "status": "FILLED"}
+
+    def fake_request(method, url, params, headers, timeout):
+        captured.update(method=method, url=url, params=params)
+        return Response()
+
+    monkeypatch.setattr("app.execution.binance_demo.requests.request", fake_request)
+    result = BinanceDemoClient(BinanceDemoConfig.from_env()).place_market_order(
+        "BTCUSDT", "BUY", 0.001, confirmed=True
+    )
+    assert result["status"] == "FILLED"
+    assert captured["method"] == "POST"
+    assert captured["url"].startswith("https://demo-api.binance.com/api/")
+    assert "signature=" in captured["params"]
+
+
+def test_demo_order_is_disabled_without_explicit_opt_in(monkeypatch):
+    monkeypatch.setenv("BINANCE_ENVIRONMENT", "demo")
+    monkeypatch.setenv("BINANCE_API_KEY", "demo-key")
+    monkeypatch.setenv("BINANCE_API_SECRET", "demo-secret")
+    monkeypatch.setenv("ATLAS_BINANCE_DEMO_TRADING_ENABLED", "false")
+    client = BinanceDemoClient(BinanceDemoConfig.from_env())
+    with pytest.raises(BinanceDemoError):
+        client.place_market_order("BTCUSDT", "BUY", 0.001, confirmed=True)
