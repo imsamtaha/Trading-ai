@@ -64,7 +64,7 @@ async def dashboard_only_guard(request: Request, call_next):
             "/dashboard", "/dashboard/", "/dashboard/state", "/dashboard/atlas",
             "/dashboard/demo-status", "/dashboard/trader-view",
             "/sam", "/sam/", "/sam/api/snapshot", "/sam/api/accounts", "/dashboard/mt5-state", "/dashboard/active-setups",
-            "/dashboard/market-briefing", "/dashboard/markets", "/dashboard/binance-status", "/dashboard/binance-market", "/mt5/cockpit-state",
+            "/dashboard/market-briefing", "/dashboard/markets", "/dashboard/binance-status", "/dashboard/binance-market", "/dashboard/binance-demo-status", "/dashboard/binance-demo-account", "/mt5/cockpit-state",
             "/agent/v3/policy", "/agent/v3/status", "/agent/capabilities", "/agent/titan/policy", "/agent/right-hand/capabilities", "/agent/right-hand/tools",
             "/billing/methods", "/billing/plans", "/billing/whish/watch", "/billing/whish/reader", "/billing/whish/pro",
             "/evolution/status", "/runtime/status",
@@ -78,6 +78,13 @@ async def dashboard_only_guard(request: Request, call_next):
             and os.getenv("ATLAS_LIVE_DEMO", "false").lower() == "true"
             and os.getenv("ATLAS_AGENT_PAPER_EXECUTION_ENABLED", "false").lower() == "true"
         )
+        binance_demo_order = (
+            request.method == "POST"
+            and path == "/dashboard/binance-demo-order"
+            and os.getenv("BINANCE_ENVIRONMENT", "demo").lower() == "demo"
+            and os.getenv("ATLAS_BINANCE_DEMO_TRADING_ENABLED", "false").lower() == "true"
+            and os.getenv("ATLAS_LIVE_TRADING", "false").lower() != "true"
+        )
         whish_request = (
             request.method == "POST"
             and path.startswith("/billing/whish/")
@@ -90,7 +97,7 @@ async def dashboard_only_guard(request: Request, call_next):
         allowed = (
             request.method in {"GET", "HEAD"}
             and (path in read_paths or path.startswith("/assets/"))
-        ) or whish_request or fxpro_demo_verify or paper_demo_execute or (
+        ) or whish_request or fxpro_demo_verify or paper_demo_execute or binance_demo_order or (
             public_analysis_enabled
             and request.method == "POST"
             and path in analysis_paths
