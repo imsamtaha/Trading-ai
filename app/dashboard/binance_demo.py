@@ -42,14 +42,16 @@ def binance_demo_status() -> dict[str, Any]:
         os.getenv("BINANCE_API_KEY") and os.getenv("BINANCE_API_SECRET")
     )
     enabled = os.getenv("ATLAS_BINANCE_DEMO_TRADING_ENABLED", "false").lower() == "true"
+    live_trading = os.getenv("ATLAS_LIVE_TRADING", "false").lower() == "true"
+    bridge = "blocked_by_live_policy" if live_trading else ("ready" if credentials_configured else "awaiting_demo_credentials")
     return {
         "provider": "Binance Spot Demo",
         "environment": "demo",
         "credentials_configured": credentials_configured,
-        "bridge": "ready" if credentials_configured else "awaiting_demo_credentials",
-        "demo_order_submission_enabled": enabled,
+        "bridge": bridge,
+        "demo_order_submission_enabled": enabled and not live_trading,
         "production_endpoint_allowed": False,
-        "atlas_live_trading": False,
+        "atlas_live_trading": live_trading,
         "note": "Demo API only. Real-money trading is not available through this bridge.",
     }
 
