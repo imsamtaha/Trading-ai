@@ -36,3 +36,34 @@ def test_readonly_client_has_no_order_methods():
     assert client.verify_bridge_token("wrong") is False
     assert not hasattr(client, "place_order")
     assert not hasattr(client, "place_market_order")
+
+
+def test_demo_account_summary_uses_only_the_official_demo_endpoint(monkeypatch):
+    import app.execution.binance_demo_readonly as adapter
+
+    config = BinanceDemoReadOnlyConfig("demo-key", "demo-secret", "private-token", DEMO_REST_BASE_URL)
+    client = BinanceDemoReadOnlyClient(config)
+    calls = {}
+
+    class Response:
+        def raise_for_status(self):
+            return None
+        def json(self):
+            return {"accountType": "SPOT", "canTrade": True, "balances": [
+                {"asset": "USDT", "free": "10000.0", "locked": "0.0"},
+                {"asset": "BTC", "free": "0", "locked": "0"},
+            ]}
+
+    def fake_get(url, **kwargs):
+        calls["url"] = url
+        calls.update(kwargs)
+        return Response()
+
+    monkeypatch.setattr(adapter.requests, "get", fake_get)
+    result = client.account_summary()
+
+    assert calls["url"] == DEMO_REST_BASE_URL + "/v3/account"
+    assert calls["headers"]["X-MBX-APIKEY"] == "demo-key"
+    assert result["environment"] == "demo"
+    assert result["balances"] == [{"asset": "USDT", "free": 10000.0, "locked": 0.0}]
+    assert result["order_execution"] == "disabled"
