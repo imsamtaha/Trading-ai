@@ -2,10 +2,12 @@ from fastapi import APIRouter
 
 from app.dashboard.api import router as api_router
 from app.dashboard.binance import router as binance_router
+from app.dashboard.binance_demo import router as binance_demo_router
 
 router = APIRouter()
 router.include_router(api_router)
 router.include_router(binance_router)
+router.include_router(binance_demo_router)
 
 __all__ = ["router", "mt5_state"]
 
