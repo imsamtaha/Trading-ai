@@ -41,7 +41,7 @@ This profile is a credential checklist, not a cTrader order adapter. The reposit
 
 ## Binance setup
 
-Follow [BINANCE_SETUP.md](BINANCE_SETUP.md) for Demo Trading and a separate Live read-only account profile. The templates use `business.samirtaha@gmail.com` only as an account-owner label; API credentials must be created in Binance and stored privately. The repository now includes a signed read-only account connectivity check; see BINANCE_SETUP.md for demo/live environment configuration. It does not return balances or place orders.
+Follow [BINANCE_SETUP.md](BINANCE_SETUP.md) for Demo Trading and a separate Live read-only account profile. The templates use `business.samirtaha@gmail.com` only as an account-owner label; API credentials must be created in Binance and stored privately. The Binance adapter and account verification are not implemented by these templates.
 
 ## Credential and safety rules
 
