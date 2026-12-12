@@ -48,8 +48,8 @@ A live account connection is not the same as live trading. This setup is intende
 
 The repository provides:
 - GET /dashboard/binance-tickers — public current Spot quotes for the dashboard, refreshed every 10 seconds.
-- GET /dashboard/binance-demo-status — safe bridge readiness only; it does not expose credentials or claim an account is verified.
-- GET /dashboard/binance-demo-account — private account/balance read protected by the X-Atlas-Demo-Token header.
+- GET /dashboard/binance-demo-status — safe bridge readiness only; it reports whether secrets are present but does not verify credentials or claim an account is connected.
+- GET /dashboard/binance-demo-account — private account/balance read protected by the X-Atlas-Demo-Token header; use only in a private owner workflow.
 - POST /dashboard/binance-demo-order — explicitly confirmed Spot MARKET order on the official Demo REST host only, protected by the same token and a server-side opt-in.
 
 Set these values only in the private server environment:
@@ -65,7 +65,7 @@ Set these values only in the private server environment:
 
 To enable demo order submission after verifying the Demo account, set ATLAS_BINANCE_DEMO_TRADING_ENABLED=true. Every order still requires the private bridge token and explicit confirmed=true. The adapter rejects a production REST URL and refuses operation if ATLAS_LIVE_TRADING=true. Never put the bridge token or API credentials in browser code, GitHub, or chat.
 
-The live price strip uses public REST polling every 10 seconds, not a WebSocket stream. Private account/order routes remain unverified against your Binance Demo account until credentials and the server-side token are configured.
+The live price strip uses public REST polling every 10 seconds, not a WebSocket stream. The status panel reports configured secrets only; private account/order routes remain unverified against your Binance Demo account until credentials and the server-side token are configured and a private connectivity test succeeds.
 
 ## 5. Current implementation status
 
