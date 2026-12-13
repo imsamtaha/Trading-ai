@@ -12,7 +12,7 @@ import { RiskPanel } from "@/features/risk/risk-panel";
 import { ActivityPanel } from "@/features/activity/activity-panel";
 import { AtlasWordmark } from "@/components/brand/atlas-wordmark";
 
-type BinanceMarketView = { symbol: string; price: number; interval: string; signal?: { decision?: string }; technical?: { trend?: string }; as_of: string; execution: "disabled" };
+type BinanceMarketView = { symbol: string; price: number; interval: string; technical?: { trend?: string }; structure?: { structure?: string }; smc?: { bias?: string; break_of_structure?: string | null; setup_status?: string; evidence?: string[] }; higher_timeframe_bias?: string; higher_timeframe_alignment?: boolean; setup_status?: string; as_of: string; execution: "disabled" };
 import styles from "./shield.module.css";
 
 import { commandCenterUrl as site } from "@/lib/navigation";
@@ -35,6 +35,7 @@ export default function DashboardPage() {
   const [attempt, setAttempt] = useState(0);
   const [binance, setBinance] = useState<BinanceMarketView | null>(null);
   const [binanceStatus, setBinanceStatus] = useState<"loading" | "ready" | "unavailable">("loading");
+  const [demoBridge, setDemoBridge] = useState("checking");
   const ar = language === "ar";
 
   useEffect(() => {
@@ -54,11 +55,17 @@ export default function DashboardPage() {
   useEffect(() => {
     const controller = new AbortController();
     Promise.all([
-      atlasFetch<BinanceMarketView>(apiPath("/dashboard/binance-market?symbol=BTCUSDT&interval=1h&limit=120"), { cache: "no-store", signal: controller.signal }),
+      atlasFetch<BinanceMarketView>(apiPath("/dashboard/binance-scalping?symbol=BTCUSDT&interval=1m&limit=180"), { cache: "no-store", signal: controller.signal }),
       atlasFetch<{ status: string; order_execution: string }>(apiPath("/dashboard/binance-status"), { cache: "no-store", signal: controller.signal }),
-    ]).then(([market]) => { if (!controller.signal.aborted) { setBinance(market); setBinanceStatus("ready"); } })
-      .catch(() => { if (!controller.signal.aborted) setBinanceStatus("unavailable"); });
-    return () => controller.abort();
+      atlasFetch<{ bridge: string; order_execution: string }>(apiPath("/dashboard/binance-demo-status"), { cache: "no-store", signal: controller.signal }),
+    ]).then(([market, _publicStatus, demo]) => { if (!controller.signal.aborted) { setBinance(market); setBinanceStatus("ready"); setDemoBridge(demo.bridge); } })
+      .catch(() => { if (!controller.signal.aborted) { setBinanceStatus("unavailable"); setDemoBridge("unavailable"); } });
+    const refresh = window.setInterval(() => {
+      atlasFetch<BinanceMarketView>(apiPath("/dashboard/binance-scalping?symbol=BTCUSDT&interval=1m&limit=180"), { cache: "no-store", signal: controller.signal })
+        .then(market => { if (!controller.signal.aborted) { setBinance(market); setBinanceStatus("ready"); } })
+        .catch(() => { if (!controller.signal.aborted) setBinanceStatus("unavailable"); });
+    }, 20000);
+    return () => { window.clearInterval(refresh); controller.abort(); };
   }, []);
 
   function switchLanguage() {
@@ -74,9 +81,9 @@ export default function DashboardPage() {
       <button onClick={switchLanguage} lang={ar ? "en" : "ar"}>{ar ? "English" : "العربية"}</button>
     </header>
     <section className={styles.hero}>
-      <Image src="/atlas-tiger-shield.webp" width={480} height={360} alt="" priority />
+      <Image src="/atlas-jaguar-shield.svg" width={512} height={512} alt="ATLAS Jaguar Shield" priority />
       <div>
-        <h1>{ar ? "مركز قيادة أطلس" : "Tiger Shield Command Center"}</h1>
+        <h1>{ar ? "مركز قيادة أطلس" : "Jaguar Shield Command Center"}</h1>
         <p>{ar ? "راجع المحفظة الورقية، وحلّل الأسواق، واختبر قرارات المجلس." : "Review your paper portfolio, inspect markets, and test Council decisions."}</p>
         <a className={styles.primary} href={site + "#overview"}>{ar ? "افتح المحفظة الورقية" : "Open paper portfolio"}</a>
       </div>
@@ -91,8 +98,10 @@ export default function DashboardPage() {
         {binanceStatus === "unavailable" && (ar ? "بيانات Binance غير متاحة حالياً." : "Binance market data is currently unavailable.")}
         {binanceStatus === "ready" && binance && <div>
           <strong>{binance.symbol}</strong> · {Number(binance.price).toLocaleString(undefined, { maximumFractionDigits: 8 })}
-          <p>{ar ? "الاتجاه" : "Trend"}: {binance.technical?.trend ?? "—"} · {ar ? "الإشارة" : "Signal"}: {binance.signal?.decision ?? "—"}</p>
-          <small>{ar ? "بيانات عامة من Binance. لا يوجد اتصال بحساب أو تنفيذ أوامر." : "Public Binance data. No account connection or order execution."}</small>
+          <p>{ar ? "الاتجاه" : "Trend"}: {binance.technical?.trend ?? "—"} · SMC: {binance.smc?.bias ?? "—"} · {ar ? "الهيكل" : "Structure"}: {binance.structure?.structure ?? "—"}</p>
+          <p>{ar ? "حالة الإعداد" : "Setup"}: {binance.setup_status ?? "—"} · HTF: {binance.higher_timeframe_bias ?? "—"} · BOS: {binance.smc?.break_of_structure ?? "—"}</p>
+          <small>{ar ? "تحديث كل 20 ثانية · بيانات عامة · تنفيذ الأوامر معطّل." : "Refreshes every 20 seconds · Public market data · Order execution disabled."}</small>
+          <small>{ar ? "جسر حساب Binance التجريبي" : "Binance Demo account bridge"}: {demoBridge}</small>
         </div>}
       </div>
     </section>

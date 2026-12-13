@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">ATLAS Jaguar Shield</title><desc id="desc">Orange metallic jaguar head inside a graphite shield.</desc>
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd36c"/><stop offset=".38" stop-color="#ff9a18"/><stop offset=".72" stop-color="#e65d08"/><stop offset="1" stop-color="#9e3505"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#ffcf63"/><stop offset=".5" stop-color="#f4770d"/><stop offset="1" stop-color="#a63b04"/></linearGradient>
+ <radialGradient id="plate"><stop stop-color="#38332d"/><stop offset="1" stop-color="#11100e"/></radialGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feOffset dy="8"/><feComponentTransfer><feFuncA type="linear" slope=".55"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<path d="M256 20 475 106 450 323 256 492 62 323 37 106Z" fill="url(#plate)" stroke="url(#edge)" stroke-width="17" filter="url(#shadow)"/>
+<path d="M256 48 444 121 421 309 256 455 91 309 68 121Z" fill="none" stroke="#ff9a18" stroke-opacity=".55" stroke-width="5"/>
+<g fill="url(#gold)" stroke="#8e3508" stroke-width="4" stroke-linejoin="round" filter="url(#shadow)">
+ <path d="M139 188 151 104 223 147 289 145 359 111 383 194 416 243 392 303 357 348 322 400 256 436 191 398 154 344 118 296 101 245Z"/>
+ <path d="M151 113 211 154 177 197 132 173Z"/>
+ <path d="M361 116 389 176 341 195 306 151Z"/>
+ <path d="M176 207 222 180 256 195 291 179 337 207 365 250 346 297 311 322 292 368 256 399 220 368 201 322 166 297 147 250Z"/>
+ <path d="M187 236 229 214 250 231 222 247Z" fill="#17120d"/>
+ <path d="M325 236 283 214 262 231 290 247Z" fill="#17120d"/>
+ <path d="M215 268 Q256 245 297 268 L286 303 Q256 322 226 303Z" fill="#f4a329"/>
+ <path d="M232 286 Q256 273 280 286 Q276 310 256 314 Q236 310 232 286Z" fill="#1b130d"/>
+ <path d="M256 314 244 340 256 357 268 340Z" fill="#24170e"/>
+ <path d="M211 345 Q256 376 301 345 L288 379 Q256 405 224 379Z" fill="#17120d"/>
+ <path d="M169 250 194 221 204 243 185 268Z" fill="#ffbd45" stroke="none"/>
+ <path d="M343 250 318 221 308 243 327 268Z" fill="#ffbd45" stroke="none"/>
+ <path d="M205 166 237 180 218 197Z" fill="#1a120b" stroke="none"/>
+ <path d="M307 166 275 180 294 197Z" fill="#1a120b" stroke="none"/>
+</g>
+<g fill="none" stroke="#ffbf4d" stroke-width="8" stroke-linecap="round" opacity=".9">
+ <path d="M145 293 183 311 203 335"/><path d="M367 293 329 311 309 335"/>
+ <path d="M211 119 235 143"/><path d="M301 143 330 119"/>
+</g>
+</svg>
