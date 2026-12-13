@@ -6,7 +6,8 @@ from dotenv import load_dotenv
 # Existing process environment variables retain precedence.
 load_dotenv(Path(__file__).resolve().parent.parent / ".env", override=False)
 
-from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.responses import JSONResponse
 from app.website import router as website_router
 from app.owner_dashboard import router as owner_dashboard_router
@@ -24,6 +25,7 @@ from app.execution.live_gate import LiveAuthorizationError, authorize_live_order
 from app.execution.mt5_state import MT5CockpitAdapter
 from app.database.repository import get_account, get_trades
 from app.performance.metrics import calculate_metrics
+from app.performance.observability import begin_request, end_request, new_request_id, record_request, snapshot as performance_snapshot
 from app.dashboard import router as dashboard_router
 from app.subscription import router as subscription_router
 from app.billing import router as billing_router
@@ -31,6 +33,9 @@ from app.dashboard.preferences import router as preferences_router
 from app.agent.api import router as agent_router
 from app.agent.edge_v3 import router as edge_v3_router
 from app.evolution.api import router as evolution_router, engine as evolution_engine
+
+
+observability_security = HTTPBasic(auto_error=False)
 
 
 app = FastAPI(
@@ -68,7 +73,7 @@ async def dashboard_only_guard(request: Request, call_next):
             "/agent/v3/policy", "/agent/v3/status", "/agent/capabilities", "/agent/titan/policy", "/agent/right-hand/capabilities", "/agent/right-hand/tools",
             "/billing/methods", "/billing/plans", "/billing/whish/watch", "/billing/whish/reader", "/billing/whish/pro",
             "/evolution/status", "/runtime/status",
-            "/docs", "/openapi.json",
+            "/docs", "/openapi.json", "/internal/performance",
         }
         analysis_paths = {"/agent/v3/evaluate","/agent/decision", "/agent/titan/analyze", "/agent/titan/review", "/agent/right-hand/plan", "/agent/right-hand/chat"}
         fxpro_demo_verify = request.method == "POST" and path == "/connect/fxpro-mt5/verify"
@@ -101,6 +106,56 @@ async def dashboard_only_guard(request: Request, call_next):
                 content={"detail": "Dashboard-only mode is enabled."},
             )
     return await call_next(request)
+
+
+@app.middleware("http")
+async def performance_telemetry(request: Request, call_next):
+    """Collect bounded route-level timings without inspecting request data."""
+    from time import perf_counter
+
+    if request.url.path == "/internal/performance":
+        return await call_next(request)
+    request_id = new_request_id()
+    context_token = begin_request(request_id)
+    started = perf_counter()
+    status_code = 500
+    try:
+        response = await call_next(request)
+        status_code = response.status_code
+        response.headers["X-Request-ID"] = request_id
+        return response
+    finally:
+        route = request.scope.get("route")
+        route_template = getattr(route, "path", "unmatched")
+        record_request(route_template, status_code, (perf_counter() - started) * 1000.0)
+        end_request(context_token)
+
+
+@app.get("/internal/performance")
+def internal_performance(
+    credentials: HTTPBasicCredentials | None = Depends(observability_security),
+):
+    """Owner-only performance summary; disabled unless explicitly enabled."""
+    import os
+    import secrets
+
+    if os.getenv("ATLAS_OBSERVABILITY_ENABLED", "false").lower() != "true":
+        raise HTTPException(status_code=404, detail="Not found.")
+    expected_user = os.getenv("ATLAS_OWNER_DASHBOARD_USER", "")
+    expected_password = os.getenv("ATLAS_OWNER_DASHBOARD_PASSWORD", "")
+    if (
+        not expected_user
+        or not expected_password
+        or credentials is None
+        or not secrets.compare_digest(credentials.username, expected_user)
+        or not secrets.compare_digest(credentials.password, expected_password)
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Owner authentication required.",
+            headers={"WWW-Authenticate": "Basic"},
+        )
+    return performance_snapshot()
 
 
 def _mt5_service() -> AtlasExecutionService:
