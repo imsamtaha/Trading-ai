@@ -1117,3 +1117,115 @@ html, body { background: var(--atlas-bg); color: var(--atlas-text); }
 .atlas-assistant-answer { color: #39271a; background: rgba(237,116,20,.08); border-color: var(--atlas-orange); }
 .atlas-live-pill, .atlas-paper-pill, .atlas-mode-pill { color: #a84d13; background: rgba(237,116,20,.08); border-color: rgba(237,116,20,.3); }
 :focus-visible { outline: 3px solid #ed7414; outline-offset: 3px; }
+
+
+/* ATLAS Tiger Command light system — unified site theme */
+:root {
+  color-scheme: light;
+  --atlas-bg: #F7F5EF;
+  --atlas-surface: #FFFFFF;
+  --atlas-surface-2: #EEEAE1;
+  --atlas-text: #171717;
+  --atlas-muted: #6B6B65;
+  --atlas-orange: #F28C28;
+  --atlas-green: #247B4C;
+  --atlas-warning: #A84D13;
+  --atlas-blue: #8A4A19;
+  --atlas-border: #DDD7CC;
+  --atlas-gold: #F28C28;
+  --atlas-gold-soft: rgba(242,140,40,.12);
+}
+html, body {
+  color-scheme: light;
+  background: var(--atlas-bg) !important;
+  color: var(--atlas-text) !important;
+}
+body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.atlas-layout, .atlas-login {
+  background: radial-gradient(ellipse at 84% 0%, rgba(242,140,40,.10), transparent 42%), var(--atlas-bg) !important;
+}
+.atlas-sidebar, .atlas-mobile-nav {
+  color: var(--atlas-text);
+  background: rgba(255,255,255,.96) !important;
+  border-color: var(--atlas-border) !important;
+  box-shadow: 0 8px 28px rgba(23,23,23,.055);
+  backdrop-filter: blur(12px);
+}
+.atlas-wordmark img, .atlas-mock-brand img, .atlas-ultimate-title img {
+  background: transparent !important;
+  filter: none !important;
+}
+.atlas-nav-link, .atlas-mobile-nav__link { color: var(--atlas-muted); }
+.atlas-nav-link[aria-current="page"], .atlas-mobile-nav__link[aria-current="page"] {
+  color: #171717 !important;
+  background: rgba(242,140,40,.16) !important;
+  box-shadow: inset 3px 0 0 var(--atlas-orange) !important;
+}
+.atlas-nav-link:hover, .atlas-mobile-nav__link:hover { color: #171717; background: rgba(242,140,40,.08); }
+.atlas-card, .atlas-login-card, .atlas-dashboard-hero, .atlas-runtime-box,
+.atlas-auth-gate, .atlas-chart-placeholder, .atlas-market-workspace,
+.atlas-account, .atlas-positions, .atlas-signals, .atlas-assistant,
+.atlas-risk-panel, .atlas-activity-card, .atlas-mini-card,
+.atlas-bottom-actions, .atlas-chart-stage .atlas-market-workspace {
+  color: var(--atlas-text) !important;
+  background: #FFFFFF !important;
+  border: 1px solid var(--atlas-border) !important;
+  box-shadow: 0 8px 24px rgba(23,23,23,.055), inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+.atlas-dashboard-hero {
+  background: radial-gradient(circle at 50% 0%, rgba(242,140,40,.07), transparent 48%), #FFFFFF !important;
+}
+.atlas-mock-brand h1, .atlas-mock-status span, .atlas-paper-pill, .atlas-mode-pill,
+.atlas-login-mode, .atlas-login-back { color: #B85F13 !important; }
+.atlas-mock-status span, .atlas-paper-pill, .atlas-mode-pill {
+  border-color: rgba(242,140,40,.32) !important;
+  background: rgba(242,140,40,.08) !important;
+}
+.atlas-mini-card span, .atlas-card-label, .atlas-hero-copy,
+.atlas-assistant-copy, .atlas-login-card p, .atlas-chart-status,
+.atlas-position-row small, .atlas-position-row span { color: var(--atlas-muted) !important; }
+.atlas-mini-card strong, .atlas-market-strip .atlas-market-tile strong,
+.atlas-stat strong, .atlas-runtime-info-item strong { color: #B85F13 !important; }
+.atlas-market-tile, .atlas-position-row, .atlas-signal-list article,
+.atlas-activity-list li, .atlas-runtime-info-item, .atlas-runtime-link-card,
+.atlas-runtime-note-card, .atlas-chart-grid, .atlas-chart-empty,
+.atlas-connection-link, .atlas-command-strip span {
+  color: var(--atlas-text) !important;
+  background-color: #F7F5EF !important;
+  border-color: var(--atlas-border) !important;
+}
+.atlas-chart-grid, .atlas-chart-empty {
+  background-image: linear-gradient(rgba(23,23,23,.055) 1px,transparent 1px), linear-gradient(90deg,rgba(23,23,23,.055) 1px,transparent 1px) !important;
+}
+.atlas-timeframes button, .atlas-indicators button, .atlas-secondary-button,
+.atlas-assistant-input input, .atlas-chart-toolbar select, .atlas-email-login input {
+  color: var(--atlas-text) !important;
+  background: #FFFFFF !important;
+  border-color: var(--atlas-border) !important;
+}
+.atlas-timeframes button[aria-pressed="true"], .atlas-indicators button[aria-pressed="true"],
+.atlas-primary-button, .atlas-bottom-actions button:first-child {
+  color: #171717 !important;
+  background: var(--atlas-orange) !important;
+  border-color: var(--atlas-orange) !important;
+}
+.atlas-bottom-actions button, .atlas-bottom-actions a {
+  color: #B85F13 !important;
+  border-color: rgba(242,140,40,.5) !important;
+}
+.atlas-live-pill, .atlas-backend-status, .atlas-connection,
+.atlas-connection-link { background-color: #F7F5EF; border-color: var(--atlas-border); }
+.atlas-live-pill, .atlas-backend-status--online, .atlas-connection--connected { color: var(--atlas-green) !important; }
+.atlas-connection--offline { color: #A33C2D !important; }
+.atlas-connection--unknown, .atlas-warning { color: #A84D13 !important; }
+.atlas-paper-safety-banner { background: rgba(36,123,76,.07) !important; border-color: rgba(36,123,76,.22) !important; }
+.atlas-assistant-answer { color: #39271A !important; background: rgba(242,140,40,.08) !important; border-color: var(--atlas-orange) !important; }
+.atlas-auth-gate { background: linear-gradient(145deg,#FFFFFF,#F7F5EF) !important; }
+.atlas-login { background: radial-gradient(circle at 14% 35%,rgba(242,140,40,.10),transparent 32%),var(--atlas-bg) !important; }
+.atlas-login-card { background: #FFFFFF !important; border-color: var(--atlas-border) !important; }
+.atlas-login-points span, .atlas-auth-status { color: var(--atlas-muted) !important; background: #F7F5EF !important; border-color: var(--atlas-border) !important; }
+:focus-visible { outline: 3px solid var(--atlas-orange) !important; outline-offset: 3px; }
+@media (max-width: 760px) {
+  .atlas-mobile-nav { background: rgba(255,255,255,.97) !important; }
+  .atlas-bottom-actions { background: rgba(255,255,255,.96) !important; backdrop-filter: blur(12px); }
+}
