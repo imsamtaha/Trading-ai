@@ -10,7 +10,7 @@ from urllib.parse import urlencode
 
 import requests
 
-DEMO_REST_BASE_URL = "https://testnet.binance.vision/api"
+DEMO_REST_BASE_URL = "https://demo-api.binance.com/api"
 
 
 class BinanceDemoBridgeError(RuntimeError):
