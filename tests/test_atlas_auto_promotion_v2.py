@@ -85,7 +85,7 @@ def test_corrupt_audit_chain_blocks_promotion_before_active_profile_changes(tmp_
     profile_path.write_text(original, encoding="utf-8")
     audit_path.write_text('{"event_hash":"forged","previous_hash":"GENESIS"}\n', encoding="utf-8")
 
-    with pytest.raises(ValueError, match="audit"):
+    with pytest.raises(ValueError, match="[Aa]udit"):
         promote_council_profile(
             current, candidate, report, profile_path=profile_path, audit_path=audit_path
         )
