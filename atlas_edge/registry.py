@@ -11,25 +11,56 @@ import tempfile
 @contextmanager
 def registry_lock(target):
     # Stable sibling file: never unlink it while another writer may be waiting.
-    target.parent.mkdir(parents=True,exist_ok=True)
-    with open(str(target)+'.lock','a+b') as handle:
-        if os.name=='nt':
-            import msvcrt
-            if handle.tell()==0:
-                handle.write(b'0');handle.flush()
-            handle.seek(0)
-            msvcrt.locking(handle.fileno(),msvcrt.LK_LOCK,1)
-        else:
-            import fcntl
-            fcntl.flock(handle.fileno(),fcntl.LOCK_EX)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    lock_path = Path(str(target) + ".lock")
+    if os.name == "nt":
+        import msvcrt
+        import time
+
+        # Initialize the lock byte exactly once, before any process locks it.
+        # Never append/write to the lock file after locking begins: on Windows
+        # that write can collide with another process's byte-range lock.
         try:
-            yield
-        finally:
-            if os.name=='nt':
-                handle.seek(0)
-                msvcrt.locking(handle.fileno(),msvcrt.LK_UNLCK,1)
+            descriptor = os.open(
+                lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600
+            )
+        except FileExistsError:
+            descriptor = None
+        if descriptor is not None:
+            with os.fdopen(descriptor, "wb") as initializer:
+                initializer.write(b"0")
+                initializer.flush()
+                os.fsync(initializer.fileno())
+        else:
+            # Another process may have created the file but not yet initialized
+            # its byte. Wait briefly for the one-time initialization to finish.
+            for _ in range(500):
+                try:
+                    if lock_path.stat().st_size >= 1:
+                        break
+                except FileNotFoundError:
+                    pass
+                time.sleep(0.01)
             else:
-                fcntl.flock(handle.fileno(),fcntl.LOCK_UN)
+                raise TimeoutError(f"Registry lock initialization timed out: {lock_path}")
+
+        with open(lock_path, "r+b") as handle:
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+            try:
+                yield
+            finally:
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+    else:
+        import fcntl
+
+        with open(lock_path, "a+b") as handle:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
 
 
 def register_challenger(report,path):
