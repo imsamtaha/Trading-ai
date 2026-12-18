@@ -88,7 +88,7 @@ class AtlasCouncilTrainer:
         self.min_weight = float(min_weight)
         self.max_weight = float(max_weight)
 
-    def fit(self, examples: Iterable[PaperTrainingExample]) -> dict[str, Any]:
+    def fit(\n        self, examples: Iterable[PaperTrainingExample], *, profile_version: int = 2\n    ) -> dict[str, Any]:
         stats: dict[str, dict[str, float]] = {}
         examples = merge_training_examples(examples)
 
@@ -131,7 +131,7 @@ class AtlasCouncilTrainer:
             }
 
         return {
-            "version": 2,
+            "version": int(profile_version),
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "training_environment": "PAPER",
             "broker_execution_allowed": False,
