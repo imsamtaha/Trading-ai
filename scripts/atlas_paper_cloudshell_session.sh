@@ -21,7 +21,7 @@ export ATLAS_AGENT_PAPER_EXECUTION_ENABLED=false
 export ATLAS_COUNCIL_TRAINING_ENABLED=true
 
 journal="${ATLAS_COUNCIL_TRAINING_JOURNAL:-$root/data/atlas_council_training.jsonl}"
-output="${ATLAS_COUNCIL_PROFILE:-$root/data/atlas_council_profile.json}"
+output="${ATLAS_COUNCIL_CANDIDATE_PROFILE:-$root/data/atlas_council_candidate_profile.json}"
 if [[ ! -s "$journal" ]]; then
   echo "NOT READY: missing or empty settled PAPER Council journal: $journal" >&2
   echo "No training was started. Use a genuine atlas_council_training.jsonl with settled PAPER Council opinions." >&2
