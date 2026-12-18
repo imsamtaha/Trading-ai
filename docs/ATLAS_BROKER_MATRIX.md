@@ -21,3 +21,7 @@ FxPro MT5 Python integration requires a Windows host with the MT5 terminal insta
 ## Live execution safety
 
 Live mode is read-only in this release. No live orders, strategy deployment to real-money accounts, withdrawals, or transfers are enabled. A separate release must validate broker/account identity, symbol specifications, risk sizing, stop-loss protection, margin/leverage/liquidation constraints, idempotent submission, reconciliation, loss limits, kill switch, and explicit operator activation.
+
+## Simple Binance connection (partner-gated)
+
+ATLAS's intended customer flow is a one-button **Connect Binance** authorization using Binance Fast API. The partner-readiness checklist and application profile are in [BINANCE_FAST_API_PARTNER_READINESS.md](BINANCE_FAST_API_PARTNER_READINESS.md). This flow is not active yet: Binance requires entity verification and OAuth Security KYB, then issues client credentials and approves scopes. Until those steps are complete, the existing registry must not be described as a connected account or one-click integration. Each customer must authorize their own Binance account; ATLAS must isolate credentials, balances, orders, positions and risk limits per user.
