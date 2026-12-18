@@ -2,8 +2,10 @@
 
 **Status:** Prepared for partner application; not submitted or approved.  
 **Target UX:** A user taps **Connect Binance**, authorizes ATLAS on Binance, and returns to ATLAS without manually creating or copying API keys.  
-**Primary project contact:** business.samirtaha@gmail.com  
-**Additional project contacts:** imsamtaha.ai@gmail.com; Iam.samtahs@gmail.com
+**Business email:** info@justai-atlas.online  
+**Primary Binance/account contact:** business.samirtaha@gmail.com  
+**Additional project contacts:** imsamtaha.ai@gmail.com; Iam.samtahs@gmail.com  
+**Main domain:** https://justai-atlas.online
 
 > The email addresses above are project contact details only. They do not establish ownership of a Binance account, prove a legal entity, or authorize access to anyone's exchange account.
 
@@ -34,16 +36,16 @@ Official references:
 | Applicant legal entity | **Required — provide registered legal entity name** |
 | Entity registration country | **Required — provide country of incorporation** |
 | Entity registration number | **Required — complete privately in Binance KYB portal** |
-| Primary contact email | business.samirtaha@gmail.com |
+| Business email | info@justai-atlas.online |\n| Primary Binance/account contact | business.samirtaha@gmail.com |\n| Main domain | https://justai-atlas.online (owner-provided; DNS and HTTPS not verified) |
 | Additional contacts | imsamtaha.ai@gmail.com; Iam.samtahs@gmail.com |
 | Product purpose | User-authorized market intelligence, portfolio monitoring and automated trading execution on each user's own Binance account |
 | Requested product families | Spot and USDⓈ-M Futures; request only the products ATLAS is ready to support and has legal approval to offer |
 | App logo | **Required — prepare final 60×60 PNG/SVG source and upload through Developer Center** |
-| Production website | **Required — provide verified HTTPS domain** |
+| Production website | https://justai-atlas.online (**owner-provided; deployment, DNS and HTTPS verification still required**) |
 | Privacy policy URL | **Required — publish and provide final URL** |
 | Terms of service URL | **Required — publish and provide final URL** |
 | OAuth callback URL | **Required — exact HTTPS callback on deployed ATLAS domain** |
-| Security contact | **Required — designate monitored security mailbox and incident process** |
+| Security contact | info@justai-atlas.online (owner-designated; confirm monitored and publish incident process) |
 | Data retention/deletion policy | **Required — document and publish** |
 
 Do not invent or submit placeholder entity, domain, callback, policy, or security details. Complete the outstanding fields in the Binance Developer Center only after the production domain and legal entity are verified.
