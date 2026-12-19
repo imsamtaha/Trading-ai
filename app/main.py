@@ -21,7 +21,9 @@ from app.ai.analyst import analyze_market
 from app.execution.mt5 import MT5Broker, MT5Config, MT5ExecutionError
 from app.execution.atlas import AtlasExecutionService, ExecutionPolicy
 from app.execution.auto import AutoExecutionCoordinator
-from app.execution.live_gate import (\n    LiveAuthorizationError, issue_live_order_confirmation, consume_live_order_confirmation,\n)
+from app.execution.live_gate import (
+    LiveAuthorizationError, issue_live_order_confirmation, consume_live_order_confirmation,
+)
 from app.execution.mt5_state import MT5CockpitAdapter
 from app.database.repository import get_account, get_trades
 from app.performance.metrics import calculate_metrics
