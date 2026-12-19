@@ -7,7 +7,6 @@ This folder contains credential-free starter profiles for isolated demo and pape
 | Profile | Purpose | Connection |
 |---|---|---|
 | [MT5 forward-paper](mt5-forward-paper.env.example) | Read demo-account metadata and quotes; record simulated trades in the local paper ledger | MetaTrader 5 terminal on Windows |
-| [cTrader demo status](ctrader-demo-readonly.env.example) | Read-only FxPro cTrader demo account status | cTrader Open API over HTTPS/WebSocket |
 | [Local paper-only](local-paper.env.example) | Run analysis and paper simulation without broker credentials | Local runtime / market-data provider |
 
 ## MT5 forward-paper
@@ -21,16 +20,6 @@ This folder contains credential-free starter profiles for isolated demo and pape
 7. Start the continuous paper monitor only after the one-shot check succeeds: `python run_atlas_mt5.py`.
 
 The runner reads account metadata and quotes. It records paper positions locally and does not submit broker orders.
-
-## cTrader demo status (read-only)
-
-1. Create or use an authorized cTrader Open API application and an FxPro DEMO account.
-2. Request OAuth `scope=accounts` only. Do not request `scope=trading`.
-3. Store client ID, client secret, demo account login, access token, and a separate service bearer token in the private runtime's secret store.
-4. Use the existing read-only provider status service documented in [README_MT5.md](../README_MT5.md#fxpro-ctrader-demo-and-live-account-status-on-linux-no-mt5-terminal).
-5. Verify that the endpoint returns `access=READ_ONLY` and `brokerOrders=false`.
-
-This profile is a credential checklist, not a cTrader order adapter. The repository's cTrader status route is observational only.
 
 ## Local paper-only
 
