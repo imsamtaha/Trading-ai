@@ -13,9 +13,8 @@ def client(monkeypatch):
 
 
 def test_provider_requires_reader_and_only_exposes_get(client, monkeypatch):
-    assert client.get("/status/ctrader").status_code == 404
-    assert client.get("/status/ctrader/demo").status_code == 404
-    assert client.get("/status/ctrader/live").status_code == 404
+    status_routes = {route.path for route in service.app.routes if route.path.startswith("/status/")}
+    assert status_routes == {"/status/mt5"}
 
 
 @pytest.mark.parametrize(("active_mode", "trade_allowed", "expected_status"), [
