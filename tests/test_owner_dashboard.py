@@ -71,7 +71,7 @@ def test_account_configuration_is_private_and_preserves_the_paused_mt5_option(mo
     assert response.json()["primary_workspace"] == AUTH[0]
     assert response.json()["primary_provider"] == "MT5"
     assert response.json()["mt5"] == {"status": "AVAILABLE", "workspace": "legacy@example.test"}
-    assert "ctrader_demo" not in response.json()
+    assert set(response.json()) == {"primary_workspace", "primary_provider", "mt5"}
 
 
 def test_owner_refuses_unsafe_execution_configuration(monkeypatch):
