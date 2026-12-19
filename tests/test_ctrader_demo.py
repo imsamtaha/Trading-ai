@@ -5,7 +5,10 @@ from fastapi import HTTPException
 
 from app.dashboard.api import atlas_dashboard_state
 from app.dashboard.fxpro_onboarding import current_fxpro_demo_account
-from app.execution.mt5 import MT5Broker, MT5Config, MT5ExecutionError\nfrom app.execution.provider_mode import (\n    ctrader_selected, mt5_connections_paused, multi_broker_readonly_selected,\n)
+from app.execution.mt5 import MT5Broker, MT5Config, MT5ExecutionError
+from app.execution.provider_mode import (
+    ctrader_selected, mt5_connections_paused, multi_broker_readonly_selected,
+)
 from app.integrations import ctrader_demo
 from app.integrations.mt5_bridge import RemoteMT5BridgeError, fetch_remote_mt5_telemetry
 
