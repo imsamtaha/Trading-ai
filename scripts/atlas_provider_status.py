@@ -87,36 +87,3 @@ def mt5_status(response: Response, authorization: str | None = Header(default=No
     except (MT5ExecutionError, KeyError, TypeError, ValueError):
         raise HTTPException(503, "Read-only MT5 status is unavailable.") from None
 
-
-@app.get("/status/ctrader")
-@app.get("/status/ctrader/demo")
-def ctrader_status(response: Response, authorization: str | None = Header(default=None)):
-    _require_reader(authorization, response)
-    if os.getenv("ATLAS_LIVE_TRADING", "false").strip().lower() != "false":
-        raise HTTPException(503, "Read-only cTrader status is unavailable.")
-    account = read_demo_account(require_selected=False)
-    if (account.get("status"), account.get("environment"), account.get("access")) != (
-        "CONNECTED", "DEMO", "VIEW_ONLY",
-    ):
-        raise HTTPException(503, "Read-only cTrader status is unavailable.")
-    return _snapshot(
-        mode="DEMO", as_of=account["as_of"], balance=account.get("balance"),
-        currency=account.get("currency"), broker=account.get("broker"),
-    )
-
-
-@app.get("/status/ctrader/live")
-def ctrader_live_status(response: Response, authorization: str | None = Header(default=None)):
-    # Dedicated secret: a demo or MT5 status token never grants LIVE account visibility.
-    _require_reader(authorization, response, token_name="ATLAS_PROVIDER_LIVE_STATUS_TOKEN")
-    if os.getenv("ATLAS_LIVE_TRADING", "false").strip().lower() != "false":
-        raise HTTPException(503, "Read-only cTrader LIVE status is unavailable.")
-    account = read_live_account()
-    if (account.get("status"), account.get("environment"), account.get("access")) != (
-        "CONNECTED", "LIVE", "VIEW_ONLY",
-    ):
-        raise HTTPException(503, "Read-only cTrader LIVE status is unavailable.")
-    return _snapshot(
-        mode="LIVE", as_of=account["as_of"], balance=account.get("balance"),
-        currency=account.get("currency"), broker=account.get("broker"),
-    )
