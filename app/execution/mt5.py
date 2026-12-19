@@ -58,8 +58,7 @@ class MT5Broker:
 
     def connect(self) -> dict[str, Any]:
         self._require_active_connection()
-        require_investor = (os.getenv("MT5_REQUIRE_INVESTOR", "false").strip().lower() == "true"
-                            or multi_broker_readonly_selected())
+        require_investor = os.getenv("MT5_REQUIRE_INVESTOR", "false").strip().lower() == "true"
         if require_investor and (
             not self.config.use_active_session or not self.config.dry_run or self.config.password
             or not self.config.login or not self.config.server or not self.config.terminal_path
