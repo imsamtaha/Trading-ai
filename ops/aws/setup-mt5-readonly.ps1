@@ -14,7 +14,7 @@ if (-not (Test-Path $python)) {
   & py -3.12 -m venv $venv
   if ($LASTEXITCODE -ne 0) { throw "Python 3.12 venv creation failed." }
 }
-& $python -m pip install --disable-pip-version-check "MetaTrader5>=5,<6" "fastapi>=0.110,<1" "uvicorn>=0.30,<1" "websockets>=12,<18"
+& $python -m pip install --disable-pip-version-check "MetaTrader5>=5,<6" "fastapi>=0.110,<1" "uvicorn>=0.30,<1"
 if ($LASTEXITCODE -ne 0) { throw "Could not install status-reader dependencies." }
 Push-Location $repo
 try {
