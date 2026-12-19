@@ -152,7 +152,7 @@ def _unit_interval(value: Any, *, field: str) -> float:
 
 
 def analyze_news_events(
-    events: list[Mapping[str, Any]], *, now: str | datetime | None = None
+    events: list[Mapping[str, Any]], *, now: str | datetime | None = None, symbol: str | None = None
 ) -> dict[str, Any]:
     """Score caller-supplied news against source reliability and freshness.
 
@@ -195,13 +195,28 @@ def analyze_news_events(
         risk = _unit_interval(event.get("risk", 0), field="risk")
         confidence = _unit_interval(event.get("confidence", 0), field="confidence")
         verified = event.get("verified") is True
+        affected_assets = event.get("affected_assets") or []
+        if not isinstance(affected_assets, (list, tuple)) or any(not isinstance(item, str) for item in affected_assets):
+            raise ValueError(f"news_events[{index}].affected_assets must be a list of strings")
+        normalized_assets = {item.strip().upper() for item in affected_assets if item.strip()}
+        normalized_symbol = str(symbol or "").strip().upper()
+        symbol_aliases = {normalized_symbol}
+        for quote in ("USDT", "USDC", "BUSD", "USD"):
+            if normalized_symbol.endswith(quote) and len(normalized_symbol) > len(quote):
+                symbol_aliases.add(normalized_symbol[:-len(quote)])
+        global_categories = {"FED", "MACRO", "POLITICAL", "GEOPOLITICAL"}
+        relevant = (
+            not normalized_symbol
+            or category in global_categories
+            or bool(symbol_aliases.intersection(normalized_assets))
+        )
         severity = impact * 0.45 + surprise * 0.25 + risk * 0.30
         effective_confidence = confidence if verified else min(confidence, 0.40)
         source_reliability = float(source["reliability"])
         direction = 1.0 if sentiment == "BULLISH" else -1.0 if sentiment == "BEARISH" else 0.0
         weighted = direction * severity * effective_confidence * source_reliability
         weight = effective_confidence * source_reliability
-        if freshness == "FRESH" and verified and source_reliability >= 0.50:
+        if freshness == "FRESH" and verified and source_reliability >= 0.50 and relevant:
             weighted_direction += weighted
             total_weight += weight
         else:
@@ -212,7 +227,10 @@ def analyze_news_events(
             reasons.append(f"NEWS_NOT_VERIFIED:{source_id}")
         if source_reliability < 0.50:
             reasons.append(f"NEWS_SOURCE_LOW_RELIABILITY:{source_id}")
-        max_risk = max(max_risk, risk, severity)
+        if not relevant:
+            reasons.append(f"NEWS_NOT_RELEVANT:{source_id}")
+        if relevant:
+            max_risk = max(max_risk, risk, severity)
         reviewed.append({
             "title": title,
             "category": category,
@@ -228,7 +246,8 @@ def analyze_news_events(
             "risk": risk,
             "confidence": confidence,
             "verified": verified,
-            "affected_assets": list(event.get("affected_assets") or []),
+            "affected_assets": list(affected_assets),
+            "relevant_to_symbol": relevant,
         })
 
     if not reviewed:
@@ -284,7 +303,7 @@ def run_council_review(
     if not symbol or not snapshot_id:
         raise ValueError("symbol and snapshot_id are required")
 
-    news = analyze_news_events(payload.get("news_events", []), now=now)
+    news = analyze_news_events(payload.get("news_events", []), now=now, symbol=symbol)
     opinions = []
     for index, raw in enumerate(payload.get("opinions") or []):
         if not isinstance(raw, Mapping):
