@@ -1,7 +1,6 @@
 # ATLAS FxPro MT5 on AWS — investor read-only first
 
-This is **MT5**, not cTrader. A Linux CloudShell server running the cTrader
-`/status/ctrader` endpoints does **not** connect any MT5 accounts.
+This setup is exclusively for FxPro MT5. It requires a Windows host with the official MetaTrader 5 terminal.
 ATLAS uses the official MetaTrader5 Python package and requires an MT5
 terminal running on Windows. The status server is GET-only, passwordless
 toward MT5 (attaches to the already signed-in terminal), investor-only,
