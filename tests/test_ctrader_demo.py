@@ -5,7 +5,7 @@ from fastapi import HTTPException
 
 from app.dashboard.api import atlas_dashboard_state
 from app.dashboard.fxpro_onboarding import current_fxpro_demo_account
-from app.execution.mt5 import MT5Broker, MT5ExecutionError
+from app.execution.mt5 import MT5Broker, MT5Config, MT5ExecutionError\nfrom app.execution.provider_mode import (\n    ctrader_selected, mt5_connections_paused, multi_broker_readonly_selected,\n)
 from app.integrations import ctrader_demo
 from app.integrations.mt5_bridge import RemoteMT5BridgeError, fetch_remote_mt5_telemetry
 
@@ -101,6 +101,26 @@ def test_ctrader_rejects_non_fxpro_broker(monkeypatch, demo_env):
         "status": "UNAVAILABLE", "reason": "FXPRO_CTRADER_BROKER_REQUIRED"
     }
 
+
+
+def test_multi_readonly_mode_keeps_both_fxpro_adapters_available_without_mt5_writes(monkeypatch):
+    monkeypatch.setenv("ATLAS_BROKER_PROVIDER", "multi_readonly")
+    monkeypatch.setenv("ATLAS_LIVE_TRADING", "true")
+    monkeypatch.delenv("ATLAS_MT5_CONNECTIONS_PAUSED", raising=False)
+
+    assert multi_broker_readonly_selected()
+    assert ctrader_selected()
+    assert not mt5_connections_paused()
+    config = MT5Config.from_env()
+    assert config.dry_run is True
+
+
+def test_multi_readonly_mode_respects_explicit_mt5_pause(monkeypatch):
+    monkeypatch.setenv("ATLAS_BROKER_PROVIDER", "multi_readonly")
+    monkeypatch.setenv("ATLAS_MT5_CONNECTIONS_PAUSED", "true")
+
+    assert ctrader_selected()
+    assert mt5_connections_paused()
 
 def test_ctrader_selection_pauses_mt5_before_connecting(demo_env, monkeypatch):
     monkeypatch.setenv("ATLAS_MT5_BRIDGE_URL", "https://example.invalid")
