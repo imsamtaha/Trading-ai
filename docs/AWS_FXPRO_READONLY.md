@@ -38,6 +38,32 @@ python3 scripts/aws/fxpro_preflight.py
 Without credentials the status endpoints correctly refuse access; this
 is a smoke-test of the code, not proof an FxPro account is connected.
 
+
+## Run both FxPro accounts in ATLAS (read-only)
+
+To make both provider readers available in the same ATLAS deployment, set:
+
+```env
+ATLAS_BROKER_PROVIDER=multi_readonly
+ATLAS_LIVE_TRADING=false
+ATLAS_DASHBOARD_ONLY=true
+```
+
+This mode is deliberately **not an execution mode**. cTrader uses its own
+FxPro OAuth application and `SCOPE_VIEW` token. MT5 uses a separate Windows
+terminal signed in with an **investor/read-only** session; configure
+`MT5_USE_ACTIVE_SESSION=true`, `MT5_LOGIN`, `MT5_SERVER`, and
+`MT5_TERMINAL_PATH`, leave `MT5_PASSWORD` empty, and keep
+`MT5_REQUIRE_INVESTOR=true`. The application enforces investor-session
+validation and forces the MT5 adapter into dry-run even if an inherited
+environment variable attempts to enable live trading.
+
+The two adapters do not share credentials, account IDs, sessions, or order
+state. An explicit `ATLAS_MT5_CONNECTIONS_PAUSED=true` still pauses MT5 while
+leaving the cTrader reader available. Do not use this mode to submit orders;
+it exposes account telemetry only. cTrader order execution is not implemented
+by this read-only integration.
+
 ## Private view-only authorization
 
 In the official cTrader Open API developer portal, register/authorize an
