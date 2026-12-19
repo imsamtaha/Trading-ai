@@ -39,7 +39,8 @@ class MT5Config:
             server=os.getenv("MT5_SERVER"),
             magic=int(os.getenv("MT5_MAGIC", "260830")),
             deviation=int(os.getenv("MT5_DEVIATION", "20")),
-            dry_run=(os.getenv("ATLAS_LIVE_TRADING", "false").lower() != "true"\n                    or multi_broker_readonly_selected()),
+            dry_run=(os.getenv("ATLAS_LIVE_TRADING", "false").lower() != "true"
+                    or multi_broker_readonly_selected()),
             use_active_session=os.getenv("MT5_USE_ACTIVE_SESSION", "false").lower() == "true",
         )
 
@@ -58,7 +59,8 @@ class MT5Broker:
 
     def connect(self) -> dict[str, Any]:
         self._require_active_connection()
-        require_investor = (os.getenv("MT5_REQUIRE_INVESTOR", "false").strip().lower() == "true"\n                            or multi_broker_readonly_selected())
+        require_investor = (os.getenv("MT5_REQUIRE_INVESTOR", "false").strip().lower() == "true"
+                            or multi_broker_readonly_selected())
         if require_investor and (
             not self.config.use_active_session or not self.config.dry_run or self.config.password
             or not self.config.login or not self.config.server or not self.config.terminal_path
