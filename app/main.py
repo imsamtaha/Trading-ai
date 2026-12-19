@@ -21,7 +21,7 @@ from app.ai.analyst import analyze_market
 from app.execution.mt5 import MT5Broker, MT5Config, MT5ExecutionError
 from app.execution.atlas import AtlasExecutionService, ExecutionPolicy
 from app.execution.auto import AutoExecutionCoordinator
-from app.execution.live_gate import LiveAuthorizationError, authorize_live_order
+from app.execution.live_gate import (\n    LiveAuthorizationError, issue_live_order_confirmation, consume_live_order_confirmation,\n)
 from app.execution.mt5_state import MT5CockpitAdapter
 from app.database.repository import get_account, get_trades
 from app.performance.metrics import calculate_metrics
@@ -331,6 +331,112 @@ def mt5_quote(symbol: str):
         broker.disconnect()
 
 
+def _live_order_preflight(service, symbol, direction, volume, stop_loss, take_profit):
+    """Recompute deterministic broker/account risk immediately before a live send."""
+    import math
+    import os
+
+    broker = service.broker
+    side = str(direction).upper()
+    symbol = str(symbol).upper()
+    if side not in {"BUY", "SELL"}:
+        raise LiveAuthorizationError("Direction must be BUY or SELL.")
+    if not all(math.isfinite(float(value)) and float(value) > 0
+               for value in (volume, stop_loss, take_profit)):
+        raise LiveAuthorizationError("Volume, stop loss and take profit must be finite and positive.")
+
+    quote = broker.quote(symbol)
+    broker._require_fresh_quote(quote)
+    entry = float(quote["ask"] if side == "BUY" else quote["bid"])
+    if side == "BUY" and not (stop_loss < entry < take_profit):
+        raise LiveAuthorizationError("BUY requires stop_loss < live entry < take_profit.")
+    if side == "SELL" and not (take_profit < entry < stop_loss):
+        raise LiveAuthorizationError("SELL requires take_profit < live entry < stop_loss.")
+    reward = abs(float(take_profit) - entry)
+    risk_distance = abs(entry - float(stop_loss))
+    if risk_distance <= 0 or reward / risk_distance < 1.5:
+        raise LiveAuthorizationError("Live order requires a minimum 1.5:1 reward/risk ratio.")
+
+    snapshot = broker.risk_snapshot()
+    equity = float(snapshot["equity"])
+    if not math.isfinite(equity) or equity <= 0:
+        raise LiveAuthorizationError("Account equity is unavailable; live order refused.")
+    requested_cash_risk = broker.cash_risk(symbol, entry, float(stop_loss), float(volume))
+    max_order_risk_pct = float(os.getenv("ATLAS_MAX_ORDER_RISK_PCT", "0.50"))
+    max_total_open_risk_pct = float(os.getenv("ATLAS_MAX_TOTAL_OPEN_RISK_PCT", "2.00"))
+    max_daily_loss_pct = float(os.getenv("ATLAS_MAX_DAILY_LOSS_PCT", "3.00"))
+    if not all(math.isfinite(v) and v > 0 for v in
+               (max_order_risk_pct, max_total_open_risk_pct, max_daily_loss_pct)):
+        raise LiveAuthorizationError("Configured live risk limits are invalid.")
+    max_cash_risk = equity * max_order_risk_pct / 100.0
+    if requested_cash_risk > max_cash_risk + 1e-8:
+        raise LiveAuthorizationError("Order exceeds the configured per-trade cash-risk limit.")
+    daily_loss_pct = max(0.0, -float(snapshot["daily_realized_pnl"])) / float(snapshot["daily_start_capital"]) * 100.0
+    if daily_loss_pct >= max_daily_loss_pct:
+        raise LiveAuthorizationError("Daily loss limit reached; live trading is halted.")
+    projected_open_risk_pct = float(snapshot["open_risk_percent"]) + requested_cash_risk / equity * 100.0
+    if projected_open_risk_pct > max_total_open_risk_pct:
+        raise LiveAuthorizationError("Order would exceed the aggregate open-risk limit.")
+
+    return {
+        "entry": entry,
+        "max_cash_risk": max_cash_risk,
+        "account_identity": {
+            "login": int(snapshot["login"]),
+            "server": str(snapshot["server"]),
+            "trade_mode": int(snapshot["trade_mode"]),
+        },
+        "position_fingerprint": snapshot["position_fingerprint"],
+        "risk_preview": {
+            "equity": equity,
+            "requested_cash_risk": requested_cash_risk,
+            "max_cash_risk": max_cash_risk,
+            "daily_loss_pct": daily_loss_pct,
+            "projected_open_risk_pct": projected_open_risk_pct,
+            "max_total_open_risk_pct": max_total_open_risk_pct,
+            "risk_reward": reward / risk_distance,
+            "quote": quote,
+        },
+    }
+
+
+@app.post("/mt5/prepare-order")
+def mt5_prepare_order(
+    symbol: str,
+    direction: str,
+    volume: float,
+    stop_loss: float,
+    take_profit: float,
+    authorization: str | None = Header(default=None),
+):
+    """Create a short-lived owner confirmation after live risk preflight."""
+    service = _mt5_service()
+    if service.broker.config.dry_run:
+        raise HTTPException(status_code=403, detail="Live execution is disabled.")
+    try:
+        account = service.broker.connect()
+        account_obj = SimpleNamespace(**{
+            "login": account["login"], "trade_mode": account["trade_mode"],
+            "trade_allowed": account["trade_allowed"],
+        })
+        preview = _live_order_preflight(service, symbol, direction, volume, stop_loss, take_profit)
+        order = {
+            "symbol": symbol.upper(), "direction": direction.upper(), "volume": volume,
+            "stop_loss": stop_loss, "take_profit": take_profit,
+        }
+        challenge = issue_live_order_confirmation(
+            authorization=authorization, account=account_obj, order=order, ttl_seconds=120
+        )
+        return {**challenge, "risk_preview": preview["risk_preview"],
+                "confirmation_instruction": "Review this exact order, then submit its confirmation_id to /mt5/test-order."}
+    except LiveAuthorizationError as exc:
+        raise HTTPException(status_code=403, detail=str(exc))
+    except MT5ExecutionError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+    finally:
+        service.broker.disconnect()
+
+
 @app.post("/mt5/test-order")
 def mt5_test_order(
     symbol: str,
@@ -338,35 +444,38 @@ def mt5_test_order(
     volume: float,
     stop_loss: float,
     take_profit: float,
-    confirmed: bool = False,
+    confirmation_id: str,
     authorization: str | None = Header(default=None),
 ):
-    """Owner-confirmed real-account order through the private execution gate."""
+    """Submit only the exact owner-confirmed order after a second risk check."""
     service = _mt5_service()
     if service.broker.config.dry_run:
         raise HTTPException(status_code=403, detail="Live execution is disabled.")
     try:
         account = service.broker.connect()
-        authorize_live_order(
-            authorization=authorization,
-            confirmed=confirmed,
-            account=SimpleNamespace(**{
-                "login": account["login"],
-                "trade_mode": account["trade_mode"],
-                "trade_allowed": account["trade_allowed"],
-            }),
-        )
-        decision = {
-            "decision": direction.upper(),
-            "confidence": 100.0,
-            "risk_level": "LOW",
+        account_obj = SimpleNamespace(**{
+            "login": account["login"], "trade_mode": account["trade_mode"],
+            "trade_allowed": account["trade_allowed"],
+        })
+        order = {
+            "symbol": symbol.upper(), "direction": direction.upper(), "volume": volume,
+            "stop_loss": stop_loss, "take_profit": take_profit,
         }
+        consume_live_order_confirmation(
+            authorization=authorization, account=account_obj, order=order,
+            confirmation_id=confirmation_id,
+        )
+        preview = _live_order_preflight(service, symbol, direction, volume, stop_loss, take_profit)
+        decision = {"decision": direction.upper(), "confidence": 100.0, "risk_level": "LOW"}
         return service.execute(
-            symbol=symbol.upper(),
-            decision=decision,
-            volume=volume,
-            stop_loss=stop_loss,
-            take_profit=take_profit,
+            symbol=symbol.upper(), decision=decision, volume=volume,
+            stop_loss=stop_loss, take_profit=take_profit,
+            max_cash_risk=preview["max_cash_risk"],
+            expected_entry=preview["entry"],
+            max_entry_deviation=max(float(preview["risk_preview"]["quote"]["point"]) * 10.0, 1e-8),
+            expected_account=preview["account_identity"],
+            one_position_per_symbol=True,
+            expected_position_fingerprint=preview["position_fingerprint"],
         )
     except LiveAuthorizationError as exc:
         raise HTTPException(status_code=403, detail=str(exc))
