@@ -222,6 +222,14 @@ def champion_score(client, name):
         raise ValueError("Champion OOS metric missing or invalid; manual review required")
     return float(score)
 
+def promote_shadow_candidate(client, name, version, *, eligible, disabled=False):
+    """Move only the isolated shadow-champion alias; never touch production champion."""
+    if not eligible or disabled:
+        return False
+    client.set_registered_model_alias(name, "shadow-champion", str(version))
+    return True
+
+
 
 def main():
     parser = argparse.ArgumentParser()
@@ -231,14 +239,9 @@ def main():
     parser.add_argument("--folds", type=int, default=5)
     parser.add_argument("--council-report", help="Write STC-04/STC-09 shadow review evidence JSON")
     parser.add_argument(
-        "--promote",
-        action="store_true",
-        help="Allow champion promotion when all validation gates pass",
-    )
-    parser.add_argument(
         "--no-auto-promote",
         action="store_true",
-        help="Force shadow review even if --promote is set",
+        help="Keep a passing candidate as challenger and require manual shadow promotion",
     )
     args = parser.parse_args()
 
@@ -299,12 +302,16 @@ def main():
         f"champion={previous}"
     )
     if not eligible:
-        print(f"[KEPT CHAMPION] Gate failed: {'; '.join(gate_reasons)}")
-    elif args.no_auto_promote or not args.promote:
-        print("[SHADOW REVIEW REQUIRED] Candidate passed validation gates; awaiting explicit promotion")
+        print(f"[KEPT SHADOW CHAMPION] Gate failed: {'; '.join(gate_reasons)}")
+    elif promote_shadow_candidate(
+        client, name, version.version, eligible=eligible, disabled=args.no_auto_promote
+    ):
+        print(
+            f"[SHADOW PROMOTED] {name} v{version.version}; "
+            "shadow-champion alias updated; production champion unchanged"
+        )
     else:
-        client.set_registered_model_alias(name, "champion", version.version)
-        print(f"[PROMOTED] {name} v{version.version}; registry alias updated (offline evaluation)")
+        print("[SHADOW REVIEW REQUIRED] Candidate passed validation gates; auto-promotion disabled")
 
 
 if __name__ == "__main__":
