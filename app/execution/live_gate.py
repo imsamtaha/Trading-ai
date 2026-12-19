@@ -35,17 +35,19 @@ def _owner_token(authorization: str | None) -> None:
         raise LiveAuthorizationError("Owner authorization failed.")
 
 
-def _validate_account(account: object) -> int:
+def _validate_account(account: object) -> dict:
     login = os.getenv("ATLAS_OWNER_MT5_LOGIN", "")
-    if not login or not login.isdecimal():
-        raise LiveAuthorizationError("Authorized owner MT5 account is not configured.")
-    if account is None or int(getattr(account, "login", -1)) != int(login):
-        raise LiveAuthorizationError("Active MT5 account does not match the authorized owner account.")
+    server = os.getenv("ATLAS_OWNER_MT5_SERVER") or os.getenv("MT5_SERVER", "")
+    if not login or not login.isdecimal() or not server.strip():
+        raise LiveAuthorizationError("Authorized owner MT5 login and server must be configured.")
+    if (account is None or int(getattr(account, "login", -1)) != int(login)
+            or str(getattr(account, "server", "")).strip() != server.strip()):
+        raise LiveAuthorizationError("Active MT5 account does not match the authorized owner login and server.")
     if int(getattr(account, "trade_mode", -1)) != ACCOUNT_TRADE_MODE_REAL:
         raise LiveAuthorizationError("The active MT5 account is not a real account.")
     if not bool(getattr(account, "trade_allowed", False)):
         raise LiveAuthorizationError("The active MT5 account does not allow trading.")
-    return int(login)
+    return {"login": int(login), "server": server.strip(), "trade_mode": ACCOUNT_TRADE_MODE_REAL}
 
 
 def authorize_live_order(*, authorization: str | None, confirmed: bool, account: object) -> None:
@@ -66,7 +68,7 @@ def _db_path() -> Path:
 def _canonical_order(order: Mapping) -> str:
     if not isinstance(order, Mapping):
         raise LiveAuthorizationError("Order confirmation payload is invalid.")
-    allowed = {"symbol", "direction", "volume", "stop_loss", "take_profit"}
+    allowed = {"symbol", "direction", "volume", "stop_loss", "take_profit", "expected_entry"}
     if set(order) != allowed:
         raise LiveAuthorizationError("Order confirmation must include exactly symbol, direction, volume, stop_loss and take_profit.")
     try:
@@ -76,13 +78,14 @@ def _canonical_order(order: Mapping) -> str:
             "volume": format(float(order["volume"]), ".12g"),
             "stop_loss": format(float(order["stop_loss"]), ".12g"),
             "take_profit": format(float(order["take_profit"]), ".12g"),
+            "expected_entry": format(float(order["expected_entry"]), ".12g"),
         }
     except (TypeError, ValueError, OverflowError) as exc:
         raise LiveAuthorizationError("Order confirmation values are invalid.") from exc
     if (not normalized["symbol"] or normalized["direction"] not in {"BUY", "SELL"}
-            or not all(float(normalized[key]) > 0 for key in ("volume", "stop_loss", "take_profit"))
+            or not all(float(normalized[key]) > 0 for key in ("volume", "stop_loss", "take_profit", "expected_entry"))
             or not all(__import__("math").isfinite(float(normalized[key]))
-                       for key in ("volume", "stop_loss", "take_profit"))):
+                       for key in ("volume", "stop_loss", "take_profit", "expected_entry"))):
         raise LiveAuthorizationError("Order confirmation values must be finite and positive.")
     return json.dumps(normalized, sort_keys=True, separators=(",", ":"))
 
@@ -92,7 +95,7 @@ def issue_live_order_confirmation(
 ) -> dict:
     """Issue a short-lived challenge bound to one real account and exact order."""
     _owner_token(authorization)
-    login = _validate_account(account)
+    account_identity = _validate_account(account)
     if os.getenv("ATLAS_LIVE_TRADING", "false").strip().lower() != "true":
         raise LiveAuthorizationError("Live trading is disabled by the runtime kill switch.")
     if os.getenv("ATLAS_LIVE_CONFIRMATION_ENABLED", "false").strip().lower() != "true":
@@ -109,13 +112,13 @@ def issue_live_order_confirmation(
         with sqlite3.connect(path, timeout=5) as db:
             db.execute("PRAGMA synchronous=FULL")
             db.execute("""CREATE TABLE IF NOT EXISTS live_confirmations (
-                token_hash TEXT PRIMARY KEY, account_login INTEGER NOT NULL,
+                token_hash TEXT PRIMARY KEY, account_identity TEXT NOT NULL,
                 order_payload TEXT NOT NULL, created_at REAL NOT NULL,
                 expires_at REAL NOT NULL, consumed_at REAL
             )""")
             db.execute(
                 "INSERT INTO live_confirmations VALUES (?, ?, ?, ?, ?, NULL)",
-                (digest, login, payload, now, now + int(ttl_seconds)),
+                (digest, json.dumps(account_identity, sort_keys=True), payload, now, now + int(ttl_seconds)),
             )
             db.commit()
     except (OSError, sqlite3.Error) as exc:
@@ -124,7 +127,7 @@ def issue_live_order_confirmation(
         "confirmation_id": confirmation,
         "expires_at": now + int(ttl_seconds),
         "expires_in_seconds": int(ttl_seconds),
-        "account_login": login,
+        "account": account_identity,
         "order": json.loads(payload),
         "requires_second_confirmation": True,
     }
@@ -135,7 +138,7 @@ def consume_live_order_confirmation(
 ) -> None:
     """Atomically consume an unexpired, exact-match owner confirmation once."""
     _owner_token(authorization)
-    login = _validate_account(account)
+    account_identity = _validate_account(account)
     if os.getenv("ATLAS_LIVE_TRADING", "false").strip().lower() != "true":
         raise LiveAuthorizationError("Live trading is disabled by the runtime kill switch.")
     if os.getenv("ATLAS_LIVE_CONFIRMATION_ENABLED", "false").strip().lower() != "true":
@@ -148,13 +151,13 @@ def consume_live_order_confirmation(
         with sqlite3.connect(_db_path(), timeout=5, isolation_level=None) as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute(
-                "SELECT account_login, order_payload, expires_at, consumed_at "
+                "SELECT account_identity, order_payload, expires_at, consumed_at "
                 "FROM live_confirmations WHERE token_hash=?",
                 (digest,),
             ).fetchone()
             if row is None:
                 raise LiveAuthorizationError("Confirmation is invalid or already used.")
-            if row[0] != login or row[1] != payload:
+            if row[0] != json.dumps(account_identity, sort_keys=True) or row[1] != payload:
                 raise LiveAuthorizationError("Confirmation does not match this account and exact order.")
             if row[3] is not None:
                 raise LiveAuthorizationError("Confirmation has already been used.")
