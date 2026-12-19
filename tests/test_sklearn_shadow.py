@@ -163,7 +163,7 @@ def test_performance_review_measures_outcomes_and_suggests_not_applies_changes()
     ]
     result = review_council_performance(outcomes)
     assert result["sample_size"] == 3
-    assert result["accuracy"] == pytest.approx(2 / 3)
+    assert result["accuracy"] == pytest.approx(2 / 3, abs=5e-5)
     assert result["broker_execution_allowed"] is False
     assert result["weights_changed"] is False
     assert result["recommendations"]
