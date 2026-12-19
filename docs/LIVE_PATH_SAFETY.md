@@ -7,7 +7,7 @@ risk-control validity, council consensus, audit logging, and operator review.
 ## Current behavior
 
 - This is a readiness/reporting component only.
-- It does not connect to MT5, cTrader, an exchange, or a broker.
+- It does not connect to an exchange or broker.
 - It does not accept credentials and cannot submit, amend, or cancel orders.
 - A successful checklist returns `READY_FOR_REVIEW`, not permission to trade.
 - The result always includes `live_execution_disabled_by_safety_policy`.
