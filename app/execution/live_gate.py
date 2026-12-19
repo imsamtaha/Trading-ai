@@ -13,6 +13,7 @@ import os
 import secrets
 import sqlite3
 import time
+from contextlib import closing
 from pathlib import Path
 from typing import Mapping
 
@@ -65,6 +66,24 @@ def _db_path() -> Path:
     ))
 
 
+def _initialize_confirmation_schema(db: sqlite3.Connection) -> None:
+    db.execute("""CREATE TABLE IF NOT EXISTS live_confirmations (
+        token_hash TEXT PRIMARY KEY, account_identity TEXT NOT NULL,
+        order_payload TEXT NOT NULL, created_at REAL NOT NULL,
+        expires_at REAL NOT NULL, consumed_at REAL
+    )""")
+    columns = {row[1] for row in db.execute("PRAGMA table_info(live_confirmations)")}
+    if "account_identity" not in columns and "account_login" in columns:
+        db.execute(
+            "ALTER TABLE live_confirmations RENAME COLUMN account_login TO account_identity"
+        )
+        columns.remove("account_login")
+        columns.add("account_identity")
+    if not {"token_hash", "account_identity", "order_payload", "created_at",
+            "expires_at", "consumed_at"}.issubset(columns):
+        raise sqlite3.DatabaseError("Unsupported live confirmation journal schema.")
+
+
 def _canonical_order(order: Mapping) -> str:
     if not isinstance(order, Mapping):
         raise LiveAuthorizationError("Order confirmation payload is invalid.")
@@ -109,13 +128,9 @@ def issue_live_order_confirmation(
     path = _db_path()
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        with sqlite3.connect(path, timeout=5) as db:
+        with closing(sqlite3.connect(path, timeout=5)) as db:
             db.execute("PRAGMA synchronous=FULL")
-            db.execute("""CREATE TABLE IF NOT EXISTS live_confirmations (
-                token_hash TEXT PRIMARY KEY, account_identity TEXT NOT NULL,
-                order_payload TEXT NOT NULL, created_at REAL NOT NULL,
-                expires_at REAL NOT NULL, consumed_at REAL
-            )""")
+            _initialize_confirmation_schema(db)
             db.execute(
                 "INSERT INTO live_confirmations VALUES (?, ?, ?, ?, ?, NULL)",
                 (digest, json.dumps(account_identity, sort_keys=True), payload, now, now + int(ttl_seconds)),
@@ -148,7 +163,7 @@ def consume_live_order_confirmation(
     digest = hashlib.sha256(confirmation_id.encode("utf-8")).hexdigest()
     payload = _canonical_order(order)
     try:
-        with sqlite3.connect(_db_path(), timeout=5, isolation_level=None) as db:
+        with closing(sqlite3.connect(_db_path(), timeout=5, isolation_level=None)) as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute(
                 "SELECT account_identity, order_payload, expires_at, consumed_at "
