@@ -95,6 +95,19 @@ class LiveGateTests(unittest.TestCase):
                     confirmation_id=challenge["confirmation_id"],
                 )
 
+    def test_rejected_confirmation_releases_sqlite_file_handle(self):
+        challenge = self.issue()
+        with patch("app.execution.live_gate.time.time", return_value=challenge["expires_at"] + 1):
+            with self.assertRaises(LiveAuthorizationError):
+                consume_live_order_confirmation(
+                    authorization="Bearer secret", account=self.account, order=self.order,
+                    confirmation_id=challenge["confirmation_id"],
+                )
+        database = Path(self.env["ATLAS_LIVE_CONFIRMATION_DB"])
+        moved = database.with_suffix(".released.sqlite3")
+        database.rename(moved)
+        self.assertTrue(moved.is_file())
+
     def test_live_kill_switch_and_confirmation_feature_flag_are_required(self):
         for key, value in (("ATLAS_LIVE_TRADING", "false"),
                            ("ATLAS_LIVE_CONFIRMATION_ENABLED", "false")):
