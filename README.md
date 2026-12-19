@@ -37,7 +37,7 @@ The Council and Executive layers do not own a broker adapter and do not send MT5
 
 ## Demo setup profiles
 
-Credential-free setup templates and step-by-step instructions are available in [`demo-setups/`](demo-setups/README.md): MT5 forward-paper monitoring, cTrader demo status (read-only), and local paper-only research. These templates do not enable broker order placement.
+Credential-free setup templates and step-by-step instructions are available in [`demo-setups/`](demo-setups/README.md): MT5 forward-paper monitoring and local paper-only research. These templates do not enable broker order placement.
 
 ## Claude and Anthropic
 
