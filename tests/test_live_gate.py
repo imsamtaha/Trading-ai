@@ -18,13 +18,14 @@ from app.execution.live_gate import (
 
 class LiveGateTests(unittest.TestCase):
     def setUp(self):
-        self.account = SimpleNamespace(login=12345, trade_mode=ACCOUNT_TRADE_MODE_REAL, trade_allowed=True)
+        self.account = SimpleNamespace(login=12345, server="ATLAS-Test", trade_mode=ACCOUNT_TRADE_MODE_REAL, trade_allowed=True)
         self.order = {"symbol": "EURUSD", "direction": "BUY", "volume": 0.1,
-                      "stop_loss": 1.05, "take_profit": 1.08}
+                      "stop_loss": 1.05, "take_profit": 1.08, "expected_entry": 1.06}
         self.temp = tempfile.TemporaryDirectory()
         self.env = {
             "ATLAS_OWNER_EXECUTION_TOKEN": "secret",
             "ATLAS_OWNER_MT5_LOGIN": "12345",
+            "ATLAS_OWNER_MT5_SERVER": "ATLAS-Test",
             "ATLAS_LIVE_TRADING": "true",
             "ATLAS_LIVE_CONFIRMATION_ENABLED": "true",
             "ATLAS_LIVE_CONFIRMATION_DB": str(Path(self.temp.name) / "confirm.sqlite3"),
@@ -55,10 +56,10 @@ class LiveGateTests(unittest.TestCase):
 
     def test_rejects_wrong_account_and_non_real_accounts(self):
         accounts = [
-            SimpleNamespace(login=999, trade_mode=ACCOUNT_TRADE_MODE_REAL, trade_allowed=True),
-            SimpleNamespace(login=12345, trade_mode=ACCOUNT_TRADE_MODE_DEMO, trade_allowed=True),
-            SimpleNamespace(login=12345, trade_mode=ACCOUNT_TRADE_MODE_CONTEST, trade_allowed=True),
-            SimpleNamespace(login=12345, trade_mode=ACCOUNT_TRADE_MODE_REAL, trade_allowed=False),
+            SimpleNamespace(login=999, server="ATLAS-Test", trade_mode=ACCOUNT_TRADE_MODE_REAL, trade_allowed=True),
+            SimpleNamespace(login=12345, server="ATLAS-Test", trade_mode=ACCOUNT_TRADE_MODE_DEMO, trade_allowed=True),
+            SimpleNamespace(login=12345, server="ATLAS-Test", trade_mode=ACCOUNT_TRADE_MODE_CONTEST, trade_allowed=True),
+            SimpleNamespace(login=12345, server="ATLAS-Test", trade_mode=ACCOUNT_TRADE_MODE_REAL, trade_allowed=False),
         ]
         for account in accounts:
             with self.subTest(account=account), self.assertRaises(LiveAuthorizationError):
