@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from typing import Any
 from app.strategy.universe import normalize_symbol, classify_symbol
 from app.execution.portfolio_lock import portfolio_lock, ExecutionBusy
-from app.execution.provider_mode import mt5_connections_paused, multi_broker_readonly_selected
+from app.execution.provider_mode import mt5_connections_paused
 from app.execution.submission_journal import SubmissionJournal, SubmissionJournalError
 
 try:
@@ -39,8 +39,7 @@ class MT5Config:
             server=os.getenv("MT5_SERVER"),
             magic=int(os.getenv("MT5_MAGIC", "260830")),
             deviation=int(os.getenv("MT5_DEVIATION", "20")),
-            dry_run=(os.getenv("ATLAS_LIVE_TRADING", "false").lower() != "true"
-                    or multi_broker_readonly_selected()),
+            dry_run=os.getenv("ATLAS_LIVE_TRADING", "false").lower() != "true",
             use_active_session=os.getenv("MT5_USE_ACTIVE_SESSION", "false").lower() == "true",
         )
 
