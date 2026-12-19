@@ -12,7 +12,6 @@ from typing import Any
 from fastapi import FastAPI, Header, HTTPException, Response
 
 from app.execution.mt5 import MT5Broker, MT5Config, MT5ExecutionError
-from app.integrations.ctrader_demo import read_demo_account, read_live_account
 
 app = FastAPI(title="ATLAS read-only provider status", docs_url=None, redoc_url=None, openapi_url=None)
 _mt5_session = Lock()
