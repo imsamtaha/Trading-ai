@@ -176,3 +176,13 @@ def test_distribution_payload_is_prepared_but_never_sent():
     assert "telegram" in payload["messages"]
     assert "whatsapp" in payload["messages"]
     assert payload["sent"] is False
+
+
+def test_irrelevant_asset_news_does_not_clear_the_target_symbol():
+    payload = _council_payload()
+    payload["news_events"][0]["category"] = "CRYPTO"
+    payload["news_events"][0]["affected_assets"] = ["ETHUSDT"]
+    result = run_council_review(payload, now="2026-12-19T02:00:00+02:00")
+    assert result["decision"]["decision"] == "HOLD"
+    assert result["news"]["clearance"] is False
+    assert any(code.startswith("NEWS_NOT_RELEVANT") for code in result["news"]["reason_codes"])
