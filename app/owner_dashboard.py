@@ -15,7 +15,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import JSONResponse, Response
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 
-from app.execution.provider_mode import (\n    ctrader_selected, mt5_connections_paused, multi_broker_readonly_selected,\n)
+from app.execution.provider_mode import (
+    ctrader_selected, mt5_connections_paused, multi_broker_readonly_selected,
+)
 from app.integrations.ctrader_demo import read_demo_account
 
 router = APIRouter(prefix="/sam", tags=["owner"])
@@ -165,7 +167,8 @@ def owner_accounts(_: None = Depends(owner_only)):
     return JSONResponse(
         {
             "primary_workspace": os.getenv("ATLAS_OWNER_DASHBOARD_USER", "").strip(),
-            "primary_provider": ("MULTI_READ_ONLY" if multi_broker_readonly_selected()\n                                else "cTrader" if ctrader_selected() else "MT5"),
+            "primary_provider": ("MULTI_READ_ONLY" if multi_broker_readonly_selected()
+                                else "cTrader" if ctrader_selected() else "MT5"),
             "ctrader_demo": read_demo_account(),
             "mt5": {
                 "status": "PAUSED" if mt5_connections_paused() else "AVAILABLE",
