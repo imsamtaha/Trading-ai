@@ -418,13 +418,13 @@ def mt5_prepare_order(
     try:
         account = service.broker.connect()
         account_obj = SimpleNamespace(**{
-            "login": account["login"], "trade_mode": account["trade_mode"],
-            "trade_allowed": account["trade_allowed"],
+            "login": account["login"], "server": account["server"],
+            "trade_mode": account["trade_mode"], "trade_allowed": account["trade_allowed"],
         })
         preview = _live_order_preflight(service, symbol, direction, volume, stop_loss, take_profit)
         order = {
             "symbol": symbol.upper(), "direction": direction.upper(), "volume": volume,
-            "stop_loss": stop_loss, "take_profit": take_profit,
+            "stop_loss": stop_loss, "take_profit": take_profit, "expected_entry": preview["entry"],
         }
         challenge = issue_live_order_confirmation(
             authorization=authorization, account=account_obj, order=order, ttl_seconds=120
@@ -456,18 +456,18 @@ def mt5_test_order(
     try:
         account = service.broker.connect()
         account_obj = SimpleNamespace(**{
-            "login": account["login"], "trade_mode": account["trade_mode"],
-            "trade_allowed": account["trade_allowed"],
+            "login": account["login"], "server": account["server"],
+            "trade_mode": account["trade_mode"], "trade_allowed": account["trade_allowed"],
         })
+        preview = _live_order_preflight(service, symbol, direction, volume, stop_loss, take_profit)
         order = {
             "symbol": symbol.upper(), "direction": direction.upper(), "volume": volume,
-            "stop_loss": stop_loss, "take_profit": take_profit,
+            "stop_loss": stop_loss, "take_profit": take_profit, "expected_entry": preview["entry"],
         }
         consume_live_order_confirmation(
             authorization=authorization, account=account_obj, order=order,
             confirmation_id=confirmation_id,
         )
-        preview = _live_order_preflight(service, symbol, direction, volume, stop_loss, take_profit)
         decision = {"decision": direction.upper(), "confidence": 100.0, "risk_level": "LOW"}
         return service.execute(
             symbol=symbol.upper(), decision=decision, volume=volume,
