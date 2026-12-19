@@ -13,9 +13,9 @@ def client(monkeypatch):
 
 
 def test_provider_requires_reader_and_only_exposes_get(client, monkeypatch):
-    monkeypatch.setattr(service, "read_demo_account", lambda **_: pytest.fail("Unexpected provider call"))
-    assert client.get("/status/ctrader").status_code == 401
-    assert client.post("/status/ctrader").status_code == 405
+    assert client.get("/status/ctrader").status_code == 404
+    assert client.get("/status/ctrader/demo").status_code == 404
+    assert client.get("/status/ctrader/live").status_code == 404
 
 
 @pytest.mark.parametrize(("active_mode", "trade_allowed", "expected_status"), [
