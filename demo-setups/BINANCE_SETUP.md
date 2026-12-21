@@ -1,6 +1,6 @@
 # Binance Demo and Live Account Setup
 
-The ATLAS dashboard now includes a **read-only Binance Spot market-data adapter** for public prices, candles, and deterministic technical/structure analysis. It does not authenticate a Binance account, read private balances/positions, or submit orders. The credential templates below are preparation only; they do not prove that a private account is connected.
+The ATLAS dashboard includes a **read-only Binance Spot market-data adapter** for public prices, candles, and deterministic technical/structure analysis. It does not authenticate a Binance account, read private balances/positions, or submit orders. The credential templates below are preparation only; they do not prove that a private account is connected.
 
 ## Account label
 
@@ -51,3 +51,21 @@ A live account connection is not the same as live trading. This setup is intende
 - Setup instructions: added.
 - Binance adapter, authentication, account verification, and dashboard telemetry: **not implemented or tested by these documentation/configuration changes**.
 - No credentials were supplied or stored.
+
+
+## 5. CoinMarketCap and USDⓈ-M Futures integration
+
+The additional ATLAS dashboard routes are:
+
+- `GET /dashboard/market-data-cmc?symbol=BTC&convert=USD` — CoinMarketCap aggregate quote. Configure `CMC_API_KEY` as a server-side secret. API plan limits and quote update cadence apply.
+- `GET /dashboard/binance-futures-market?symbol=BTCUSDT&interval=1m&limit=120&environment=demo` — USDⓈ-M Futures candles and exchange reference price, with the CMC USD quote alongside it.
+- `GET /dashboard/binance-futures-account?environment=demo` — signed read-only Futures account summary.
+- Set `environment=live` only to read public production Futures market data or a separately permissioned read-only account.
+
+Futures credentials are separate:
+- `BINANCE_FUTURES_DEMO_API_KEY` / `BINANCE_FUTURES_DEMO_API_SECRET`
+- `BINANCE_FUTURES_LIVE_API_KEY` / `BINANCE_FUTURES_LIVE_API_SECRET`
+
+Use Binance USDⓈ-M Futures Demo at `https://demo-fapi.binance.com` and production at `https://fapi.binance.com`. Never reuse Spot credentials for Futures. For live account observation, grant only account-read permissions and restrict the key to the server IP.
+
+**Important execution boundary:** this change adds CMC quotes, Futures public market data, and signed read-only Futures account access. It does **not** submit Spot or Futures orders. Live order execution remains disabled and requires a separately reviewed risk engine, order sizing/leverage/margin controls, liquidation checks, idempotency, and explicit activation. Do not enable Futures trading permissions on production keys for this read-only release.
