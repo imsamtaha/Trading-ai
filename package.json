@@ -5,6 +5,6 @@
     "build:auth": "node scripts/build_auth.mjs",
     "test:auth": "node --test tests/test_google_auth.mjs"
   },
-  "dependencies": {"@supabase/supabase-js": "2.115.0"},
+  "dependencies": {"@supabase/supabase-js": "2.120.1"},
   "devDependencies": {"esbuild": "0.28.2"}
 }
