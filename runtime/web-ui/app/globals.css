@@ -4,29 +4,36 @@
 
 :root {
   color-scheme: dark;
-  --atlas-bg: #07090d;
-  --atlas-surface: #11151c;
-  --atlas-surface-2: #171c24;
-  --atlas-text: #f1eee8;
-  --atlas-muted: #8d96a5;
-  --atlas-orange: #ff7417;
-  --atlas-green: #63d59a;
-  --atlas-warning: #f2a34a;
-  --atlas-blue: #65b7ff;
-  --atlas-border: rgba(255,255,255,.08);
+  /* Shared ATLAS × Aurora terminal palette */
+  --atlas-bg: #070b12;
+  --atlas-surface: #0f172a;
+  --atlas-surface-2: #1e293b;
+  --atlas-surface-elevated: #26334d;
+  --atlas-text: #f8fafc;
+  --atlas-muted: #94a3b8;
+  --atlas-orange: #ff7417; /* ATLAS brand identity */
+  --atlas-green: #00e676; /* Aurora positive / bullish */
+  --atlas-green-glow: #00b050;
+  --atlas-cyan: #00e5ff; /* AI and live market data */
+  --atlas-gold: #ffd700; /* high-priority attention */
+  --atlas-red: #ff5252; /* bearish / critical */
+  --atlas-warning: #fbbf24;
+  --atlas-blue: #38bdf8;
+  --atlas-purple: #a855f7;
+  --atlas-border: rgba(148,163,184,.16);
 }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; background: var(--atlas-bg); color: var(--atlas-text); }
 body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
 a { color: inherit; text-decoration: none; }
-.atlas-layout { min-height: 100vh; display: grid; grid-template-columns: 240px minmax(0,1fr); background: radial-gradient(circle at 80% 0%, rgba(255,116,23,.08), transparent 26%), var(--atlas-bg); }
+.atlas-layout { min-height: 100vh; display: grid; grid-template-columns: 240px minmax(0,1fr); background: radial-gradient(circle at 80% 0%, rgba(255,116,23,.09), transparent 26%), radial-gradient(circle at 12% 18%, rgba(0,229,255,.045), transparent 24%), var(--atlas-bg); }
 .atlas-sidebar { min-height: 100vh; padding: 28px 18px; border-right: 1px solid var(--atlas-border); background: rgba(10,12,16,.94); position: sticky; top: 0; }
 .atlas-sidebar__nav { display: grid; gap: 8px; margin-top: 36px; }
 .atlas-nav-link { padding: 11px 12px; border-radius: 12px; color: var(--atlas-muted); font-size: .92rem; }
 .atlas-nav-link[aria-current="page"] { color: var(--atlas-text); background: rgba(255,116,23,.12); box-shadow: inset 3px 0 0 var(--atlas-orange); }
 .atlas-main { min-width: 0; padding: 26px; }
-.atlas-dashboard-hero { min-height: calc(100vh - 52px); border: 1px solid var(--atlas-border); border-radius: 24px; background: linear-gradient(145deg, rgba(23,28,36,.95), rgba(10,12,16,.96)); display: grid; align-content: center; justify-items: center; padding: 32px; text-align: center; overflow: hidden; }
+.atlas-dashboard-hero { min-height: calc(100vh - 52px); border: 1px solid var(--atlas-border); border-radius: 24px; background: linear-gradient(145deg, rgba(15,23,42,.96), rgba(7,11,18,.98)); display: grid; align-content: center; justify-items: center; padding: 32px; text-align: center; overflow: hidden; }
 .atlas-wordmark { display: grid; }
 .atlas-wordmark img { display:block; width:min(100%,190px); height:auto; }
 .atlas-mobile-brand { display:none; }
