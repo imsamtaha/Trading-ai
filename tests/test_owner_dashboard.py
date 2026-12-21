@@ -62,17 +62,16 @@ def test_owner_snapshot_requires_auth_after_page_retirement(monkeypatch):
 
 def test_account_configuration_is_private_and_preserves_the_paused_mt5_option(monkeypatch):
     _configured(monkeypatch)
-    monkeypatch.setenv("ATLAS_BROKER_PROVIDER", "ctrader")
+    monkeypatch.setenv("ATLAS_BROKER_PROVIDER", "mt5")
     monkeypatch.setenv("ATLAS_MT5_WORKSPACE_EMAIL", "legacy@example.test")
-    monkeypatch.delenv("ATLAS_CTRADER_ACCESS_TOKEN", raising=False)
     assert client.get("/sam/api/accounts").status_code == 401
     response = client.get("/sam/api/accounts", auth=AUTH)
     assert response.status_code == 200
     assert response.headers["cache-control"] == "no-store"
     assert response.json()["primary_workspace"] == AUTH[0]
-    assert response.json()["primary_provider"] == "cTrader"
-    assert response.json()["mt5"] == {"status": "PAUSED", "workspace": "legacy@example.test"}
-    assert response.json()["ctrader_demo"]["status"] == "NOT_CONFIGURED"
+    assert response.json()["primary_provider"] == "MT5"
+    assert response.json()["mt5"] == {"status": "AVAILABLE", "workspace": "legacy@example.test"}
+    assert set(response.json()) == {"primary_workspace", "primary_provider", "mt5"}
 
 
 def test_owner_refuses_unsafe_execution_configuration(monkeypatch):

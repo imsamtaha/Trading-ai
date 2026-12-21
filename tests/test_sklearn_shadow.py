@@ -14,6 +14,9 @@ from atlas_training.sklearn_shadow import (
     evaluate_csv,
     main,
     write_shadow_report,
+    run_council_review,
+    review_council_performance,
+    build_distribution_payload,
 )
 
 
@@ -101,3 +104,85 @@ def test_cli_refuses_promotion_flag(capsys):
         main(["--promote"])
     assert exc.value.code == 2
     assert "unrecognized arguments" in capsys.readouterr().err
+
+
+
+def _council_payload():
+    return {
+        "symbol": "BTCUSDT",
+        "snapshot_id": "snapshot-001",
+        "data_quality": 0.95,
+        "senior_risk": {"assessment": "RISK_ACCEPTABLE", "reason": "All portfolio checks passed"},
+        "opinions": [
+            {"agent": "technical", "decision": "BUY", "confidence": 0.90, "evidence": ["4h trend aligned"], "snapshot_id": "snapshot-001"},
+            {"agent": "quant", "decision": "BUY", "confidence": 0.82, "evidence": ["walk-forward edge"], "snapshot_id": "snapshot-001"},
+            {"agent": "risk", "decision": "HOLD", "confidence": 0.70, "evidence": ["risk within policy"], "snapshot_id": "snapshot-001"},
+        ],
+        "news_events": [
+            {"title": "Central bank statement", "source_id": "reuters", "category": "MACRO",
+             "published_at": "2026-12-19T00:00:00+00:00", "sentiment": "NEUTRAL",
+             "impact": 0.20, "surprise": 0.10, "risk": 0.10, "confidence": 0.90,
+             "verified": True, "affected_assets": ["BTCUSDT"]}
+        ],
+    }
+
+
+def test_council_review_chair_decides_only_after_news_and_risk_gates():
+    result = run_council_review(_council_payload(), now="2026-12-19T02:00:00+02:00")
+    assert result["decision"]["decision"] == "BUY"
+    assert result["decision"]["execution_environment"] == "PAPER"
+    assert result["decision"]["broker_execution_allowed"] is False
+    assert result["news"]["clearance"] is True
+    assert result["council"]["snapshot_id"] == "snapshot-001"
+
+
+def test_council_news_high_risk_vetoes_directional_decision():
+    payload = _council_payload()
+    payload["news_events"][0]["risk"] = 0.95
+    result = run_council_review(payload, now="2026-12-19T02:00:00+02:00")
+    assert result["decision"]["decision"] == "HOLD"
+    assert "NEWS_RISK_VETO" in result["decision"]["reason_codes"]
+
+
+def test_council_review_fails_closed_on_stale_or_missing_news():
+    payload = _council_payload()
+    payload["news_events"][0]["published_at"] = "2026-12-16T00:00:00+00:00"
+    result = run_council_review(payload, now="2026-12-19T02:00:00+02:00")
+    assert result["decision"]["decision"] == "HOLD"
+    assert result["news"]["clearance"] is False
+    payload["news_events"] = []
+    result = run_council_review(payload, now="2026-12-19T02:00:00+02:00")
+    assert result["decision"]["decision"] == "HOLD"
+
+
+def test_performance_review_measures_outcomes_and_suggests_not_applies_changes():
+    outcomes = [
+        {"agent": "technical", "prediction": "BUY", "actual": "BUY", "confidence": 0.8, "pnl_r": 1.5},
+        {"agent": "technical", "prediction": "SELL", "actual": "BUY", "confidence": 0.7, "pnl_r": -1.0},
+        {"agent": "quant", "prediction": "BUY", "actual": "BUY", "confidence": 0.9, "pnl_r": 2.0},
+    ]
+    result = review_council_performance(outcomes)
+    assert result["sample_size"] == 3
+    assert result["accuracy"] == pytest.approx(2 / 3, abs=5e-5)
+    assert result["broker_execution_allowed"] is False
+    assert result["weights_changed"] is False
+    assert result["recommendations"]
+
+
+def test_distribution_payload_is_prepared_but_never_sent():
+    review = run_council_review(_council_payload(), now="2026-12-19T02:00:00+02:00")
+    payload = build_distribution_payload(review)
+    assert payload["delivery_ready"] is True
+    assert "telegram" in payload["messages"]
+    assert "whatsapp" in payload["messages"]
+    assert payload["sent"] is False
+
+
+def test_irrelevant_asset_news_does_not_clear_the_target_symbol():
+    payload = _council_payload()
+    payload["news_events"][0]["category"] = "CRYPTO"
+    payload["news_events"][0]["affected_assets"] = ["ETHUSDT"]
+    result = run_council_review(payload, now="2026-12-19T02:00:00+02:00")
+    assert result["decision"]["decision"] == "HOLD"
+    assert result["news"]["clearance"] is False
+    assert any(code.startswith("NEWS_NOT_RELEVANT") for code in result["news"]["reason_codes"])

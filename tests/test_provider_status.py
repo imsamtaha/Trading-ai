@@ -13,9 +13,8 @@ def client(monkeypatch):
 
 
 def test_provider_requires_reader_and_only_exposes_get(client, monkeypatch):
-    monkeypatch.setattr(service, "read_demo_account", lambda **_: pytest.fail("Unexpected provider call"))
-    assert client.get("/status/ctrader").status_code == 401
-    assert client.post("/status/ctrader").status_code == 405
+    status_routes = {route.path for route in service.app.routes if route.path.startswith("/status/")}
+    assert status_routes == {"/status/mt5"}
 
 
 @pytest.mark.parametrize(("active_mode", "trade_allowed", "expected_status"), [
@@ -47,23 +46,6 @@ def test_mt5_checks_active_account_and_strips_identifiers(client, monkeypatch, a
     if expected_status == 200:
         assert result.json()["brokerOrders"] is False
         assert result.json()["environment"] == "REAL"
-
-
-def test_ctrader_reads_optional_demo_without_switching_provider(client, monkeypatch):
-    def read_demo_account(*, require_selected):
-        assert require_selected is False
-        return {"status": "CONNECTED", "environment": "DEMO", "access": "VIEW_ONLY",
-                "as_of": "2026-11-27T17:00:00Z", "balance": "200.05", "currency": "USD",
-                "broker": "FxPro", "login_masked": "***1234"}
-
-    monkeypatch.setattr(service, "read_demo_account", read_demo_account)
-    result = client.get("/status/ctrader", headers={"Authorization": "Bearer status-test-token"})
-    assert result.status_code == 200
-    assert result.json() == {
-        "status": "CONNECTED", "environment": "DEMO", "access": "READ_ONLY",
-        "brokerOrders": False, "asOf": "2026-11-27T17:00:00Z", "balance": 200.05,
-        "currency": "USD", "broker": "FxPro",
-    }
 
 
 def test_mt5_status_rejects_password_environment(client, monkeypatch):
