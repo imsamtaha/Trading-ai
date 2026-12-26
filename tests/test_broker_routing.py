@@ -62,11 +62,11 @@ class BrokerRoutingTests(unittest.TestCase):
         with patch.dict(os.environ, {
             "ATLAS_LIVE_TRADING": "true",
             "ATLAS_AUTO_EXECUTION_ENABLED": "true",
-            "ATLAS_BINANCE_USDM_FUTURES_AUTO_READY": "true",
+            "ATLAS_FXPRO_MT5_AUTO_READY": "true",
         }):
             route = resolve_broker_route(
-                broker_id="binance_usdm_futures",
-                account_id="binance-main",
+                broker_id="fxpro_mt5",
+                account_id="fxpro-live",
                 mode="automatic",
             )
         self.assertTrue(route.may_submit_orders)
@@ -85,11 +85,11 @@ class BrokerRoutingTests(unittest.TestCase):
     def test_auto_route_does_not_become_enabled_from_broker_flag_alone(self):
         with patch.dict(os.environ, {
             "ATLAS_LIVE_TRADING": "true",
-            "ATLAS_BINANCE_USDM_FUTURES_AUTO_READY": "true",
+            "ATLAS_FXPRO_MT5_AUTO_READY": "true",
         }):
             route = resolve_broker_route(
-                broker_id="binance_usdm_futures",
-                account_id="binance-main",
+                broker_id="fxpro_mt5",
+                account_id="fxpro-live",
                 mode="automatic",
             )
         self.assertFalse(route.may_submit_orders)
