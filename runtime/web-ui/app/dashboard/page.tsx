@@ -59,7 +59,7 @@ export default function DashboardPage() {
       atlasFetch<BinanceMarketView>(apiPath("/dashboard/binance-scalping?symbol=BTCUSDT&interval=1m&limit=180"), { cache: "no-store", signal: controller.signal }),
       atlasFetch<{ status: string; order_execution: string }>(apiPath("/dashboard/binance-status"), { cache: "no-store", signal: controller.signal }),
       atlasFetch<{ bridge: string; order_execution: string }>(apiPath("/dashboard/binance-demo-status"), { cache: "no-store", signal: controller.signal }),
-    ]).then(([market, _publicStatus, demo]) => { if (!controller.signal.aborted) { setBinance(market); setBinanceStatus("ready"); setDemoBridge(demo.bridge); } })
+    ]).then(([market, , demo]) => { if (!controller.signal.aborted) { setBinance(market); setBinanceStatus("ready"); setDemoBridge(demo.bridge); } })
       .catch(() => { if (!controller.signal.aborted) { setBinanceStatus("unavailable"); setDemoBridge("unavailable"); } });
     const refresh = window.setInterval(() => {
       atlasFetch<BinanceMarketView>(apiPath("/dashboard/binance-scalping?symbol=BTCUSDT&interval=1m&limit=180"), { cache: "no-store", signal: controller.signal })
