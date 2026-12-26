@@ -97,7 +97,6 @@ class LiveGateTests(unittest.TestCase):
                     confirmation_id=challenge["confirmation_id"],
                 )
 
-
     def test_rejected_confirmation_releases_sqlite_file_handle(self):
         challenge = self.issue()
         with patch("app.execution.live_gate.time.time", return_value=challenge["expires_at"] + 1):
