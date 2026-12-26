@@ -9,6 +9,7 @@ load_dotenv(Path(__file__).resolve().parent.parent / ".env", override=False)
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 from app.website import router as website_router
 from app.owner_dashboard import router as owner_dashboard_router
 
@@ -21,7 +22,7 @@ from app.ai.analyst import analyze_market
 from app.execution.mt5 import MT5Broker, MT5Config, MT5ExecutionError
 from app.execution.atlas import AtlasExecutionService, ExecutionPolicy
 from app.execution.auto import AutoExecutionCoordinator
-from app.execution.broker_routing import available_brokers
+from app.execution.broker_routing import available_brokers, resolve_broker_route, BrokerRouteError
 from app.execution.live_gate import (
     LiveAuthorizationError, issue_live_order_confirmation, consume_live_order_confirmation,
 )
@@ -79,7 +80,7 @@ async def dashboard_only_guard(request: Request, call_next):
             "/docs", "/openapi.json", "/internal/performance",
         }
         analysis_paths = {"/agent/v3/evaluate","/agent/decision", "/agent/titan/analyze", "/agent/titan/review", "/agent/right-hand/plan", "/agent/right-hand/chat"}
-        fxpro_demo_verify = request.method == "POST" and path == "/connect/fxpro-mt5/verify"
+        broker_policy_preview = request.method == "POST" and path == "/brokers/preview"\n        fxpro_demo_verify = request.method == "POST" and path == "/connect/fxpro-mt5/verify"
         paper_demo_execute = (
             request.method == "POST"
             and path == "/agent/paper/execute"
@@ -98,7 +99,7 @@ async def dashboard_only_guard(request: Request, call_next):
         allowed = (
             request.method in {"GET", "HEAD"}
             and (path in read_paths or path.startswith("/assets/"))
-        ) or whish_request or fxpro_demo_verify or paper_demo_execute or (
+        ) or broker_policy_preview or whish_request or fxpro_demo_verify or paper_demo_execute or (
             public_analysis_enabled
             and request.method == "POST"
             and path in analysis_paths
@@ -199,6 +200,34 @@ def root():
         "right_hand_tools": "/agent/right-hand/tools",
         "evolution": "/evolution/status",
         "runtime_status": "/runtime/status",
+    }
+
+
+class BrokerPolicyPreviewRequest(BaseModel):
+    broker_id: str
+    account_id: str = "preview"
+    mode: str = "signals_only"
+
+
+@app.post("/brokers/preview")
+def broker_policy_preview(payload: BrokerPolicyPreviewRequest):
+    """Return a policy preview only; this endpoint never persists settings or sends orders."""
+    try:
+        route = resolve_broker_route(
+            broker_id=payload.broker_id,
+            account_id=payload.account_id,
+            mode=payload.mode,
+        )
+    except BrokerRouteError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return {
+        "broker_id": route.broker_id,
+        "account_id": route.account_id,
+        "mode": route.mode,
+        "may_submit_orders": route.may_submit_orders,
+        "requires_one_time_confirmation": route.requires_one_time_confirmation,
+        "status": "read_only" if route.mode == "signals_only" else ("ready" if route.may_submit_orders else "locked"),
+        "policy_only": True,
     }
 
 
