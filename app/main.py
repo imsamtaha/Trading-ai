@@ -80,7 +80,8 @@ async def dashboard_only_guard(request: Request, call_next):
             "/docs", "/openapi.json", "/internal/performance",
         }
         analysis_paths = {"/agent/v3/evaluate","/agent/decision", "/agent/titan/analyze", "/agent/titan/review", "/agent/right-hand/plan", "/agent/right-hand/chat"}
-        broker_policy_preview = request.method == "POST" and path == "/brokers/preview"\n        fxpro_demo_verify = request.method == "POST" and path == "/connect/fxpro-mt5/verify"
+        broker_policy_preview = request.method == "POST" and path == "/brokers/preview"
+        fxpro_demo_verify = request.method == "POST" and path == "/connect/fxpro-mt5/verify"
         paper_demo_execute = (
             request.method == "POST"
             and path == "/agent/paper/execute"
