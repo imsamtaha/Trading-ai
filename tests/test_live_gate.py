@@ -2,6 +2,7 @@ import os
 import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -112,18 +113,19 @@ class LiveGateTests(unittest.TestCase):
 
     def test_legacy_login_column_is_migrated_before_new_confirmation(self):
         database = Path(self.env["ATLAS_LIVE_CONFIRMATION_DB"])
-        with sqlite3.connect(database) as db:
+        with closing(sqlite3.connect(database)) as db:
             db.execute("""CREATE TABLE live_confirmations (
                 token_hash TEXT PRIMARY KEY, account_login TEXT NOT NULL,
                 order_payload TEXT NOT NULL, created_at REAL NOT NULL,
                 expires_at REAL NOT NULL, consumed_at REAL
             )""")
+            db.commit()
         challenge = self.issue()
         consume_live_order_confirmation(
             authorization="Bearer secret", account=self.account, order=self.order,
             confirmation_id=challenge["confirmation_id"],
         )
-        with sqlite3.connect(database) as db:
+        with closing(sqlite3.connect(database)) as db:
             columns = {row[1] for row in db.execute("PRAGMA table_info(live_confirmations)")}
         self.assertIn("account_identity", columns)
         self.assertNotIn("account_login", columns)
