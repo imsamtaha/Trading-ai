@@ -45,7 +45,4 @@ deployment secret manager.
 
 ## Current scope / not yet complete
 
-This change adds the broker catalog and the fail-closed routing policy. It does
-not add Binance order submission, cTrader OAuth, account connection management,
-a frontend broker selector, or automatic-order dispatch. It does not change
-production environment variables, deploy the service, or enable live trading.
+This change adds the broker catalog, fail-closed policy preview API, and a responsive broker selector on the dashboard and connection workspace. The UI can preview signals-only, manual, and automatic policy states per selected broker. The preview is deliberately non-persistent and never submits an order. Binance order submission, cTrader OAuth, durable per-user broker preferences, broker account connection management for Binance/cTrader, and automatic-order dispatch are still not implemented. It does not change production environment variables, deploy the service, or enable live trading.
