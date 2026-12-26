@@ -201,6 +201,19 @@ def root():
     }
 
 
+@app.get("/brokers")
+def broker_catalog():
+    """Expose registered broker choices and readiness without account secrets."""
+    import os
+
+    return {
+        "brokers": available_brokers(),
+        "default_mode": "signals_only",
+        "live_execution_enabled": os.getenv("ATLAS_LIVE_TRADING", "false").strip().lower() == "true",
+        "automatic_execution_enabled": os.getenv("ATLAS_AUTO_EXECUTION_ENABLED", "false").strip().lower() == "true",
+    }
+
+
 @app.get("/health")
 def health():
     return {"status": "healthy", "service": "atlas-ultimate-api"}
