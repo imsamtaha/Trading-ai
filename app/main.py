@@ -21,7 +21,7 @@ from app.ai.analyst import analyze_market
 from app.execution.mt5 import MT5Broker, MT5Config, MT5ExecutionError
 from app.execution.atlas import AtlasExecutionService, ExecutionPolicy
 from app.execution.auto import AutoExecutionCoordinator
-from app.execution.live_gate import (
+from app.execution.broker_routing import available_brokers\nfrom app.execution.live_gate import (
     LiveAuthorizationError, issue_live_order_confirmation, consume_live_order_confirmation,
 )
 from app.execution.mt5_state import MT5CockpitAdapter
@@ -74,7 +74,7 @@ async def dashboard_only_guard(request: Request, call_next):
             "/dashboard/market-briefing", "/dashboard/markets", "/dashboard/binance-status", "/dashboard/binance-market", "/mt5/cockpit-state",
             "/agent/v3/policy", "/agent/v3/status", "/agent/capabilities", "/agent/titan/policy", "/agent/right-hand/capabilities", "/agent/right-hand/tools",
             "/billing/methods", "/billing/plans", "/billing/whish/watch", "/billing/whish/reader", "/billing/whish/pro",
-            "/evolution/status", "/runtime/status",
+            "/evolution/status", "/runtime/status", "/brokers",
             "/docs", "/openapi.json", "/internal/performance",
         }
         analysis_paths = {"/agent/v3/evaluate","/agent/decision", "/agent/titan/analyze", "/agent/titan/review", "/agent/right-hand/plan", "/agent/right-hand/chat"}
