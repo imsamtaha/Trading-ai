@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 
-const globalsCss = readFileSync(
-  fileURLToPath(new URL("../app/globals.css", import.meta.url)),
-  "utf8",
-);
+const globalsCss = readFileSync(resolve(process.cwd(), "app/globals.css"), "utf8");
 
 describe("ATLAS × Aurora dashboard palette", () => {
   it("uses the Aurora dark navy surfaces while preserving ATLAS orange branding", () => {

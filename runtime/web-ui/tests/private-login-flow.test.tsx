@@ -22,7 +22,6 @@ it("offers Supabase Google OAuth when direct Google client ID is absent", async 
 
 it("exchanges the returned OAuth session for the backend cookie", async () => {
   window.history.replaceState({}, "", "/login?code=oauth-code");
-  const navigation = vi.spyOn(console, "error").mockImplementation(() => {});
   const fetcher = vi.fn()
     .mockResolvedValueOnce(new Response(JSON.stringify({ url: "https://example.supabase.co", anon_key: "public", google_client_id: "" }), { status: 200 }))
     .mockResolvedValueOnce(new Response(JSON.stringify({ status: "ok" }), { status: 200 }));
@@ -32,9 +31,8 @@ it("exchanges the returned OAuth session for the backend cookie", async () => {
   await waitFor(() => expect(fetcher).toHaveBeenCalledWith("/backend/auth/session", expect.objectContaining({
     method: "POST", credentials: "same-origin", body: JSON.stringify({ access_token: "returned-token" }),
   })));
-  await waitFor(() => expect(navigation).toHaveBeenCalled());
-  expect(String(navigation.mock.calls[0][0])).toContain("Not implemented: navigation");
-  navigation.mockRestore();
+  await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
+  expect(screen.getByRole("status")).toHaveTextContent("Finishing sign-in…");
   window.history.replaceState({}, "", "/login");
 });
 
