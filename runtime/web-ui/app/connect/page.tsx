@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AtlasShell } from "@/components/layout/atlas-shell";
 import { AccountConnection } from "@/features/trades/account-connection";
+import { BrokerRoutingPanel } from "@/features/execution/broker-routing-panel";
 import { atlasFetch } from "@/lib/api/client";
 import { apiPath } from "@/lib/api/config";
 type Connection = { connected: boolean; account_type?: string | null; account_masked?: string | null; server?: string | null };
@@ -44,6 +45,7 @@ export default function ConnectPage() {
     </header>
     {signedIn === false && <section className="atlas-card"><p>{ar ? "سجّل دخولك أولاً لحماية حساب MT5." : "Sign in to protect your MT5 account."}</p><a href="/login" className="atlas-primary-button">{ar ? "تسجيل الدخول" : "Sign in"}</a></section>}
     {signedIn && <><AccountConnection language={language} onConnected={() => { void refresh(); }} />
+      <BrokerRoutingPanel language={language} />
       <section className="atlas-card"><h2>{ar ? "حالة الربط والمجلس" : "Connection and council status"}</h2>
         <p>{connection?.connected ? `${connection.account_type} · ${connection.account_masked} · ${connection.server}` : (ar ? "لم يتم ربط حساب MT5 بعد." : "No MT5 account connected yet.")}</p>
         {owner && runtime && <><p>{ar ? "مجلس Demo المتعلّم:" : "Learned Demo council:"} <strong>{runtime.learned_council_enabled && runtime.demo_execution ? (ar ? "مفعّل" : "Enabled") : (ar ? "متوقف" : "Stopped")}</strong></p>
