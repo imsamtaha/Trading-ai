@@ -1,107 +1,81 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import Script from "next/script";
+import { createClient } from "@/utils/supabase/client";
 import { createBackendSession, safeReturnTo, startGoogleOAuth } from "./session";
 
-type AuthClient = {
-  auth: {
-    signInWithOAuth(input: { provider: "google"; options: { redirectTo: string; skipBrowserRedirect: true } }): Promise<{ data: { url?: string | null }; error?: { message: string } | null }>;
-    signInWithOtp(input: { email: string; options: { emailRedirectTo: string } }): Promise<{ error?: { message: string } | null }>;
-    getSession(): Promise<{ data: { session?: { access_token?: string } | null } }>;
-    signOut(): Promise<unknown>;
-  };
-};
-type AuthConfig = { url: string; anon_key: string; google_client_id: string };
-type AuthWindow = Window & { supabase?: { createClient(url: string, key: string): AuthClient } };
+type SupabaseBrowserClient = ReturnType<typeof createClient>;
 
 export function PrivateLogin() {
   const currentReturnTo = () => safeReturnTo(new URLSearchParams(window.location.search).get("returnTo"));
-  const [config, setConfig] = useState<AuthConfig | null>(null);
-  const [supabaseReady, setSupabaseReady] = useState(false);
   const [clientReady, setClientReady] = useState(false);
   const [status, setStatus] = useState("Checking secure sign-in…");
   const [signedIn, setSignedIn] = useState(false);
   const [busy, setBusy] = useState(false);
-  const clientRef = useRef<AuthClient | null>(null);
+  const clientRef = useRef<SupabaseBrowserClient | null>(null);
   const failedReturn = useRef(false);
 
   useEffect(() => {
     let active = true;
     const returnedUrl = new URL(window.location.href);
     const fragment = new URLSearchParams(returnedUrl.hash.slice(1));
-    failedReturn.current = failedReturn.current || returnedUrl.searchParams.has("error") || fragment.has("error");
+    failedReturn.current = returnedUrl.searchParams.has("error") || fragment.has("error");
     if (failedReturn.current) {
       for (const key of ["error", "error_code", "error_description", "code"]) returnedUrl.searchParams.delete(key);
       window.history.replaceState({}, "", returnedUrl.pathname + returnedUrl.search);
     }
-    fetch("/backend/auth/config", { cache: "no-store" })
-      .then((response) => {
-        if (!response.ok) throw new Error("Authentication unavailable.");
-        return response.json() as Promise<AuthConfig>;
-      })
-      .then((value) => {
-        if (active) {
-          setConfig(value);
-          setStatus(failedReturn.current ? "Google sign-in could not be completed. Use the email link or contact ATLAS support." : "Sign in with Google or use an email link.");
+
+    try {
+      const client = createClient();
+      clientRef.current = client;
+      setClientReady(true);
+      setStatus(failedReturn.current
+        ? "Google sign-in could not be completed. Use the email link or contact ATLAS support."
+        : "Sign in with Google or use an email link.");
+
+      void client.auth.getSession().then(async ({ data }) => {
+        if (!active || failedReturn.current) return;
+        const token = data.session?.access_token;
+        const query = new URLSearchParams(window.location.search);
+        const callback = query.has("code") || query.get("auth") === "callback";
+
+        if (token && callback) {
+          setBusy(true);
+          setStatus("Finishing sign-in…");
+          try {
+            await createBackendSession(token);
+            window.location.assign(currentReturnTo());
+          } catch {
+            if (active) {
+              setBusy(false);
+              setStatus("Sign-in could not be completed. Please try again.");
+            }
+          }
+        } else if (token) {
+          setSignedIn(true);
+          setStatus("Signed in. Continue to your account.");
         }
-      })
-      .catch(() => { if (active) setStatus("Authentication is temporarily unavailable."); });
+      }).catch(() => {
+        if (active) setStatus("Unable to restore the previous sign-in.");
+      });
+    } catch {
+      setStatus("Authentication is not configured. Check the Supabase environment variables.");
+    }
+
     return () => { active = false; };
   }, []);
 
-  useEffect(() => {
-    if (!config || !supabaseReady) return;
-    const browser = window as AuthWindow;
-    if (!config.url || !config.anon_key || !browser.supabase) {
-      setStatus("Authentication is not configured.");
-      return;
-    }
-
-    let active = true;
-    const client = browser.supabase.createClient(config.url, config.anon_key);
-    clientRef.current = client;
-    setClientReady(true);
-    setStatus(failedReturn.current ? "Google sign-in could not be completed. Use the email link or contact ATLAS support." : "Sign in with Google or use an email link.");
-
-    void client.auth.getSession().then(async ({ data }) => {
-      if (!active || failedReturn.current) return;
-      const token = data.session?.access_token;
-      const query = new URLSearchParams(window.location.search);
-      const callback = query.has("code") || query.get("auth") === "callback";
-
-      if (token && callback) {
-        setBusy(true);
-        setStatus("Finishing sign-in…");
-        try {
-          await createBackendSession(token);
-          window.location.assign(currentReturnTo());
-        } catch {
-          if (active) {
-            setBusy(false);
-            setStatus("Sign-in could not be completed. Please try again.");
-          }
-        }
-      } else if (token) {
-        setSignedIn(true);
-        setStatus("Signed in. Continue to your account.");
-      }
-    }).catch(() => {
-      if (active) setStatus("Unable to restore the previous sign-in.");
-    });
-
-    return () => { active = false; };
-  }, [config, supabaseReady]);
-
   async function googleOAuth() {
-    if (!clientRef.current || !config || busy) {
-      if (!busy) setStatus("Secure sign-in is still loading. Try again in a moment.");
+    const client = clientRef.current;
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    if (!client || !supabaseUrl || busy) {
+      if (!busy) setStatus("Secure sign-in is still loading or not configured. Try again in a moment.");
       return;
     }
     setBusy(true);
     setStatus("Opening Google sign-in…");
     try {
-      const url = await startGoogleOAuth(clientRef.current.auth, window.location.origin, config.url, currentReturnTo());
+      const url = await startGoogleOAuth(client.auth, window.location.origin, supabaseUrl, currentReturnTo());
       window.location.assign(url);
     } catch {
       setBusy(false);
@@ -147,12 +121,8 @@ export function PrivateLogin() {
     }
   }
 
-  const ready = Boolean(config && supabaseReady && clientReady);
-
   return <div className="atlas-auth-stack">
-    <Script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onReady={() => setSupabaseReady(true)} />
-
-    <button className="atlas-primary-button atlas-google-oauth" type="button" onClick={googleOAuth} disabled={!ready || busy}>
+    <button className="atlas-primary-button atlas-google-oauth" type="button" onClick={googleOAuth} disabled={!clientReady || busy}>
       <span className="atlas-google-mark" aria-hidden="true">G</span>
       <span>{busy ? "Please wait…" : "Continue with Google"}</span>
     </button>
@@ -165,7 +135,7 @@ export function PrivateLogin() {
       <label htmlFor="atlas-email">Email</label>
       <div className="atlas-email-row">
         <input id="atlas-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required />
-        <button className="atlas-secondary-button" type="submit" disabled={!ready || busy}>Email link</button>
+        <button className="atlas-secondary-button" type="submit" disabled={!clientReady || busy}>Email link</button>
       </div>
     </form>
 
