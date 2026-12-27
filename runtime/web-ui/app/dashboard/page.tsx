@@ -10,6 +10,7 @@ import type { DashboardViewModel } from "@/lib/api/types";
 import { PositionsPanel } from "@/features/trades/positions-panel";
 import { RiskPanel } from "@/features/risk/risk-panel";
 import { ActivityPanel } from "@/features/activity/activity-panel";
+import { BrokerRoutingPanel } from "@/features/execution/broker-routing-panel";
 import { AtlasWordmark } from "@/components/brand/atlas-wordmark";
 
 type BinanceMarketView = { symbol: string; price: number; interval: string; technical?: { trend?: string }; structure?: { structure?: string }; smc?: { bias?: string; break_of_structure?: string | null; setup_status?: string; evidence?: string[] }; higher_timeframe_bias?: string; higher_timeframe_alignment?: boolean; setup_status?: string; as_of: string; execution: "disabled" };
@@ -58,7 +59,7 @@ export default function DashboardPage() {
       atlasFetch<BinanceMarketView>(apiPath("/dashboard/binance-scalping?symbol=BTCUSDT&interval=1m&limit=180"), { cache: "no-store", signal: controller.signal }),
       atlasFetch<{ status: string; order_execution: string }>(apiPath("/dashboard/binance-status"), { cache: "no-store", signal: controller.signal }),
       atlasFetch<{ bridge: string; order_execution: string }>(apiPath("/dashboard/binance-demo-status"), { cache: "no-store", signal: controller.signal }),
-    ]).then(([market, _publicStatus, demo]) => { if (!controller.signal.aborted) { setBinance(market); setBinanceStatus("ready"); setDemoBridge(demo.bridge); } })
+    ]).then(([market, , demo]) => { if (!controller.signal.aborted) { setBinance(market); setBinanceStatus("ready"); setDemoBridge(demo.bridge); } })
       .catch(() => { if (!controller.signal.aborted) { setBinanceStatus("unavailable"); setDemoBridge("unavailable"); } });
     const refresh = window.setInterval(() => {
       atlasFetch<BinanceMarketView>(apiPath("/dashboard/binance-scalping?symbol=BTCUSDT&interval=1m&limit=180"), { cache: "no-store", signal: controller.signal })
@@ -91,6 +92,7 @@ export default function DashboardPage() {
     <nav className={styles.views} aria-label={ar ? "مساحة العمل" : "Workspace"}>
       {views.map(([hash, en, arabic]) => <a key={hash} href={site + hash}>{ar ? arabic : en}</a>)}
     </nav>
+    <BrokerRoutingPanel language={language} />
     <section className={styles.account} aria-labelledby="binance-title">
       <header><h2 id="binance-title">{ar ? "تحليل Binance الفوري" : "Binance Spot Market Analysis"}</h2><span>{ar ? "قراءة فقط" : "READ ONLY"}</span></header>
       <div role="status">

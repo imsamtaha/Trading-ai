@@ -11,7 +11,7 @@ describe("ATLAS backend routing", () => {
   it("forwards only the requested public and private routes", async () => {
     const routes = await config.rewrites!();
     const afterFiles = Array.isArray(routes) ? routes : routes.afterFiles ?? [];
-    for (const source of ["/backend/api/market-preview", "/backend/api/mt5-demo/connect",
+    for (const source of ["/backend/brokers", "/backend/brokers/preview", "/backend/api/market-preview", "/backend/api/mt5-demo/connect",
       "/backend/api/mt5-demo/connect-real", "/backend/api/mt5-demo/state", "/backend/api/mt5-demo/disconnect",
       "/backend/api/mt5-demo/trading-state", "/backend/api/mt5-demo/activate-trading", "/backend/api/mt5-demo/order",
       "/backend/api/execution-guard/status", "/backend/api/execution-guard/events",

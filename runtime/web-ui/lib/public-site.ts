@@ -1,6 +1,6 @@
 const canonicalSiteUrl = "https://justai-atlas.online";
 
-function readPublicSiteOrigin(): string | undefined {
+function readPublicSiteOrigin(): string {
   const value = process.env.ATLAS_PUBLIC_SITE_URL || canonicalSiteUrl + "/";
   try {
     const url = new URL(value);

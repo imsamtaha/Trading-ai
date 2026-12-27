@@ -1236,3 +1236,26 @@ body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSyst
   .atlas-mobile-nav { background: rgba(255,255,255,.97) !important; }
   .atlas-bottom-actions { background: rgba(255,255,255,.96) !important; backdrop-filter: blur(12px); }
 }
+
+
+/* Multi-broker routing workspace */
+.atlas-broker-routing { display:grid; gap:18px; margin:22px 0; padding:22px; border:1px solid #D7D3CA; border-radius:18px; background:#FFFFFF; color:#171717; }
+.atlas-broker-routing__header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+.atlas-broker-routing__header h2 { margin:6px 0; color:#171717; font-size:1.2rem; }
+.atlas-broker-routing__header p { margin:0; max-width:680px; color:#62625D; line-height:1.55; }
+.atlas-broker-routing__safe { flex:none; padding:7px 10px; border:1px solid rgba(255,116,23,.4); border-radius:999px; color:var(--atlas-orange); font-size:.72rem; font-weight:800; letter-spacing:.08em; }
+.atlas-broker-routing__grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.atlas-broker-routing label { display:grid; gap:8px; color:#62625D; font-size:.85rem; font-weight:650; }
+.atlas-broker-routing select { width:100%; min-height:44px; padding:10px 12px; border:1px solid #D7D3CA; border-radius:10px; background:#F5F3EE; color:#171717; font:inherit; }
+.atlas-broker-routing__meta { display:flex; flex-wrap:wrap; gap:8px; }
+.atlas-broker-routing__meta span { padding:6px 9px; border-radius:8px; background:#ECEAE4; color:#62625D; font-size:.75rem; }
+.atlas-broker-routing__notice { margin:0; padding:10px 12px; border-inline-start:3px solid var(--atlas-warning); background:#FFF6E7; color:#68430B; font-size:.85rem; line-height:1.5; }
+.atlas-broker-routing__result { display:grid; gap:6px; padding:14px; border:1px solid #D7D3CA; border-radius:12px; background:#F5F3EE; }
+.atlas-broker-routing__result strong { color:#B45309; }
+.atlas-broker-routing__result span { color:#171717; }
+.atlas-broker-routing__result small { color:#62625D; }
+@media(max-width:640px) {
+  .atlas-broker-routing { padding:16px; }
+  .atlas-broker-routing__header { display:grid; }
+  .atlas-broker-routing__grid { grid-template-columns:1fr; }
+}

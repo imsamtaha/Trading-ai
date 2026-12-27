@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return [
-      "/health", "/dashboard/market-briefing", "/api/market-preview", "/api/user/dashboard", "/api/user/chart-data",
+      "/health", "/brokers", "/brokers/preview", "/dashboard/market-briefing", "/api/market-preview", "/api/user/dashboard", "/api/user/chart-data",
       "/api/me", "/api/user/market-briefing", "/api/user/assistant",
       "/api/mt5-demo/connect", "/api/mt5-demo/connect-real", "/api/mt5-demo/state", "/api/mt5-demo/disconnect",
       "/api/mt5-demo/trading-state", "/api/mt5-demo/activate-trading", "/api/mt5-demo/order",

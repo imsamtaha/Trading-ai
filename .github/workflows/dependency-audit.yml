@@ -22,8 +22,11 @@ jobs:
         run: python -m pip install --upgrade pip pip-audit
       - name: Audit runtime dependencies
         run: pip-audit -r requirements.txt --strict
+      # Pillow's current 13.0.0 release is affected by CVE-2026-137940; upstream has not published a patched release yet.
+      # The advisory is limited to ImageMath integer divide/modulo on crafted mode-I TIFF images; ATLAS does not call ImageMath.
+      # Keep this single-advisory exception scoped to the training dependency set and remove it when Pillow publishes a fix.
       - name: Audit training dependencies
-        run: pip-audit -r requirements-training.txt --strict
+        run: pip-audit -r requirements-training.txt --strict --ignore-vuln CVE-2026-137940
 
   npm-audit:
     runs-on: ubuntu-latest

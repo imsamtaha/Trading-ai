@@ -1,0 +1,36 @@
+name: ATLAS Web UI
+
+on:
+  pull_request:
+    paths:
+      - "runtime/web-ui/**"
+      - "app/main.py"
+      - "app/execution/**"
+      - "tests/test_broker_routing*.py"
+      - ".github/workflows/web-ui.yml"
+
+jobs:
+  web-ui:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: runtime/web-ui
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: runtime/web-ui/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Run UI tests
+        run: npm test -- --run
+      - name: Lint
+        run: npm run lint
+      - name: Build production UI
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: npm run build
