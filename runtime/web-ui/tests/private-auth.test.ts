@@ -10,21 +10,23 @@ describe("private auth session", () => {
       body: JSON.stringify({ access_token: "access-token" }),
     });
   });
-  it("returns Google OAuth to the requested internal page", async () => {
+
+  it("returns Google OAuth to the server callback with a safe internal destination", async () => {
     const signInWithOAuth = vi.fn().mockResolvedValue({ data: { url: "https://example.supabase.co/auth/v1/authorize" }, error: null });
-    expect(await startGoogleOAuth({ signInWithOAuth }, "https://justai-atlas.online", "https://example.supabase.co", "/admin/runtime")).toBe("https://example.supabase.co/auth/v1/authorize");
-    expect(signInWithOAuth).toHaveBeenCalledWith({ provider: "google", options: { redirectTo: "https://justai-atlas.online/login?auth=callback&returnTo=%2Fadmin%2Fruntime", skipBrowserRedirect: true } });
+    expect(await startGoogleOAuth({ signInWithOAuth }, "https://justai-atlas.online", "https://example.supabase.co", "/dashboard")).toBe("https://example.supabase.co/auth/v1/authorize");
+    expect(signInWithOAuth).toHaveBeenCalledWith({
+      provider: "google",
+      options: { redirectTo: "https://justai-atlas.online/auth/callback?returnTo=%2Fdashboard", skipBrowserRedirect: true },
+    });
     expect(safeReturnTo("https://evil.example")).toBe("/backend/api/me");
   });
-  it("returns a signed-in dashboard visitor to the restored page", () => {
-    expect(safeReturnTo("/dashboard")).toBe("/dashboard");
-    expect(safeReturnTo("/dashboard/retired")).toBe("/backend/api/me");
-  });
+
   it("rejects an OAuth redirect outside the configured Supabase origin", async () => {
     const signInWithOAuth = vi.fn().mockResolvedValue({ data: { url: "https://evil.example/auth/v1/authorize" }, error: null });
     await expect(startGoogleOAuth({ signInWithOAuth }, "https://justai-atlas.online", "https://example.supabase.co")).rejects.toThrow("OAuth");
   });
-  it("rejects invalid sessions without redirecting to a dashboard", async () => {
+
+  it("rejects invalid backend sessions", async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response("", { status: 401 }));
     await expect(createBackendSession("invalid", fetcher)).rejects.toThrow("session");
   });

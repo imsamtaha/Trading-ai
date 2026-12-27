@@ -9,8 +9,7 @@ export async function startGoogleOAuth(
   origin: string, supabaseUrl: string, returnTo = "/backend/api/me",
 ): Promise<string> {
   const safe = safeReturnTo(returnTo);
-  const redirect = new URL("/login", origin);
-  redirect.searchParams.set("auth", "callback");
+  const redirect = new URL("/auth/callback", origin);
   redirect.searchParams.set("returnTo", safe);
   const result = await auth.signInWithOAuth({ provider: "google", options: { redirectTo: redirect.href, skipBrowserRedirect: true } });
   if (result.error || !result.data.url) throw new Error("Google OAuth unavailable.");
