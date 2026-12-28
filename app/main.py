@@ -377,6 +377,24 @@ def mt5_quote(symbol: str):
         broker.disconnect()
 
 
+def _require_fxpro_manual_route(account: dict) -> None:
+    """Require the broker-specific manual route gate before any live MT5 action."""
+    account_id = f"{int(account['login'])}@{str(account['server']).strip()}"
+    try:
+        route = resolve_broker_route(
+            broker_id="fxpro_mt5",
+            account_id=account_id,
+            mode="manual",
+        )
+    except BrokerRouteError as exc:
+        raise LiveAuthorizationError(str(exc)) from exc
+    if not route.may_submit_orders or not route.requires_one_time_confirmation:
+        raise LiveAuthorizationError(
+            "FxPro manual live execution is locked. The global live switch, "
+            "one-time confirmation, and FxPro manual readiness gate must all be enabled."
+        )
+
+
 def _live_order_preflight(service, symbol, direction, volume, stop_loss, take_profit):
     """Recompute deterministic broker/account risk immediately before a live send."""
     import math
@@ -461,6 +479,7 @@ def mt5_prepare_order(
         raise HTTPException(status_code=403, detail="Live execution is disabled.")
     try:
         account = service.broker.connect()
+        _require_fxpro_manual_route(account)
         account_obj = SimpleNamespace(**{
             "login": account["login"], "server": account["server"],
             "trade_mode": account["trade_mode"], "trade_allowed": account["trade_allowed"],
@@ -499,6 +518,7 @@ def mt5_test_order(
         raise HTTPException(status_code=403, detail="Live execution is disabled.")
     try:
         account = service.broker.connect()
+        _require_fxpro_manual_route(account)
         account_obj = SimpleNamespace(**{
             "login": account["login"], "server": account["server"],
             "trade_mode": account["trade_mode"], "trade_allowed": account["trade_allowed"],

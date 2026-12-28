@@ -5,7 +5,7 @@ ATLAS supports two broker contexts in the dashboard:
 | Broker | Demo | Live |
 |---|---|---|
 | Binance | Spot Demo and USDⓈ-M Futures Demo, with separate credentials | Read-only account context; order execution locked |
-| FxPro MT5 | MT5 demo account via dedicated terminal | Read-only account context; order execution locked |
+| FxPro MT5 | MT5 demo account via dedicated terminal | Owner-confirmed manual live route exists; disabled unless every server-side gate is explicitly enabled |
 
 ## Status endpoint
 
@@ -20,7 +20,7 @@ FxPro MT5 Python integration requires a Windows host with the MT5 terminal insta
 
 ## Live execution safety
 
-Live mode is read-only in this release. No live orders, strategy deployment to real-money accounts, withdrawals, or transfers are enabled. A separate release must validate broker/account identity, symbol specifications, risk sizing, stop-loss protection, margin/leverage/liquidation constraints, idempotent submission, reconciliation, loss limits, kill switch, and explicit operator activation.
+FxPro MT5 has a guarded manual live-order pathway (`POST /mt5/prepare-order` followed by `POST /mt5/test-order`). It remains disabled by default and requires all of: `ATLAS_LIVE_TRADING=true`, `ATLAS_LIVE_CONFIRMATION_ENABLED=true`, `ATLAS_FXPRO_MT5_MANUAL_READY=true`, owner execution token, exact owner MT5 login/server identity, and a fresh one-time confirmation bound to the exact order. The live endpoint now enforces the same FxPro-specific manual route policy as the broker selector. The order path performs a fresh quote/risk preflight and rechecks account and position state before submission. Automatic execution remains independently gated and is not enabled by this manual pathway. Binance and cTrader order submission remain locked. No production environment variables were changed and no live order was placed. Before enabling real-money execution, verify the Windows MT5 terminal is logged into the intended FxPro account, test the entire flow on demo, inspect broker symbol/volume/stop constraints, verify loss limits and emergency stop behavior, and obtain explicit operator activation.
 
 ## Simple Binance connection (partner-gated)
 
