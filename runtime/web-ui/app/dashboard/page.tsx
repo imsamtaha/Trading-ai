@@ -79,11 +79,13 @@ export default function DashboardPage() {
     <header className={styles.bar}>
       <AtlasWordmark />
       <strong lang="en">ATLAS INTELLIGENCE</strong>
+      <span className={styles.mode} aria-label="Paper environment; live execution disabled">PAPER MODE <i /> LIVE EXECUTION OFF</span>
       <button onClick={switchLanguage} lang={ar ? "en" : "ar"}>{ar ? "English" : "العربية"}</button>
     </header>
     <section className={styles.hero}>
       <Image src="/atlas-jaguar-shield.svg" width={512} height={512} alt="ATLAS Jaguar Shield" priority />
       <div>
+        <p className={styles.eyebrow}>MARKET INTELLIGENCE / COUNCIL WORKSPACE</p>
         <h1>{ar ? "مركز قيادة أطلس" : "Jaguar Shield Command Center"}</h1>
         <p>{ar ? "راجع المحفظة الورقية، وحلّل الأسواق، واختبر قرارات المجلس." : "Review your paper portfolio, inspect markets, and test Council decisions."}</p>
         <a className={styles.primary} href={site + "#overview"}>{ar ? "افتح المحفظة الورقية" : "Open paper portfolio"}</a>
@@ -92,6 +94,11 @@ export default function DashboardPage() {
     <nav className={styles.views} aria-label={ar ? "مساحة العمل" : "Workspace"}>
       {views.map(([hash, en, arabic]) => <a key={hash} href={site + hash}>{ar ? arabic : en}</a>)}
     </nav>
+    <section className={styles.trustbar} aria-label={ar ? "ضوابط المنصة" : "Platform safeguards"}>
+      <span><i className={styles.trustBlue} /> {ar ? "تسجيل دخول خاص" : "Private sign-in"}</span>
+      <span><i className={styles.trustGreen} /> {ar ? "بيانات السوق للقراءة فقط" : "Read-only market data"}</span>
+      <span><i className={styles.trustAmber} /> {ar ? "التنفيذ المباشر معطّل" : "Live execution disabled"}</span>
+    </section>
     <BrokerRoutingPanel language={language} />
     <section className={styles.account} aria-labelledby="binance-title">
       <header><h2 id="binance-title">{ar ? "تحليل Binance الفوري" : "Binance Spot Market Analysis"}</h2><span>{ar ? "قراءة فقط" : "READ ONLY"}</span></header>

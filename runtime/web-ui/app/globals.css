@@ -1259,3 +1259,79 @@ body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSyst
   .atlas-broker-routing__header { display:grid; }
   .atlas-broker-routing__grid { grid-template-columns:1fr; }
 }
+
+/* Google Material-inspired ATLAS light workspace */
+:root {
+  color-scheme: light;
+  --atlas-bg: #f8fafd;
+  --atlas-surface: #ffffff;
+  --atlas-surface-2: #f1f3f4;
+  --atlas-surface-elevated: #ffffff;
+  --atlas-text: #202124;
+  --atlas-muted: #5f6368;
+  --atlas-orange: #1a73e8;
+  --atlas-green: #188038;
+  --atlas-green-glow: #137333;
+  --atlas-cyan: #1a73e8;
+  --atlas-gold: #f9ab00;
+  --atlas-red: #d93025;
+  --atlas-warning: #b06000;
+  --atlas-blue: #1a73e8;
+  --atlas-purple: #8430ce;
+  --atlas-border: #dadce0;
+}
+html, body { background: #f8fafd; color: #202124; }
+body { font-family: Inter, "Google Sans", Roboto, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.atlas-layout { background: #f8fafd; }
+.atlas-sidebar { background: #fff; border-right: 1px solid #dadce0; box-shadow: 1px 0 8px rgba(60,64,67,.04); }
+.atlas-nav-link { color: #5f6368; border-radius: 999px; }
+.atlas-nav-link[aria-current="page"] { color: #174ea6; background: #e8f0fe; box-shadow: none; font-weight: 700; }
+.atlas-main { color: #202124; }
+.atlas-card, .atlas-mini-card, .atlas-chart-placeholder, .atlas-market-workspace,
+.atlas-bottom-actions, .atlas-login-card, .atlas-risk-panel, .atlas-activity-card,
+.atlas-positions, .atlas-signals, .atlas-assistant {
+  color: #202124; background: #fff; border-color: #dadce0; box-shadow: 0 1px 3px rgba(60,64,67,.08);
+}
+.atlas-card-label, .atlas-mini-card span, .atlas-position-row small, .atlas-position-row span,
+.atlas-signal-list time, .atlas-assistant-copy, .atlas-login-card p { color: #5f6368; }
+.atlas-mini-card strong, .atlas-mock-brand h1 { color: #1a73e8; }
+.atlas-mock-status span { color: #1a73e8; border-color: #c2d7f7; background: #f1f6fe; }
+.atlas-mock-status .is-connected { color: #188038; border-color: #ceead6; background: #e6f4ea; }
+.atlas-mock-brand img { filter: none; }
+.atlas-market-tile { background: #fff; border: 1px solid #dadce0; border-radius: 16px; }
+.atlas-sparkline { color: rgba(26,115,232,.48); }
+.atlas-chart-grid, .atlas-chart-empty {
+  color: #5f6368; background-color: #fbfcff;
+  background-image: linear-gradient(rgba(60,64,67,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(60,64,67,.07) 1px,transparent 1px);
+}
+.atlas-timeframes button, .atlas-indicators button {
+  color: #5f6368; background: #fff; border-color: #dadce0;
+}
+.atlas-timeframes button[aria-pressed="true"], .atlas-indicators button[aria-pressed="true"] {
+  color: #fff; background: #1a73e8; border-color: #1a73e8;
+}
+.atlas-primary-button { background: #1a73e8; color: #fff; border-radius: 999px; }
+.atlas-primary-button:hover { background: #1558b0; }
+.atlas-secondary-button { color: #1a73e8; background: #fff; border-color: #dadce0; border-radius: 999px; }
+.atlas-assistant-answer { color: #174ea6; background: #e8f0fe; border-left-color: #1a73e8; }
+.atlas-assistant-input input, .atlas-chart-toolbar select, .atlas-email-login input {
+  color: #202124; background: #fff; border-color: #dadce0;
+}
+.atlas-login { background: radial-gradient(circle at 18% 40%,#e8f0fe,transparent 32%),#f8fafd; }
+.atlas-login-card { border-radius: 24px; }
+.atlas-robot-mark { background: linear-gradient(130deg,#e8f0fe,#fff); border-color: #1a73e8; box-shadow: 0 0 18px #1a73e81c; }
+.atlas-robot-eye { background: #1a73e8; }
+.atlas-robot-chin { background: #188038; }
+.atlas-backend-status { background: #fff; border-color: #dadce0; }
+.atlas-backend-status--online { color: #188038; }
+.atlas-backend-status--offline, .atlas-backend-status--degraded { color: #b06000; }
+.atlas-warning { color: #b06000; }
+.atlas-bottom-actions { background: #fff; }
+.atlas-bottom-actions button, .atlas-bottom-actions a { color: #1a73e8; border-color: #c2d7f7; }
+.atlas-bottom-actions button:first-child { color: #fff; background: #1a73e8; border-color: #1a73e8; }
+.atlas-connection--connected { color: #188038; background: #e6f4ea; }
+.atlas-connection--offline { color: #d93025; background: #fce8e6; }
+.atlas-connection--unknown { color: #b06000; background: #fef7e0; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
