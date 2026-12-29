@@ -1,0 +1,45 @@
+name: Publish ATLAS Pages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/atlas-pages/**'
+      - '.github/workflows/atlas-pages.yml'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: atlas-pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble static ATLAS site
+        run: |
+          mkdir -p _site/council _site/assets
+          cp docs/atlas-pages/index.html _site/
+          cp runtime/web-ui/public/atlas-logo.webp _site/
+          cp runtime/web-ui/public/atlas-tiger-shield.webp _site/tiger-shield.webp
+          cp web/council/btc-2026-08-31.html _site/council/
+          cp web/assets/atlas-market.css web/assets/just-ai-intelligence-mark.webp _site/assets/
+          sed -i 's|href="/assets/|href="../assets/|g;s|src="/assets/|src="../assets/|g;s|href="/"|href="../"|g' _site/council/btc-2026-08-31.html
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
