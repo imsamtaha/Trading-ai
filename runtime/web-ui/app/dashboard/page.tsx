@@ -11,6 +11,7 @@ import { PositionsPanel } from "@/features/trades/positions-panel";
 import { RiskPanel } from "@/features/risk/risk-panel";
 import { ActivityPanel } from "@/features/activity/activity-panel";
 import { BrokerRoutingPanel } from "@/features/execution/broker-routing-panel";
+import { BrokerAccountProfiles } from "@/features/execution/broker-account-profiles";
 import { AtlasWordmark } from "@/components/brand/atlas-wordmark";
 
 type BinanceMarketView = { symbol: string; price: number; interval: string; technical?: { trend?: string }; structure?: { structure?: string }; smc?: { bias?: string; break_of_structure?: string | null; setup_status?: string; evidence?: string[] }; higher_timeframe_bias?: string; higher_timeframe_alignment?: boolean; setup_status?: string; as_of: string; execution: "disabled" };
@@ -79,7 +80,7 @@ export default function DashboardPage() {
     <header className={styles.bar}>
       <AtlasWordmark />
       <strong lang="en">ATLAS INTELLIGENCE</strong>
-      <span className={styles.mode} aria-label="Paper environment; live execution disabled">PAPER MODE <i /> LIVE EXECUTION OFF</span>
+      <span className={styles.mode} aria-label="Live trading is not connected; execution locked">TRADING LIVE <i /> NOT CONNECTED</span>
       <button onClick={switchLanguage} lang={ar ? "en" : "ar"}>{ar ? "English" : "العربية"}</button>
     </header>
     <section className={styles.hero}>
@@ -100,6 +101,7 @@ export default function DashboardPage() {
       <span><i className={styles.trustAmber} /> {ar ? "التنفيذ المباشر معطّل" : "Live execution disabled"}</span>
     </section>
     <BrokerRoutingPanel language={language} />
+    <BrokerAccountProfiles language={language} />
     <section className={styles.account} aria-labelledby="binance-title">
       <header><h2 id="binance-title">{ar ? "تحليل Binance الفوري" : "Binance Spot Market Analysis"}</h2><span>{ar ? "قراءة فقط" : "READ ONLY"}</span></header>
       <div role="status">
