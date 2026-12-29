@@ -5,14 +5,6 @@ import sys
 import types
 from typing import Any
 
-_auth_package = types.ModuleType("app.auth")
-_auth_package.__path__ = []
-_auth_module = types.ModuleType("app.auth.supabase_auth")
-_auth_module.supabase_publishable_key = lambda: os.getenv("SUPABASE_PUBLISHABLE_KEY", "")
-_auth_module.current_access_token = lambda: "user-access-token"
-sys.modules["app.auth"] = _auth_package
-sys.modules["app.auth.supabase_auth"] = _auth_module
-
 from app.users import repository as repository_module
 
 
@@ -29,6 +21,13 @@ class FakeResponse:
 def test_supabase_user_repository_uses_atlas_scoped_tables(monkeypatch) -> None:
     monkeypatch.setenv("SUPABASE_URL", "https://atlas-test.supabase.co")
     monkeypatch.setenv("SUPABASE_PUBLISHABLE_KEY", "sb_publishable_test")
+    auth_package = types.ModuleType("app.auth")
+    auth_package.__path__ = []
+    auth_module = types.ModuleType("app.auth.supabase_auth")
+    auth_module.supabase_publishable_key = lambda: os.getenv("SUPABASE_PUBLISHABLE_KEY", "")
+    auth_module.current_access_token = lambda: "user-access-token"
+    monkeypatch.setitem(sys.modules, "app.auth", auth_package)
+    monkeypatch.setitem(sys.modules, "app.auth.supabase_auth", auth_module)
 
     calls: list[tuple[str, str]] = []
 
