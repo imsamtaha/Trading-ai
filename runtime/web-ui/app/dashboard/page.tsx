@@ -11,9 +11,10 @@ import { PositionsPanel } from "@/features/trades/positions-panel";
 import { RiskPanel } from "@/features/risk/risk-panel";
 import { ActivityPanel } from "@/features/activity/activity-panel";
 import { BrokerRoutingPanel } from "@/features/execution/broker-routing-panel";
-import { AtlasWordmark } from "@/components/brand/atlas-wordmark";
+import { AtlasHeaderBrand } from "@/components/brand/atlas-header-brand";
+import { MarketIndicatorsPanel } from "@/features/market/market-indicators-panel";
 
-type BinanceMarketView = { symbol: string; price: number; interval: string; technical?: { trend?: string }; structure?: { structure?: string }; smc?: { bias?: string; break_of_structure?: string | null; setup_status?: string; evidence?: string[] }; higher_timeframe_bias?: string; higher_timeframe_alignment?: boolean; setup_status?: string; as_of: string; execution: "disabled" };
+type BinanceMarketView = { symbol: string; price: number; interval: string; technical?: { trend?: string; momentum?: string; macd_signal?: string; volume_state?: string; indicators?: { ema_20?: number | null; ema_50?: number | null; rsi_14?: number | null; atr_14?: number | null; macd?: { macd?: number | null; signal?: number | null; histogram?: number | null } | null }; levels?: { support?: number | null; resistance?: number | null } | null }; structure?: { structure?: string }; smc?: { bias?: string; break_of_structure?: string | null; liquidity_sweeps?: unknown[]; fair_value_gaps?: unknown[]; setup_status?: string; evidence?: string[] }; higher_timeframe_bias?: string; higher_timeframe_alignment?: boolean; setup_status?: string; as_of: string; execution: "disabled" };
 import styles from "./shield.module.css";
 
 import { commandCenterUrl as site } from "@/lib/navigation";
@@ -77,8 +78,7 @@ export default function DashboardPage() {
 
   return <main className={styles.center} lang={language} dir={ar ? "rtl" : "ltr"}>
     <header className={styles.bar}>
-      <AtlasWordmark />
-      <strong lang="en">ATLAS INTELLIGENCE</strong>
+      <AtlasHeaderBrand />
       <span className={styles.mode} aria-label="Paper environment; live execution disabled">PAPER MODE <i /> LIVE EXECUTION OFF</span>
       <button onClick={switchLanguage} lang={ar ? "en" : "ar"}>{ar ? "English" : "العربية"}</button>
     </header>
@@ -100,20 +100,7 @@ export default function DashboardPage() {
       <span><i className={styles.trustAmber} /> {ar ? "التنفيذ المباشر معطّل" : "Live execution disabled"}</span>
     </section>
     <BrokerRoutingPanel language={language} />
-    <section className={styles.account} aria-labelledby="binance-title">
-      <header><h2 id="binance-title">{ar ? "تحليل Binance الفوري" : "Binance Spot Market Analysis"}</h2><span>{ar ? "قراءة فقط" : "READ ONLY"}</span></header>
-      <div role="status">
-        {binanceStatus === "loading" && (ar ? "جارٍ تحميل بيانات Binance…" : "Loading Binance market data…")}
-        {binanceStatus === "unavailable" && (ar ? "بيانات Binance غير متاحة حالياً." : "Binance market data is currently unavailable.")}
-        {binanceStatus === "ready" && binance && <div>
-          <strong>{binance.symbol}</strong> · {Number(binance.price).toLocaleString(undefined, { maximumFractionDigits: 8 })}
-          <p>{ar ? "الاتجاه" : "Trend"}: {binance.technical?.trend ?? "—"} · SMC: {binance.smc?.bias ?? "—"} · {ar ? "الهيكل" : "Structure"}: {binance.structure?.structure ?? "—"}</p>
-          <p>{ar ? "حالة الإعداد" : "Setup"}: {binance.setup_status ?? "—"} · HTF: {binance.higher_timeframe_bias ?? "—"} · BOS: {binance.smc?.break_of_structure ?? "—"}</p>
-          <small>{ar ? "تحديث كل 20 ثانية · بيانات عامة · تنفيذ الأوامر معطّل." : "Refreshes every 20 seconds · Public market data · Order execution disabled."}</small>
-          <small>{ar ? "جسر حساب Binance التجريبي" : "Binance Demo account bridge"}: {demoBridge}</small>
-        </div>}
-      </div>
-    </section>
+    <MarketIndicatorsPanel market={binance} language={language} status={binanceStatus} />
     <section className={styles.account} aria-labelledby="account-title">
       <header><h2 id="account-title">{ar ? "حالة الحساب" : "Account status"}</h2><a href="/connect">{ar ? "إدارة الاتصال" : "Manage connection"}</a></header>
       <div role="status">
