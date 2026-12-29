@@ -178,49 +178,49 @@ class SupabaseUserRepository:
     def add_executive_event(self, user_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         row = {"user_id": user_id, **payload}
         response = requests.post(
-            f"{self.base_url}/rest/v1/demo_executive_events",
+            f"{self.base_url}/rest/v1/atlas_user_demo_executive_events",
             headers=self._headers("return=representation"),
             json=row,
             timeout=10,
         )
         if not response.ok:
-            raise UserRepositoryError("Supabase insert failed for demo_executive_events.")
+            raise UserRepositoryError("Supabase insert failed for atlas_user_demo_executive_events.")
         data = response.json()
         return data[0] if isinstance(data, list) and data else row
 
     def list_executive_events(self, user_id: str) -> list[dict[str, Any]]:
         response = requests.get(
-            f"{self.base_url}/rest/v1/demo_executive_events",
+            f"{self.base_url}/rest/v1/atlas_user_demo_executive_events",
             headers=self._headers(),
             params={"user_id": f"eq.{user_id}", "order": "created_at.desc", "limit": "100"},
             timeout=10,
         )
         if not response.ok:
-            raise UserRepositoryError("Supabase read failed for demo_executive_events.")
+            raise UserRepositoryError("Supabase read failed for atlas_user_demo_executive_events.")
         data = response.json()
         return data if isinstance(data, list) else []
 
     def add_execution_guard_event(self, user_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         row={"user_id": user_id, **payload}
-        r=requests.post(f"{self.base_url}/rest/v1/execution_guard_events", headers=self._headers("return=representation"), json=row, timeout=10)
-        if not r.ok: raise UserRepositoryError("Supabase insert failed for execution_guard_events.")
+        r=requests.post(f"{self.base_url}/rest/v1/atlas_execution_guard_events", headers=self._headers("return=representation"), json=row, timeout=10)
+        if not r.ok: raise UserRepositoryError("Supabase insert failed for atlas_execution_guard_events.")
         data=r.json(); return data[0] if isinstance(data,list) and data else row
 
     def list_execution_guard_events(self, user_id: str) -> list[dict[str, Any]]:
-        r=requests.get(f"{self.base_url}/rest/v1/execution_guard_events", headers=self._headers(), params={"user_id":f"eq.{user_id}","order":"created_at.desc","limit":"100"}, timeout=10)
-        if not r.ok: raise UserRepositoryError("Supabase read failed for execution_guard_events.")
+        r=requests.get(f"{self.base_url}/rest/v1/atlas_execution_guard_events", headers=self._headers(), params={"user_id":f"eq.{user_id}","order":"created_at.desc","limit":"100"}, timeout=10)
+        if not r.ok: raise UserRepositoryError("Supabase read failed for atlas_execution_guard_events.")
         data=r.json(); return data if isinstance(data,list) else []
 
     def save_trade_draft(self, user_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         row={"draft_id": payload["draft_id"], "user_id": user_id, "decision_id": payload["decision_id"],
              "status": payload["status"], "expires_at": payload["expires_at"], "payload": payload}
-        r=requests.post(f"{self.base_url}/rest/v1/execution_guard_drafts", headers=self._headers("return=representation"), json=row, timeout=10)
-        if not r.ok: raise UserRepositoryError("Supabase insert failed for execution_guard_drafts.")
+        r=requests.post(f"{self.base_url}/rest/v1/atlas_execution_guard_drafts", headers=self._headers("return=representation"), json=row, timeout=10)
+        if not r.ok: raise UserRepositoryError("Supabase insert failed for atlas_execution_guard_drafts.")
         return payload
 
     def get_trade_draft(self, user_id: str, draft_id: str) -> dict[str, Any] | None:
-        r=requests.get(f"{self.base_url}/rest/v1/execution_guard_drafts", headers=self._headers(), params={"user_id":f"eq.{user_id}","draft_id":f"eq.{draft_id}","limit":"1"}, timeout=10)
-        if not r.ok: raise UserRepositoryError("Supabase read failed for execution_guard_drafts.")
+        r=requests.get(f"{self.base_url}/rest/v1/atlas_execution_guard_drafts", headers=self._headers(), params={"user_id":f"eq.{user_id}","draft_id":f"eq.{draft_id}","limit":"1"}, timeout=10)
+        if not r.ok: raise UserRepositoryError("Supabase read failed for atlas_execution_guard_drafts.")
         data=r.json(); row=data[0] if isinstance(data,list) and data else None
         if not row: return None
         payload=dict(row.get("payload") or {}); payload["status"]=row.get("status", payload.get("status"))
@@ -228,12 +228,12 @@ class SupabaseUserRepository:
 
     def mark_trade_draft(self, user_id: str, draft_id: str, status: str) -> dict[str, Any] | None:
         response = requests.patch(
-            f"{self.base_url}/rest/v1/execution_guard_drafts",
+            f"{self.base_url}/rest/v1/atlas_execution_guard_drafts",
             headers=self._headers("return=representation"),
             params={"user_id": f"eq.{user_id}", "draft_id": f"eq.{draft_id}"},
             json={"status": status}, timeout=10,
         )
         if not response.ok:
-            raise UserRepositoryError("Supabase update failed for execution_guard_drafts.")
+            raise UserRepositoryError("Supabase update failed for atlas_execution_guard_drafts.")
         data = response.json()
         return data[0] if isinstance(data, list) and data else None
