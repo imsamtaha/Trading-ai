@@ -28,6 +28,8 @@ jobs:
           cp web/assets/atlas-market.css web/assets/just-ai-intelligence-mark.webp _site/assets/
           sed -i 's|href="/assets/|href="../assets/|g;s|src="/assets/|src="../assets/|g;s|href="/"|href="../"|g' _site/council/btc-2026-08-31.html
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
