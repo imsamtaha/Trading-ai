@@ -29,3 +29,6 @@ dist/
 *.tmp
 *.temp
 *.log
+
+# AWS Amplify Gen3 Next.js build output
+.amplify/
