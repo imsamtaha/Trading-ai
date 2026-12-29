@@ -80,7 +80,7 @@ export default function DashboardPage() {
     <header className={styles.bar}>
       <AtlasWordmark />
       <strong lang="en">ATLAS INTELLIGENCE</strong>
-      <span className={styles.mode} aria-label="Live trading is not connected; execution locked">TRADING LIVE <i /> NOT CONNECTED</span>
+      <span className={styles.mode} aria-label="Live execution is locked by the server">TRADING LIVE <i /> EXECUTION LOCKED</span>
       <button onClick={switchLanguage} lang={ar ? "en" : "ar"}>{ar ? "English" : "العربية"}</button>
     </header>
     <section className={styles.hero}>
