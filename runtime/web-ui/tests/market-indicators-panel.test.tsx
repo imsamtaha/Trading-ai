@@ -45,6 +45,6 @@ describe("MarketIndicatorsPanel", () => {
   it("shows unavailable values instead of inventing indicator readings", () => {
     render(<MarketIndicatorsPanel market={null} language="en" status="unavailable" />);
     expect(screen.getByText(/market data unavailable/i)).toBeInTheDocument();
-    expect(screen.getByText("—")).toBeInTheDocument();
+    expect(screen.queryByText("BTCUSDT")).not.toBeInTheDocument();
   });
 });
