@@ -85,8 +85,8 @@ export default function DashboardPage() {
     <section className={styles.hero}>
       <Image src="/atlas-jaguar-shield.svg" width={512} height={512} alt="ATLAS Jaguar Shield" priority />
       <div>
-        <p className={styles.eyebrow}>MARKET INTELLIGENCE / COUNCIL WORKSPACE</p>
-        <h1>{ar ? "مركز قيادة أطلس" : "Jaguar Shield Command Center"}</h1>
+        <p className={styles.eyebrow}>ATLAS INTELLIGENT / COUNCIL WORKSPACE</p>
+        <h1>{ar ? "مركز قيادة أطلس" : "ATLAS INTELLIGENT"}</h1>
         <p>{ar ? "راجع المحفظة الورقية، وحلّل الأسواق، واختبر قرارات المجلس." : "Review your paper portfolio, inspect markets, and test Council decisions."}</p>
         <a className={styles.primary} href={site + "#overview"}>{ar ? "افتح المحفظة الورقية" : "Open paper portfolio"}</a>
       </div>
