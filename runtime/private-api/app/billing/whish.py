@@ -111,8 +111,9 @@ def payment_page(plan_id: str):
         if qr_image_url
         else "<p>QR code is not configured yet. Use the phone number or contact support.</p>"
     )
+    safe_plan_id = escape(canonical_plan_id)
     html = (
-        WHISH_HTML.replace("__PLAN__", plan_id)
+        WHISH_HTML.replace("__PLAN__", safe_plan_id)
         .replace("__PLAN_NAME__", escape(plan.name))
         .replace("__PLAN_PRICE__", str(plan.monthly_price))
         .replace("__PLAN_FEATURES__", feature_items)
