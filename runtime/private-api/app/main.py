@@ -56,8 +56,14 @@ async def dashboard_only_guard(request: Request, call_next):
 
     path = request.url.path
     # The public workspace never accepts broker credentials or account/order requests.
-    if path.startswith("/api/mt5-demo/") or path.startswith("/mt5/"):
-        return JSONResponse(status_code=403, content={"detail": "Broker account access and order execution are unavailable in this public ATLAS workspace."})
+    if (
+        path.startswith("/api/mt5-demo/")
+        or path.startswith("/api/demo-executive/")
+        or path.startswith("/api/execution-guard/")
+        or path.startswith("/mt5/")
+        or path in {"/dashboard/state", "/dashboard/atlas", "/dashboard/mt5-state", "/dashboard/trader-view", "/dashboard/demo-status"}
+    ):
+        return JSONResponse(status_code=403, content={"detail": "Private broker telemetry and execution are unavailable in this public ATLAS workspace."})
     if path in {"/dashboard/atlas", "/dashboard/mt5-state", "/mt5/cockpit-state"}:
         return JSONResponse(status_code=403, content={"detail": "Shared MT5 telemetry is disabled."})
 
