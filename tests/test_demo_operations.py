@@ -111,19 +111,19 @@ def _seed_performance_ledger(status_paths):
 
 
 def test_demo_status_exposes_performance_center_metrics(status_paths):
-    response = TestClient(app).get('/dashboard/demo-status' if 'test_demo_status_exposes_performance_center_metrics'.startswith('test_demo_status') else '/dashboard/trader-view')
+    response = TestClient(app).get('/dashboard/demo-status')
     assert response.status_code == 403
 
 def test_demo_status_filters_performance_by_asset_and_timeframe(status_paths):
-    response = TestClient(app).get('/dashboard/demo-status' if 'test_demo_status_filters_performance_by_asset_and_timeframe'.startswith('test_demo_status') else '/dashboard/trader-view')
+    response = TestClient(app).get('/dashboard/demo-status')
     assert response.status_code == 403
 
 def test_demo_status_unknown_filter_returns_empty_metrics(status_paths):
-    response = TestClient(app).get('/dashboard/demo-status' if 'test_demo_status_unknown_filter_returns_empty_metrics'.startswith('test_demo_status') else '/dashboard/trader-view')
+    response = TestClient(app).get('/dashboard/demo-status')
     assert response.status_code == 403
 
 def test_trader_view_is_public_safe_live_demo(status_paths):
-    response = TestClient(app).get('/dashboard/demo-status' if 'test_trader_view_is_public_safe_live_demo'.startswith('test_demo_status') else '/dashboard/trader-view')
+    response = TestClient(app).get('/dashboard/trader-view')
     assert response.status_code == 403
 
 def test_demo_panel_contains_performance_center_ui(status_paths):
