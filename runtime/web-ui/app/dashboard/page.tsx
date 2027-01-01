@@ -3,31 +3,21 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { getDashboardState } from "@/lib/api/dashboard";
-import { atlasFetch } from "@/lib/api/client";
-import { apiPath } from "@/lib/api/config";
 import { AtlasApiError } from "@/lib/api/client";
 import type { DashboardViewModel } from "@/lib/api/types";
-import { PositionsPanel } from "@/features/trades/positions-panel";
-import { RiskPanel } from "@/features/risk/risk-panel";
-import { ActivityPanel } from "@/features/activity/activity-panel";
-import { BrokerRoutingPanel } from "@/features/execution/broker-routing-panel";
 import { AtlasHeaderBrand } from "@/components/brand/atlas-header-brand";
-import { MarketIndicatorsPanel } from "@/features/market/market-indicators-panel";
-
-type BinanceMarketView = { symbol: string; price: number; interval: string; technical?: { trend?: string; momentum?: string; macd_signal?: string; volume_state?: string; indicators?: { ema_20?: number | null; ema_50?: number | null; rsi_14?: number | null; atr_14?: number | null; macd?: { macd?: number | null; signal?: number | null; histogram?: number | null } | null }; levels?: { support?: number | null; resistance?: number | null } | null }; structure?: { structure?: string }; smc?: { bias?: string; break_of_structure?: string | null; liquidity_sweeps?: unknown[]; fair_value_gaps?: unknown[]; setup_status?: string; evidence?: string[] }; higher_timeframe_bias?: string; higher_timeframe_alignment?: boolean; setup_status?: string; as_of: string; execution: "disabled" };
+import { PublicMarketPanel } from "@/features/market/public-market-panel";
+import { ProviderStatusPanel } from "@/features/execution/provider-status-panel";
+import { NewsBriefingPanel } from "@/features/market/news-briefing-panel";
 import styles from "./shield.module.css";
 
-import { commandCenterUrl as site } from "@/lib/navigation";
 const views = [
-  ["#overview", "Paper portfolio", "المحفظة الورقية"],
-  ["#market", "Market data", "بيانات السوق"],
-  ["#trader", "Paper trader", "التداول الورقي"],
-  ["#training", "Council training", "تدريب المجلس"],
-  ["#workspace", "Saved workspace", "مساحة العمل المحفوظة"],
-  ["#connections", "Connections", "مركز الربط"],
-  ["titan/", "TITAN Council", "مجلس تايتن"],
-  ["owner-paper.html", "Owner paper review", "مراجعة المالك الورقية"],
-  ["discover/", "Discover", "اكتشف"],
+  ["#overview", "Overview", "نظرة عامة"],
+  ["#market", "Public markets", "الأسواق العامة"],
+  ["#news", "Publisher news", "الأخبار المنشورة"],
+  ["#connections", "Data sources", "مصادر البيانات"],
+  ["#research", "Council research", "أبحاث المجلس"],
+  ["/connect", "Connections", "الاتصالات"],
 ] as const;
 
 export default function DashboardPage() {
@@ -35,40 +25,30 @@ export default function DashboardPage() {
   const [data, setData] = useState<DashboardViewModel | null>(null);
   const [status, setStatus] = useState<"loading" | "signedOut" | "error" | "ready">("loading");
   const [attempt, setAttempt] = useState(0);
-  const [binance, setBinance] = useState<BinanceMarketView | null>(null);
-  const [binanceStatus, setBinanceStatus] = useState<"loading" | "ready" | "unavailable">("loading");
-  const [demoBridge, setDemoBridge] = useState("checking");
   const ar = language === "ar";
 
   useEffect(() => {
-    try { if (localStorage.getItem("atlas-dashboard-language") === "en") setLanguage("en"); } catch {}
+    try {
+      if (localStorage.getItem("atlas-dashboard-language") === "en") setLanguage("en");
+    } catch {}
   }, []);
 
   useEffect(() => {
     const controller = new AbortController();
-    getDashboardState(controller.signal).then(result => {
-      if (!controller.signal.aborted) { setData(result); setStatus("ready"); }
-    }).catch(error => {
-      if (!controller.signal.aborted) setStatus(error instanceof AtlasApiError && error.status === 401 ? "signedOut" : "error");
-    });
+    getDashboardState(controller.signal)
+      .then(result => {
+        if (!controller.signal.aborted) {
+          setData(result);
+          setStatus("ready");
+        }
+      })
+      .catch(error => {
+        if (!controller.signal.aborted) {
+          setStatus(error instanceof AtlasApiError && error.status === 401 ? "signedOut" : "error");
+        }
+      });
     return () => controller.abort();
   }, [attempt]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    Promise.all([
-      atlasFetch<BinanceMarketView>(apiPath("/dashboard/binance-scalping?symbol=BTCUSDT&interval=1m&limit=180"), { cache: "no-store", signal: controller.signal }),
-      atlasFetch<{ status: string; order_execution: string }>(apiPath("/dashboard/binance-status"), { cache: "no-store", signal: controller.signal }),
-      atlasFetch<{ bridge: string; order_execution: string }>(apiPath("/dashboard/binance-demo-status"), { cache: "no-store", signal: controller.signal }),
-    ]).then(([market, , demo]) => { if (!controller.signal.aborted) { setBinance(market); setBinanceStatus("ready"); setDemoBridge(demo.bridge); } })
-      .catch(() => { if (!controller.signal.aborted) { setBinanceStatus("unavailable"); setDemoBridge("unavailable"); } });
-    const refresh = window.setInterval(() => {
-      atlasFetch<BinanceMarketView>(apiPath("/dashboard/binance-scalping?symbol=BTCUSDT&interval=1m&limit=180"), { cache: "no-store", signal: controller.signal })
-        .then(market => { if (!controller.signal.aborted) { setBinance(market); setBinanceStatus("ready"); } })
-        .catch(() => { if (!controller.signal.aborted) setBinanceStatus("unavailable"); });
-    }, 20000);
-    return () => { window.clearInterval(refresh); controller.abort(); };
-  }, []);
 
   function switchLanguage() {
     const next = ar ? "en" : "ar";
@@ -76,44 +56,93 @@ export default function DashboardPage() {
     try { localStorage.setItem("atlas-dashboard-language", next); } catch {}
   }
 
-  return <main className={styles.center} lang={language} dir={ar ? "rtl" : "ltr"}>
-    <header className={styles.bar}>
-      <AtlasHeaderBrand />
-      <span className={styles.mode} aria-label="Paper environment; live execution disabled">PAPER MODE <i /> LIVE EXECUTION OFF</span>
-      <button onClick={switchLanguage} lang={ar ? "en" : "ar"}>{ar ? "English" : "العربية"}</button>
-    </header>
-    <section className={styles.hero}>
-      <Image src="/atlas-jaguar-shield.svg" width={512} height={512} alt="ATLAS Jaguar Shield" priority />
-      <div>
-        <p className={styles.eyebrow}>MARKET INTELLIGENCE / COUNCIL WORKSPACE</p>
-        <h1>{ar ? "مركز قيادة أطلس" : "Jaguar Shield Command Center"}</h1>
-        <p>{ar ? "راجع المحفظة الورقية، وحلّل الأسواق، واختبر قرارات المجلس." : "Review your paper portfolio, inspect markets, and test Council decisions."}</p>
-        <a className={styles.primary} href={site + "#overview"}>{ar ? "افتح المحفظة الورقية" : "Open paper portfolio"}</a>
-      </div>
-    </section>
-    <nav className={styles.views} aria-label={ar ? "مساحة العمل" : "Workspace"}>
-      {views.map(([hash, en, arabic]) => <a key={hash} href={site + hash}>{ar ? arabic : en}</a>)}
-    </nav>
-    <section className={styles.trustbar} aria-label={ar ? "ضوابط المنصة" : "Platform safeguards"}>
-      <span><i className={styles.trustBlue} /> {ar ? "تسجيل دخول خاص" : "Private sign-in"}</span>
-      <span><i className={styles.trustGreen} /> {ar ? "بيانات السوق للقراءة فقط" : "Read-only market data"}</span>
-      <span><i className={styles.trustAmber} /> {ar ? "التنفيذ المباشر معطّل" : "Live execution disabled"}</span>
-    </section>
-    <BrokerRoutingPanel language={language} />
-    <MarketIndicatorsPanel market={binance} language={language} status={binanceStatus} />
-    <section className={styles.account} aria-labelledby="account-title">
-      <header><h2 id="account-title">{ar ? "حالة الحساب" : "Account status"}</h2><a href="/connect">{ar ? "إدارة الاتصال" : "Manage connection"}</a></header>
-      <div role="status">
-        {status === "loading" && (ar ? "جارٍ تحميل الحساب…" : "Loading account…")}
-        {status === "signedOut" && <a href="/login?returnTo=/dashboard">{ar ? "سجّل الدخول لعرض حسابك" : "Sign in to view your account"}</a>}
-        {status === "error" && <>{ar ? "تعذّر تحميل بيانات الحساب. " : "Account data is unavailable. "}<button onClick={() => { setStatus("loading"); setAttempt(n => n + 1); }}>{ar ? "إعادة المحاولة" : "Retry"}</button></>}
-        {status === "ready" && (data?.connection === "connected" ? (ar ? "الحساب متصل" : "Account connected") : (ar ? "الحساب غير متصل" : "Account disconnected"))}
-      </div>
-    </section>
-    {data?.connection === "connected" && <div className={styles.panels}>
-      <PositionsPanel positions={data.positions} available language={language} />
-      <RiskPanel risk={data.risk} language={language} />
-      <ActivityPanel events={data.activity} language={language} />
-    </div>}
-  </main>;
+  return (
+    <main className={styles.center} lang={language} dir={ar ? "rtl" : "ltr"}>
+      <header className={styles.bar}>
+        <AtlasHeaderBrand />
+        <span className={styles.mode} aria-label="Paper workspace; all broker execution disabled">
+          PAPER WORKSPACE <i /> EXECUTION DISABLED
+        </span>
+        <button type="button" onClick={switchLanguage} lang={ar ? "en" : "ar"}>
+          {ar ? "English" : "العربية"}
+        </button>
+      </header>
+
+      <section className={styles.hero} id="overview">
+        <Image src="/atlas-jaguar-shield.svg" width={512} height={512} alt="ATLAS Jaguar Shield" priority />
+        <div>
+          <p className={styles.eyebrow}>ATLAS INTELLIGENT / JUST AI</p>
+          <h1>{ar ? "مركز معلومات أطلس" : "ATLAS INTELLIGENT"}</h1>
+          <p>{ar
+            ? "لوحة موحدة للبيانات العامة ومخططات السوق ومراجع المجلس، مع مساحة عمل ورقية وضوابط قراءة فقط."
+            : "A unified workspace for public market references, charts, Council research notes, and paper-first workspace controls."}</p>
+          <a className={styles.primary} href="#market">{ar ? "استعراض بيانات السوق" : "Explore public market data"}</a>
+        </div>
+      </section>
+
+      <nav className={styles.views} aria-label={ar ? "مساحة العمل" : "Workspace"}>
+        {views.map(([href, en, arabic]) => (
+          <a key={href} href={href}>{ar ? arabic : en}</a>
+        ))}
+      </nav>
+
+      <section className={styles.trustbar} aria-label={ar ? "ضوابط المنصة" : "Platform safeguards"}>
+        <span><i className={styles.trustBlue} /> {ar ? "تسجيل دخول خاص" : "Private sign-in"}</span>
+        <span><i className={styles.trustGreen} /> {ar ? "بيانات السوق للقراءة فقط" : "Read-only market data"}</span>
+        <span><i className={styles.trustAmber} /> {ar ? "تنفيذ الوسيط غير متاح" : "Broker execution unavailable"}</span>
+      </section>
+
+      <PublicMarketPanel language={language} />
+      <NewsBriefingPanel language={language} />
+      <ProviderStatusPanel language={language} />
+
+      <section className={styles.research} id="research">
+        <header>
+          <div>
+            <p className={styles.eyebrow}>ATLAS COUNCIL · RESEARCH WORKSPACE</p>
+            <h2>{ar ? "ملاحظات أبحاث المجلس" : "Council research notes"}</h2>
+          </div>
+          <span className={styles.researchState}>{ar ? "تحليل وصفي فقط" : "OBSERVATIONAL ONLY"}</span>
+        </header>
+        <div className={styles.researchGrid}>
+          <article>
+            <strong>{ar ? "مراقبة السوق" : "Market observation"}</strong>
+            <p>{ar ? "استعرض الأسعار المرجعية والبيانات التاريخية العامة دون ربط حساب." : "Review public reference prices and historical candles without connecting an account."}</p>
+          </article>
+          <article>
+            <strong>{ar ? "سجل الملاحظات" : "Research notes"}</strong>
+            <p>{ar ? "دوّن فرضياتك ومصادرها وحدود البيانات بشكل مستقل عن أي تنفيذ." : "Record hypotheses, evidence, and data limitations separately from any execution system."}</p>
+          </article>
+          <article>
+            <strong>{ar ? "ضوابط النظام" : "System safeguards"}</strong>
+            <p>{ar ? "لا توجد بيانات دخول وسيط أو أوامر أو تفعيل تداول في مساحة العمل العامة." : "No broker credentials, order controls, or trading activation are available in the public workspace."}</p>
+          </article>
+        </div>
+      </section>
+
+      <section className={styles.account} aria-labelledby="workspace-access-title">
+        <header>
+          <h2 id="workspace-access-title">{ar ? "حالة الوصول" : "Workspace access"}</h2>
+          <a href="/connect">{ar ? "مصادر البيانات" : "Data sources"}</a>
+        </header>
+        <div role="status">
+          {status === "loading" && (ar ? "جارٍ التحقق من جلسة الدخول…" : "Checking your sign-in session…")}
+          {status === "signedOut" && <a href="/login?returnTo=/dashboard">{ar ? "سجّل الدخول لفتح مساحة العمل" : "Sign in to open your workspace"}</a>}
+          {status === "error" && (
+            <>
+              {ar ? "تعذّر التحقق من الجلسة. " : "Could not verify your session. "}
+              <button type="button" onClick={() => { setStatus("loading"); setAttempt(n => n + 1); }}>{ar ? "إعادة المحاولة" : "Retry"}</button>
+            </>
+          )}
+          {status === "ready" && (ar ? "تم التحقق من الجلسة الخاصة. مساحة العمل في وضع القراءة فقط." : "Private session verified. Workspace is read-only.")}
+        </div>
+        {status === "ready" && data?.userEmail && <small>{data.userEmail}</small>}
+        <small>{ar ? "بيانات الحساب والوسيط غير مستخدمة أو معروضة." : "Broker account telemetry is not accessed or displayed."}</small>
+      </section>
+      <footer className={styles.footer}>
+        <span>ATLAS INTELLIGENT · justai-atlas.online</span>
+        <span>{ar ? "بيانات عامة · قراءة فقط · دون تنفيذ" : "Public data · read only · no execution"}</span>
+      </footer>
+    </main>
+  );
 }

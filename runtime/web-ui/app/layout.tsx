@@ -4,14 +4,14 @@ import { OfflineReady } from "./offline-ready";
 import { VisitTracker } from "./visit-tracker";
 import { siteOrigin } from "@/lib/public-site";
 
-const title = "ATLAS INTELLIGENCE";
-const description = "ATLAS AI market intelligence, Binance market analysis, Council research and paper-first risk controls.";
+const title = "ATLAS INTELLIGENT";
+const description = "ATLAS INTELLIGENT by JUST AI — market intelligence, Council research and paper-first risk controls at justai-atlas.online.";
 const ogImage = "/atlas-the-ultimate.webp";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
   alternates: { canonical: siteOrigin },
-  title: { default: title, template: "%s · ATLAS INTELLIGENCE" },
+  title: { default: title, template: "%s · ATLAS INTELLIGENT" },
   description,
   icons: {
     icon: "/atlas-jaguar-shield.svg",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     title,
     description,
     url: siteOrigin,
-    siteName: "ATLAS INTELLIGENCE",
+    siteName: "ATLAS INTELLIGENT",
     images: [{ url: ogImage, width: 2172, height: 724, alt: "ATLAS Jaguar Shield" }],
     type: "website",
   },

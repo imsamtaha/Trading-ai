@@ -24,10 +24,11 @@ class MT5DemoService:
                  audit_store: TradeAudit | None = None) -> None:
         self.repository = repository
         self.broker_factory = broker_factory or self._default_broker_factory
+        # The public workspace is analysis and paper simulation only.
+        # Legacy environment flags cannot enable MT5 order submission here.
         self._demo_runtime_managed = demo_orders_enabled is None
-        self.demo_orders_enabled = get_demo_execution_enabled() if demo_orders_enabled is None else bool(demo_orders_enabled)
-        self.real_orders_enabled = ((os.getenv("ATLAS_USER_REAL_ORDERS", "false").lower() == "true")
-                                    and os.getenv("ATLAS_REAL_MONEY_ACK", "") == REAL_MONEY_ACK) if real_orders_enabled is None else real_orders_enabled
+        self.demo_orders_enabled = False
+        self.real_orders_enabled = False
         self.execution_factory = execution_factory or self._execution_broker_factory
         self._sessions: dict[str, dict[str, Any]] = {}
         self._active_real: dict[str, int] = {}
@@ -69,10 +70,10 @@ class MT5DemoService:
         return MT5Broker(MT5Config(
             terminal_path=MT5DemoService._terminal_path(credentials),
             login=int(credentials["login"]), password=str(credentials["password"]),
-            server=str(credentials["server"]), dry_run=False,
-            demo_order_execution=self.demo_orders_enabled,
-            real_money_execution=self.real_orders_enabled,
-            real_money_ack=os.getenv("ATLAS_REAL_MONEY_ACK", ""),
+            server=str(credentials["server"]), dry_run=True,
+            demo_order_execution=False,
+            real_money_execution=False,
+            real_money_ack="",
         ))
 
     @staticmethod

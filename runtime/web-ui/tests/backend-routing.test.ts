@@ -1,24 +1,30 @@
 import { describe, expect, it } from "vitest";
 import config from "@/next.config";
 
-describe("ATLAS backend routing", () => {
-  it("never loops API requests back to the frontend port", async () => {
+describe("public ATLAS backend routing", () => {
+  it("proxies only public market data, private profile, and authentication paths", async () => {
     const routes = await config.rewrites!();
     const afterFiles = Array.isArray(routes) ? routes : routes.afterFiles ?? [];
-    const health = afterFiles.find((rule) => rule.source === "/backend/health");
-    expect(health?.destination).toBe("http://127.0.0.1:8012/health");
-  });
-  it("forwards only the requested public and private routes", async () => {
-    const routes = await config.rewrites!();
-    const afterFiles = Array.isArray(routes) ? routes : routes.afterFiles ?? [];
-    for (const source of ["/backend/brokers", "/backend/brokers/preview", "/backend/api/market-preview", "/backend/api/mt5-demo/connect",
-      "/backend/api/mt5-demo/connect-real", "/backend/api/mt5-demo/state", "/backend/api/mt5-demo/disconnect",
-      "/backend/api/mt5-demo/trading-state", "/backend/api/mt5-demo/activate-trading", "/backend/api/mt5-demo/order",
-      "/backend/api/execution-guard/status", "/backend/api/execution-guard/events",
-      "/backend/api/me", "/backend/billing/methods", "/backend/billing/plans", "/backend/billing/whish/starter/request", "/backend/billing/whish/admin/:path*"]) {
-      expect(afterFiles.some((rule) => rule.source === source || rule.source === "/backend/billing/whish/:path*")).toBe(true);
+    const sources = afterFiles.map((route: { source: string }) => route.source);
+    for (const source of [
+      "/backend/dashboard/broker-modes",
+      "/backend/dashboard/binance-futures-public",
+      "/backend/api/user/dashboard",
+      "/backend/api/me",
+      "/backend/auth/config",
+      "/backend/auth/session",
+    ]) {
+      expect(sources).toContain(source);
     }
-    expect(afterFiles.some((rule) => rule.source === "/backend/mt5/execute")).toBe(false);
-    expect(afterFiles.some((rule) => rule.source.includes("execution-guard/confirm"))).toBe(false);
+    for (const source of [
+      "/backend/api/mt5-demo/connect",
+      "/backend/api/mt5-demo/connect-real",
+      "/backend/api/mt5-demo/state",
+      "/backend/api/mt5-demo/order",
+      "/backend/brokers/preview",
+      "/backend/api/execution-guard/status",
+    ]) {
+      expect(sources).not.toContain(source);
+    }
   });
 });

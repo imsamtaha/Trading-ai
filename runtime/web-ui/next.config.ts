@@ -14,12 +14,9 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return [
-      "/health", "/brokers", "/brokers/preview", "/dashboard/market-briefing", "/api/market-preview", "/api/user/dashboard", "/api/user/chart-data",
-      "/api/me", "/api/user/market-briefing", "/api/user/assistant",
-      "/api/mt5-demo/connect", "/api/mt5-demo/connect-real", "/api/mt5-demo/state", "/api/mt5-demo/disconnect",
-      "/api/mt5-demo/trading-state", "/api/mt5-demo/activate-trading", "/api/mt5-demo/order",
-      "/api/execution-guard/status", "/api/execution-guard/events",
-      "/api/runtime/training", "/api/runtime/status", "/api/runtime/visit", "/api/runtime/demo-execution", "/api/runtime/learned-council", "/api/runtime/restart",
+      "/health", "/dashboard/market-briefing", "/dashboard/broker-modes", "/dashboard/binance-status",
+      "/dashboard/binance-market", "/dashboard/binance-futures-public", "/api/user/dashboard", "/api/me",
+      "/api/user/market-briefing", "/api/user/assistant", "/api/runtime/visit",
       "/billing/methods", "/billing/plans", "/billing/whish/starter/request",
       "/billing/whish/pro/request", "/billing/whish/elite/request",
       "/auth/config", "/auth/session",

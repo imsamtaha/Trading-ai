@@ -1,3 +1,4 @@
+from typing import Any
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -28,6 +29,16 @@ from app.dashboard.preferences import router as preferences_router
 from app.auth import router as auth_router
 
 
+from app.execution.live_gate import LiveAuthorizationError
+
+
+def _require_fxpro_manual_route(account: dict[str, Any]) -> None:
+    """Public ATLAS policy: broker account access and manual execution are disabled."""
+    raise LiveAuthorizationError(
+        "FxPro MT5 account access and manual execution are unavailable in this public ATLAS workspace."
+    )
+
+
 observability_security = HTTPBasic(auto_error=False)
 
 
@@ -55,6 +66,20 @@ async def dashboard_only_guard(request: Request, call_next):
     import os
 
     path = request.url.path
+    # The public workspace never accepts broker credentials or account/order requests.
+    if (
+        path.startswith("/api/mt5-demo/")
+        or path.startswith("/api/demo-executive/")
+        or path.startswith("/api/execution-guard/")
+        or path.startswith("/mt5/")
+        or path.startswith("/agent/")
+        or path.startswith("/analysis/")
+        or path.startswith("/execution/")
+        or path.startswith("/orders/")
+        or path.startswith("/strategy/")
+        or path in {"/dashboard/state", "/dashboard/atlas", "/dashboard/mt5-state", "/dashboard/trader-view", "/dashboard/demo-status"}
+    ):
+        return JSONResponse(status_code=403, content={"detail": "Private broker telemetry and execution are unavailable in this public ATLAS workspace."})
     if path in {"/dashboard/atlas", "/dashboard/mt5-state", "/mt5/cockpit-state"}:
         return JSONResponse(status_code=403, content={"detail": "Shared MT5 telemetry is disabled."})
 
@@ -73,6 +98,13 @@ async def dashboard_only_guard(request: Request, call_next):
                 "/dashboard/market-briefing",
                 "/dashboard/binance-status",
                 "/dashboard/binance-market",
+                "/dashboard/binance-futures-public",
+                "/dashboard/broker-modes",
+                "/ui/agent-panel.js",
+                "/connect/fxpro-mt5",
+                "/connect/fxpro-mt5/status",
+                "/connect/fxpro-mt5/verify",
+                "/connect/fxpro",
                 "/app/dashboard",
                 "/ui/preferences.js",
                 "/subscribe",

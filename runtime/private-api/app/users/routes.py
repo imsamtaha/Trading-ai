@@ -118,41 +118,46 @@ def user_market_briefing(request: Request, language: str = "en") -> dict[str, An
 
 @router.get("/api/user/dashboard")
 def user_dashboard(request: Request) -> dict[str, Any]:
+    """Return a paper-only workspace profile; never attach or read broker sessions."""
     user = require_user(request)
     repo = _repository()
     repo.get_or_create_profile(user.user_id, email=user.email)
     subscription = repo.get_subscription(user.user_id)
     owner = _is_owner(user)
-    from app.mt5_demo.routes import _service as mt5_service
-    from app.mt5_demo.service import MT5DemoError
-    from app.execution_guard.routes import _service as execution_guard_service
-    mt5 = mt5_service()
-    session_getter = getattr(mt5, "session_credentials", None)
-    current_attacher = getattr(mt5, "attach_current_demo", None)
-    if owner and callable(session_getter) and callable(current_attacher) and session_getter(user.user_id) is None:
-        try:
-            current_attacher(user.user_id)
-        except MT5DemoError:
-            pass
-    dashboard = mt5.get_dashboard_state(user.user_id)
-    session = session_getter(user.user_id) if callable(session_getter) else None
-    if owner and session and session.get("login") == 592031391 and session.get("server") == "FxPro-MT5 Demo":
-        # History archived on 2026-10-02 at 23:10:28 UTC; open positions stay visible.
-        history_start_ticket = 323402062
-        dashboard["recent_trades"] = [
-            trade for trade in dashboard.get("recent_trades", [])
-            if int(trade.get("time", 0) or 0) >= 1790880044
-            and int(trade.get("ticket", 0) or 0) >= history_start_ticket
-        ]
-        dashboard["history_start_ticket"] = history_start_ticket
-        dashboard["history_time_offset_seconds"] = 10800
+    plan = "OWNER" if owner else str((subscription or {}).get("plan", "FREE")).upper()
     return {
-        "user": {"user_id": user.user_id, "email": user.email, "role": "OWNER" if owner else "CUSTOMER"},
-        "plan": "OWNER" if owner else str(subscription.get("plan", "FREE")).upper(),
-        "features": {**access_for_plan("elite" if owner else subscription.get("plan", "FREE")),
-                     "trading_intelligence": owner or paid_access(subscription),
-                     "demo_executive": owner or paid_access(subscription),
-                     "execution_guard": owner or paid_access(subscription)},
-        "mt5": dashboard,
-        "execution_guard": execution_guard_service().status(user.user_id),
+        "user": {
+            "user_id": user.user_id,
+            "email": user.email,
+            "role": "OWNER" if owner else "CUSTOMER",
+        },
+        "plan": plan,
+        "features": {
+            "trading_intelligence": False,
+            "demo_executive": False,
+            "execution_guard": False,
+            "public_market_data": True,
+            "paper_workspace": True,
+        },
+        "mt5": {
+            "connected": False,
+            "mode": "PAPER_ONLY",
+            "execution": "DISABLED",
+            "account": {
+                "account_type": "PAPER",
+                "account_masked": None,
+                "balance": None,
+                "equity": None,
+                "currency": None,
+            },
+            "positions": [],
+            "symbols": [],
+            "recent_trades": [],
+            "reason": "Broker account access is not available in this public workspace.",
+        },
+        "execution_guard": {
+            "enabled": False,
+            "status": "DISABLED",
+            "reason": "Broker execution is not part of the public ATLAS workspace.",
+        },
     }

@@ -1,10 +1,9 @@
-import os
-
 from fastapi import APIRouter
 
 from app.dashboard.api import router as api_router
 from app.dashboard.binance import router as binance_router
 from app.dashboard.binance_futures import router as binance_futures_router
+from app.dashboard.futures_public import router as futures_public_router
 from app.dashboard.agent_panel import router as agent_panel_router
 from app.dashboard.demo_panel import router as demo_panel_router
 from app.dashboard.broker_modes import router as broker_modes_router
@@ -18,6 +17,7 @@ LEGACY_ATLAS_PATH = "/atlas-ultimate"
 router.include_router(api_router)
 router.include_router(binance_router)
 router.include_router(binance_futures_router)
+router.include_router(futures_public_router)
 router.include_router(agent_panel_router)
 router.include_router(demo_panel_router)
 router.include_router(broker_modes_router)
@@ -31,17 +31,22 @@ ATLAS_DEMO_SYMBOLS = ["XAUUSD", "GAS", "XAGUSD", "EURUSD", "XRPUSDT", "SOLUSDT"]
 
 @router.get("/dashboard/mt5-state")
 def mt5_state():
-    """Expose MT5 dashboard telemetry as a live demo workspace."""
-    from app.dashboard import api as dashboard_api
-    state = dashboard_api.atlas_dashboard_state()
-    live_demo = os.getenv("ATLAS_LIVE_DEMO", "false").lower() == "true"
-    state["mode"] = "LIVE_DEMO" if live_demo else "READ_ONLY"
-    state["execution"] = "simulated_demo" if live_demo else "disabled"
-    services = dict(state.get("services") or {})
-    services["execution_gate"] = "DEMO_SIMULATED" if live_demo else "DISABLED"
-    services["subscriber_access"] = "LIVE_DEMO" if live_demo else "READ_ONLY"
-    state["services"] = services
-    return state
+    """Static paper-only provider state; never reads an MT5 account or terminal."""
+    return {
+        "status": "PAPER_ONLY",
+        "mode": "READ_ONLY",
+        "execution": "DISABLED",
+        "account": None,
+        "positions": [],
+        "symbols": [],
+        "open_positions": 0,
+        "services": {
+            "mt5": "NOT_CONNECTED",
+            "execution_gate": "DISABLED",
+            "subscriber_access": "READ_ONLY",
+        },
+        "disclaimer": "No broker account is connected or queried by this public workspace.",
+    }
 
 
 def _demo_regime_from_technical(technical):

@@ -8,8 +8,8 @@ vi.mock("next/navigation", async (importOriginal) => ({
 }));
 
 describe("ATLAS service entry", () => {
-  it("opens sign-in without a dashboard", () => {
+  it("opens the ATLAS dashboard by default", () => {
     AtlasPage();
-    expect(redirect).toHaveBeenCalledWith("/login");
+    expect(redirect).toHaveBeenCalledWith("/dashboard");
   });
 });

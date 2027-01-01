@@ -12,7 +12,7 @@ export function AtlasHeaderBrand() {
         priority
       />
       <div className={styles.copy}>
-        <h1>ATLAS INTELLIGENCE</h1>
+        <h1>ATLAS INTELLIGENT</h1>
         <span>by JUST AI</span>
       </div>
     </div>

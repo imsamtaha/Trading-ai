@@ -1,12 +1,12 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { AccountConnection } from "@/features/trades/account-connection";
 
-describe("Arabic-first ATLAS mobile UI", () => {
-  it("renders the MT5 connection card in concise Arabic by default", () => {
-    render(<AccountConnection onConnected={vi.fn()} />);
-    expect(screen.getByRole("heading", { name: "ربط FxPro MT5" })).toBeInTheDocument();
-    expect(screen.getByLabelText("نوع الحساب")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "ربط MT5" })).toBeInTheDocument();
+describe("Arabic-primary ATLAS provider view", () => {
+  it("renders read-only data source status in Arabic", () => {
+    render(<AccountConnection language="ar" />);
+    expect(screen.getByRole("heading", { name: "مصادر البيانات" })).toBeInTheDocument();
+    expect(screen.getByText("قراءة فقط")).toBeInTheDocument();
+    expect(screen.queryByLabelText(/كلمة المرور/)).toBeNull();
   });
 });

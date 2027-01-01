@@ -61,26 +61,49 @@ app.include_router(owner_dashboard_router)
 
 @app.middleware("http")
 async def dashboard_only_guard(request: Request, call_next):
+    # Public ATLAS build: block all broker-account telemetry and execution at the HTTP edge.
+    import os
+    from fastapi.responses import JSONResponse
+    if os.getenv("ATLAS_PUBLIC_PAPER_ONLY", "true").strip().lower() == "true":
+        path = request.url.path
+        if (
+            path.startswith("/mt5/")
+            or path.startswith("/agent/")
+            or path.startswith("/analysis/")
+            or path.startswith("/execution/")
+            or path.startswith("/orders/")
+            or path.startswith("/strategy/")
+            or path.startswith("/api/mt5-demo/")
+            or path.startswith("/api/demo-executive/")
+            or path.startswith("/api/execution-guard/")
+            or path in {
+                "/dashboard/state", "/dashboard/atlas", "/dashboard/mt5-state",
+                "/dashboard/trader-view", "/dashboard/demo-status",
+                "/dashboard/binance-demo-account", "/dashboard/binance-futures-account",
+            }
+        ):
+            return JSONResponse(
+                status_code=403,
+                content={"detail": "Private broker telemetry and execution are unavailable in this public ATLAS workspace."},
+            )
+
     """Allow public reads and gated analysis while blocking unauthorized writes."""
     import os
 
     if os.getenv("ATLAS_DASHBOARD_ONLY", "false").lower() == "true":
         path = request.url.path
         read_paths = {
-            "/", "/centers", "/centers/", "/atlas-ultimate", "/health", "/api", "/subscribe", "/connect/fxpro", "/connect/fxpro-mt5", "/connect/fxpro-mt5/status",
+            "/", "/centers", "/centers/", "/atlas-ultimate", "/health", "/api", "/subscribe", "/connect/fxpro", "/connect/fxpro-mt5", "/connect/fxpro-mt5/status", "/dashboard/broker-modes",
             "/traders", "/traders/", "/council/btc-2026-08-31.html",
             "/ui/preferences.js", "/ui/agent-panel.js", "/ui/demo-panel.js", "/ui/setups-panel.js",
-            "/dashboard", "/dashboard/", "/dashboard/state", "/dashboard/atlas",
-            "/dashboard/demo-status", "/dashboard/trader-view",
-            "/sam", "/sam/", "/sam/api/snapshot", "/sam/api/accounts", "/dashboard/mt5-state", "/dashboard/active-setups",
-            "/dashboard/market-briefing", "/dashboard/markets", "/dashboard/binance-status", "/dashboard/binance-market", "/mt5/cockpit-state",
+            "/dashboard", "/dashboard/",                                     "/dashboard/market-briefing", "/dashboard/markets", "/dashboard/binance-status", "/dashboard/binance-market", "/dashboard/binance-futures-public", 
             "/agent/v3/policy", "/agent/v3/status", "/agent/capabilities", "/agent/titan/policy", "/agent/right-hand/capabilities", "/agent/right-hand/tools",
             "/billing/methods", "/billing/plans", "/billing/whish/watch", "/billing/whish/reader", "/billing/whish/pro",
-            "/evolution/status", "/runtime/status", "/brokers",
+            "/evolution/status", "/runtime/status",
             "/docs", "/openapi.json", "/internal/performance",
         }
         analysis_paths = {"/agent/v3/evaluate","/agent/decision", "/agent/titan/analyze", "/agent/titan/review", "/agent/right-hand/plan", "/agent/right-hand/chat"}
-        broker_policy_preview = request.method == "POST" and path == "/brokers/preview"
+        broker_policy_preview = False
         fxpro_demo_verify = request.method == "POST" and path == "/connect/fxpro-mt5/verify"
         paper_demo_execute = (
             request.method == "POST"
@@ -94,9 +117,7 @@ async def dashboard_only_guard(request: Request, call_next):
             and path.endswith("/request")
             and os.getenv("ATLAS_WHISH_ENABLED", "false").lower() == "true"
         )
-        public_analysis_enabled = (
-            os.getenv("ATLAS_PUBLIC_ANALYSIS_ENABLED", "true").lower() == "true"
-        )
+        public_analysis_enabled = False
         allowed = (
             request.method in {"GET", "HEAD"}
             and (path in read_paths or path.startswith("/assets/"))
@@ -377,23 +398,11 @@ def mt5_quote(symbol: str):
         broker.disconnect()
 
 
-def _require_fxpro_manual_route(account: dict) -> None:
-    """Require the broker-specific manual route gate before any live MT5 action."""
-    account_id = f"{int(account['login'])}@{str(account['server']).strip()}"
-    try:
-        route = resolve_broker_route(
-            broker_id="fxpro_mt5",
-            account_id=account_id,
-            mode="manual",
-        )
-    except BrokerRouteError as exc:
-        raise LiveAuthorizationError(str(exc)) from exc
-    if not route.may_submit_orders or not route.requires_one_time_confirmation:
-        raise LiveAuthorizationError(
-            "FxPro manual live execution is locked. The global live switch, "
-            "one-time confirmation, and FxPro manual readiness gate must all be enabled."
-        )
-
+def _require_fxpro_manual_route(account: dict[str, Any]) -> None:
+    """Public ATLAS policy: manual broker routes are permanently disabled."""
+    raise LiveAuthorizationError(
+        "FxPro MT5 account access and manual execution are unavailable in this public ATLAS workspace."
+    )
 
 def _live_order_preflight(service, symbol, direction, volume, stop_loss, take_profit):
     """Recompute deterministic broker/account risk immediately before a live send."""

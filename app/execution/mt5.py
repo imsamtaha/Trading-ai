@@ -18,6 +18,11 @@ except ImportError:  # pragma: no cover - package is Windows-only in deployment
     mt5 = None
 
 
+# Disabled in the public read-only dashboard build. The runtime must never
+# use an environment acknowledgement to unlock real-money broker routing.
+REAL_MONEY_ACK = None
+
+
 @dataclass(frozen=True)
 class MT5Config:
     terminal_path: str | None = None
@@ -28,6 +33,9 @@ class MT5Config:
     deviation: int = 20
     dry_run: bool = True
     use_active_session: bool = False
+    demo_order_execution: bool = False
+    real_money_execution: bool = False
+    real_money_ack: str = ""
 
     @classmethod
     def from_env(cls) -> "MT5Config":
@@ -46,6 +54,15 @@ class MT5Config:
 
 class MT5ExecutionError(RuntimeError):
     pass
+
+
+def account_type_name(raw_account: Any) -> str:
+    """Normalize MetaTrader account mode for read-only dashboard reporting."""
+    try:
+        value = raw_account.get("trade_mode", -1) if isinstance(raw_account, dict) else getattr(raw_account, "trade_mode", -1)
+        return {0: "DEMO", 1: "CONTEST", 2: "REAL"}.get(int(value), "UNKNOWN")
+    except (TypeError, ValueError, OverflowError):
+        return "UNKNOWN"
 
 
 class MT5Broker:
