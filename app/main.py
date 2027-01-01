@@ -72,7 +72,7 @@ async def dashboard_only_guard(request: Request, call_next):
             "/ui/preferences.js", "/ui/agent-panel.js", "/ui/demo-panel.js", "/ui/setups-panel.js",
             "/dashboard", "/dashboard/",             "/dashboard/demo-status", "/dashboard/trader-view",
             "/sam", "/sam/", "/sam/api/snapshot", "/sam/api/accounts", "/dashboard/active-setups",
-            "/dashboard/market-briefing", "/dashboard/markets", "/dashboard/binance-status", "/dashboard/binance-market", 
+            "/dashboard/market-briefing", "/dashboard/markets", "/dashboard/binance-status", "/dashboard/binance-market", "/dashboard/binance-futures-public", 
             "/agent/v3/policy", "/agent/v3/status", "/agent/capabilities", "/agent/titan/policy", "/agent/right-hand/capabilities", "/agent/right-hand/tools",
             "/billing/methods", "/billing/plans", "/billing/whish/watch", "/billing/whish/reader", "/billing/whish/pro",
             "/evolution/status", "/runtime/status", "/brokers",
