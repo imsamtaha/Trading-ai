@@ -25,7 +25,8 @@ def test_public_informational_reads_are_available(client, path):
     "/dashboard/demo-status", "/dashboard/trader-view",
     "/mt5/status", "/mt5/positions", "/mt5/quote/EURUSD",
     "/api/mt5-demo/state", "/api/demo-executive/status",
-    "/api/execution-guard/status", "/dashboard/binance-demo-account",
+    "/api/execution-guard/status", "/agent/v3/status", "/analysis/BTCUSDT",
+    "/execution/status", "/orders", "/strategy/status", "/dashboard/binance-demo-account",
     "/dashboard/binance-futures-account",
 ])
 def test_private_account_and_execution_telemetry_is_blocked(client, path):
@@ -42,7 +43,9 @@ def test_private_account_and_execution_telemetry_is_blocked(client, path):
     ("POST", "/api/demo-executive/start"),
     ("POST", "/api/execution-guard/evaluate"),
     ("POST", "/api/execution-guard/confirm/draft-1"),
-    ("POST", "/agent/paper/execute"),
+    ("POST", "/agent/paper/execute"), ("POST", "/agent/v3/evaluate"),
+    ("POST", "/analysis/BTCUSDT"), ("POST", "/execution/order"),
+    ("POST", "/orders"), ("POST", "/strategy/activate"),
     ("POST", "/agent/v3/evaluate"),
     ("POST", "/brokers/preview"),
 ])
