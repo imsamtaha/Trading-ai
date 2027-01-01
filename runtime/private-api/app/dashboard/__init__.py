@@ -23,17 +23,22 @@ ATLAS_DEMO_SYMBOLS = ["XAUUSD", "GAS", "XAGUSD", "EURUSD", "XRPUSDT", "SOLUSDT"]
 
 @router.get("/dashboard/mt5-state")
 def mt5_state():
-    """Expose MT5 dashboard telemetry through a hard read-only boundary."""
-    from app.dashboard import api as dashboard_api
-
-    state = dashboard_api.atlas_dashboard_state()
-    state["mode"] = "READ_ONLY"
-    state["execution"] = "disabled"
-    services = dict(state.get("services") or {})
-    services["execution_gate"] = "DISABLED"
-    services["subscriber_access"] = "READ_ONLY"
-    state["services"] = services
-    return state
+    """Static paper-only provider state; never reads an MT5 account or terminal."""
+    return {
+        "status": "PAPER_ONLY",
+        "mode": "READ_ONLY",
+        "execution": "DISABLED",
+        "account": None,
+        "positions": [],
+        "symbols": [],
+        "open_positions": 0,
+        "services": {
+            "mt5": "NOT_CONNECTED",
+            "execution_gate": "DISABLED",
+            "subscriber_access": "READ_ONLY",
+        },
+        "disclaimer": "No broker account is connected or queried by this public workspace.",
+    }
 
 
 def _demo_regime_from_technical(technical):
