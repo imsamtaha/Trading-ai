@@ -13,7 +13,7 @@ it("keeps the private account behind sign-in and remembers the workspace languag
   expect(screen.getByText(/PAPER WORKSPACE/)).toBeInTheDocument();
   expect(screen.getByText(/EXECUTION DISABLED/)).toBeInTheDocument();
   expect(screen.getByText("بيانات السوق للقراءة فقط")).toBeInTheDocument();
-  expect(await screen.findByRole("link", { name: "سجّل الدخول لعرض حسابك" })).toHaveAttribute("href", "/login?returnTo=/dashboard");
+  expect(await screen.findByRole("link", { name: "سجّل الدخول لفتح مساحة العمل" })).toHaveAttribute("href", "/login?returnTo=/dashboard");
   fireEvent.click(screen.getByRole("button", { name: "English" }));
   expect(screen.getByRole("main")).toHaveAttribute("dir", "ltr");
   expect(localStorage.getItem("atlas-dashboard-language")).toBe("en");
@@ -27,6 +27,6 @@ it("allows a failed account request to be retried", async () => {
     .mockRejectedValueOnce(new AtlasApiError("/api/user/dashboard", 401, "Sign in"));
   render(<DashboardPage />);
   fireEvent.click(await screen.findByRole("button", { name: "Retry" }));
-  expect(await screen.findByRole("link", { name: "Sign in to view your account" })).toBeInTheDocument();
+  expect(await screen.findByRole("link", { name: "Sign in to open your workspace" })).toBeInTheDocument();
   expect(getDashboardState).toHaveBeenCalledTimes(2);
 });
