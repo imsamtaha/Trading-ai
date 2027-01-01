@@ -85,16 +85,14 @@ async def dashboard_only_guard(request: Request, call_next):
             "/", "/centers", "/centers/", "/atlas-ultimate", "/health", "/api", "/subscribe", "/connect/fxpro", "/connect/fxpro-mt5", "/connect/fxpro-mt5/status", "/dashboard/broker-modes",
             "/traders", "/traders/", "/council/btc-2026-08-31.html",
             "/ui/preferences.js", "/ui/agent-panel.js", "/ui/demo-panel.js", "/ui/setups-panel.js",
-            "/dashboard", "/dashboard/",             "/dashboard/demo-status", "/dashboard/trader-view",
-            "/sam", "/sam/", "/sam/api/snapshot", "/sam/api/accounts", "/dashboard/active-setups",
-            "/dashboard/market-briefing", "/dashboard/markets", "/dashboard/binance-status", "/dashboard/binance-market", "/dashboard/binance-futures-public", 
+            "/dashboard", "/dashboard/",                                     "/dashboard/market-briefing", "/dashboard/markets", "/dashboard/binance-status", "/dashboard/binance-market", "/dashboard/binance-futures-public", 
             "/agent/v3/policy", "/agent/v3/status", "/agent/capabilities", "/agent/titan/policy", "/agent/right-hand/capabilities", "/agent/right-hand/tools",
             "/billing/methods", "/billing/plans", "/billing/whish/watch", "/billing/whish/reader", "/billing/whish/pro",
-            "/evolution/status", "/runtime/status", "/brokers",
+            "/evolution/status", "/runtime/status",
             "/docs", "/openapi.json", "/internal/performance",
         }
         analysis_paths = {"/agent/v3/evaluate","/agent/decision", "/agent/titan/analyze", "/agent/titan/review", "/agent/right-hand/plan", "/agent/right-hand/chat"}
-        broker_policy_preview = request.method == "POST" and path == "/brokers/preview"
+        broker_policy_preview = False
         fxpro_demo_verify = request.method == "POST" and path == "/connect/fxpro-mt5/verify"
         paper_demo_execute = (
             request.method == "POST"
@@ -108,9 +106,7 @@ async def dashboard_only_guard(request: Request, call_next):
             and path.endswith("/request")
             and os.getenv("ATLAS_WHISH_ENABLED", "false").lower() == "true"
         )
-        public_analysis_enabled = (
-            os.getenv("ATLAS_PUBLIC_ANALYSIS_ENABLED", "true").lower() == "true"
-        )
+        public_analysis_enabled = False
         allowed = (
             request.method in {"GET", "HEAD"}
             and (path in read_paths or path.startswith("/assets/"))
