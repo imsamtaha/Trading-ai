@@ -17,7 +17,7 @@
 }
 .copy h1 {
   margin: 0;
-  color: #171717;
+  color: #f7f4ef;
   font-size: clamp(.92rem, 1.4vw, 1.08rem);
   line-height: 1.1;
   font-weight: 850;
@@ -25,7 +25,7 @@
   white-space: nowrap;
 }
 .copy span {
-  color: #a85a19;
+  color: #ff8a35;
   font-size: .72rem;
   line-height: 1.2;
   font-weight: 750;

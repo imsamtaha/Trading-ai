@@ -10,11 +10,9 @@ import type { DashboardViewModel } from "@/lib/api/types";
 import { PositionsPanel } from "@/features/trades/positions-panel";
 import { RiskPanel } from "@/features/risk/risk-panel";
 import { ActivityPanel } from "@/features/activity/activity-panel";
-import { BrokerRoutingPanel } from "@/features/execution/broker-routing-panel";
 import { AtlasHeaderBrand } from "@/components/brand/atlas-header-brand";
-import { MarketIndicatorsPanel } from "@/features/market/market-indicators-panel";
 
-type BinanceMarketView = { symbol: string; price: number; interval: string; technical?: { trend?: string; momentum?: string; macd_signal?: string; volume_state?: string; indicators?: { ema_20?: number | null; ema_50?: number | null; rsi_14?: number | null; atr_14?: number | null; macd?: { macd?: number | null; signal?: number | null; histogram?: number | null } | null }; levels?: { support?: number | null; resistance?: number | null } | null }; structure?: { structure?: string }; smc?: { bias?: string; break_of_structure?: string | null; liquidity_sweeps?: unknown[]; fair_value_gaps?: unknown[]; setup_status?: string; evidence?: string[] }; higher_timeframe_bias?: string; higher_timeframe_alignment?: boolean; setup_status?: string; as_of: string; execution: "disabled" };
+type BinanceMarketView = { symbol: string; price: number; as_of: string; execution: "disabled" };
 import styles from "./shield.module.css";
 
 import { commandCenterUrl as site } from "@/lib/navigation";
@@ -22,9 +20,9 @@ const views = [
   ["#overview", "Paper portfolio", "المحفظة الورقية"],
   ["#market", "Market data", "بيانات السوق"],
   ["#trader", "Paper trader", "التداول الورقي"],
+  ["#council", "Council review", "مراجعة المجلس"],
   ["#training", "Council training", "تدريب المجلس"],
   ["#workspace", "Saved workspace", "مساحة العمل المحفوظة"],
-  ["#connections", "Connections", "مركز الربط"],
   ["titan/", "TITAN Council", "مجلس تايتن"],
   ["owner-paper.html", "Owner paper review", "مراجعة المالك الورقية"],
   ["discover/", "Discover", "اكتشف"],
@@ -85,10 +83,10 @@ export default function DashboardPage() {
     <section className={styles.hero}>
       <Image src="/atlas-jaguar-shield.svg" width={512} height={512} alt="ATLAS Jaguar Shield" priority />
       <div>
-        <p className={styles.eyebrow}>MARKET INTELLIGENCE / COUNCIL WORKSPACE</p>
+        <p className={styles.eyebrow}>ATLAS INTELLIGENCE / COUNCIL WORKSPACE</p>
         <h1>{ar ? "مركز قيادة أطلس" : "Jaguar Shield Command Center"}</h1>
-        <p>{ar ? "راجع المحفظة الورقية، وحلّل الأسواق، واختبر قرارات المجلس." : "Review your paper portfolio, inspect markets, and test Council decisions."}</p>
-        <a className={styles.primary} href={site + "#overview"}>{ar ? "افتح المحفظة الورقية" : "Open paper portfolio"}</a>
+        <p>{ar ? "مساحة موحّدة لمراقبة بيانات السوق، ومراجعة المجلس، وسجلات المحاكاة ضمن ضوابط واضحة." : "A unified workspace for market-data monitoring, Council review, and transparent simulation records."}</p>
+        <a className={styles.primary} href="#council">{ar ? "افتح مساحة المجلس" : "Open Council workspace"}</a>
       </div>
     </section>
     <nav className={styles.views} aria-label={ar ? "مساحة العمل" : "Workspace"}>
@@ -99,53 +97,88 @@ export default function DashboardPage() {
       <span><i className={styles.trustGreen} /> {ar ? "بيانات السوق للقراءة فقط" : "Read-only market data"}</span>
       <span><i className={styles.trustAmber} /> {ar ? "التنفيذ المباشر معطّل" : "Live execution disabled"}</span>
     </section>
-    <section className={styles.account} aria-labelledby="live-status-title">
+    <section className={styles.account} aria-labelledby="execution-status-title">
       <header>
-        <h2 id="live-status-title">{ar ? "حالة التداول المباشر" : "Live trading status"}</h2>
-        <span>{ar ? "مراقبة فقط" : "MONITORING ONLY"}</span>
+        <div>
+          <p className={styles.sectionEyebrow}>{ar ? "الحالة والضوابط" : "STATUS & SAFEGUARDS"}</p>
+          <h2 id="execution-status-title">{ar ? "حماية المنصة" : "Platform safeguards"}</h2>
+        </div>
+        <span className={styles.readOnly}>{ar ? "قراءة فقط" : "READ ONLY"}</span>
       </header>
       <div className={styles.statusGrid}>
         <div>
-          <strong>{ar ? "حالة التنفيذ" : "Execution status"}</strong>
-          <span className={styles.locked}>{ar ? "مقفل — المراقبة فقط" : "Execution locked — monitoring only"}</span>
+          <strong>{ar ? "صلاحية التنفيذ" : "Execution permission"}</strong>
+          <span className={styles.locked}>{ar ? "معطّلة" : "Disabled"}</span>
         </div>
         <div>
           <strong>{ar ? "بيانات السوق" : "Market data"}</strong>
-          <span>{binanceStatus === "ready" ? (ar ? "متاح" : "Available") : (ar ? "غير متاح / قيد الفحص" : "Unavailable / checking")}</span>
+          <span>{binanceStatus === "ready" ? (ar ? "متاحة للعرض" : "Available for display") : (ar ? "غير متاحة / قيد الفحص" : "Unavailable / checking")}</span>
         </div>
         <div>
-          <strong>{ar ? "جسر الحساب التجريبي" : "Demo bridge"}</strong>
+          <strong>{ar ? "حالة المحاكاة" : "Simulation bridge"}</strong>
           <span>{demoBridge}</span>
         </div>
       </div>
-      <small>{ar ? "هذه اللوحة تعرض الحالة فقط. لا يوجد اتصال هنا لإرسال أوامر حقيقية إلى وسيط." : "Status visibility only. This panel does not place orders or send real orders to a broker."}</small>
+      <small>{ar ? "تظل جميع إجراءات الوسيط والتنفيذ الحقيقي غير متاحة من هذه الواجهة." : "Broker actions and real-order execution are unavailable from this interface."}</small>
     </section>
-    <section className={styles.account} aria-labelledby="signals-title">
+
+    <section className={styles.account + " " + styles.council} id="council" aria-labelledby="council-overview-title">
       <header>
-        <h2 id="signals-title">{ar ? "إشارات الشراء / البيع (محاكاة)" : "Buy / Sell signals (simulation)"}</h2>
-        <span>{ar ? "تعليمي" : "SIMULATED"}</span>
+        <div>
+          <p className={styles.sectionEyebrow}>ATLAS COUNCIL / REVIEW WORKSPACE</p>
+          <h2 id="council-overview-title">{ar ? "مراجعة المجلس" : "Council Review"}</h2>
+        </div>
+        <span className={styles.paperTag}>{ar ? "المراجعة الورقية فقط" : "Paper review only"}</span>
       </header>
-      <p className={styles.signalNotice}>{ar ? "إشارات المحاكاة فقط — لا يتم إرسال أي أوامر." : "Simulated signals only — no orders are placed."}</p>
-      <div className={styles.signalGrid}>
-        <div>
-          <strong className={styles.buySignal}>{ar ? "شراء" : "BUY"}</strong>
-          <span>{ar ? "بانتظار إشارة موثّقة" : "Awaiting verified signal"}</span>
-        </div>
-        <div>
-          <strong className={styles.sellSignal}>{ar ? "بيع" : "SELL"}</strong>
-          <span>{ar ? "بانتظار إشارة موثّقة" : "Awaiting verified signal"}</span>
-        </div>
-        <div>
-          <strong>{ar ? "انتظار" : "HOLD"}</strong>
-          <span>{ar ? "لا توجد إشارة مؤكدة حالياً" : "No confirmed signal currently"}</span>
-        </div>
+      <p className={styles.councilIntro}>{ar ? "مراحل عرض توضيحية لمراجعة الأدلة والضوابط. هذه اللوحة لا تصدر أوامر ولا تفعّل أي إجراء لدى وسيط." : "A read-only overview of evidence and safeguards. This workspace does not issue orders or trigger broker actions."}</p>
+      <div className={styles.councilGrid}>
+        <article>
+          <span className={styles.step}>01</span>
+          <div>
+            <strong>{ar ? "الأدلة والتحقق" : "Evidence & validation"}</strong>
+            <p>{ar ? "عرض مصدر البيانات ووقت آخر تحديث." : "Display data provenance and the latest observation time."}</p>
+          </div>
+          <small>{ar ? "مراجعة" : "REVIEW"}</small>
+        </article>
+        <article>
+          <span className={styles.step}>02</span>
+          <div>
+            <strong>{ar ? "مراجعة المخاطر" : "Risk review"}</strong>
+            <p>{ar ? "إظهار حدود السلامة وجودة البيانات فقط." : "Surface safety boundaries and data-quality status only."}</p>
+          </div>
+          <small>{ar ? "مراقبة" : "MONITOR"}</small>
+        </article>
+        <article>
+          <span className={styles.step}>03</span>
+          <div>
+            <strong>{ar ? "القرار في المحاكاة فقط" : "Simulation record only"}</strong>
+            <p>{ar ? "أي نتيجة تبقى ضمن سجل المحاكاة." : "Any outcome remains within the simulation journal."}</p>
+          </div>
+          <small>{ar ? "محاكاة" : "PAPER"}</small>
+        </article>
       </div>
-      <small>{ar ? "لن تظهر إشارة اتجاهية إلا بعد التحقق من مصدر البيانات وقواعد الإشارة. هذه ليست توصية استثمارية." : "Directional signals require verified data and signal rules. This is not investment advice."}</small>
     </section>
-    <BrokerRoutingPanel language={language} />
-    <MarketIndicatorsPanel market={binance} language={language} status={binanceStatus} />
+
+    <section className={styles.account + " " + styles.market} aria-labelledby="market-snapshot-title">
+      <header>
+        <div>
+          <p className={styles.sectionEyebrow}>{ar ? "بيانات عامة" : "PUBLIC DATA"}</p>
+          <h2 id="market-snapshot-title">{ar ? "ملخص السوق الفوري" : "Spot market snapshot"}</h2>
+        </div>
+        <span className={styles.readOnly}>{ar ? "قراءة فقط" : "READ ONLY"}</span>
+      </header>
+      {binanceStatus === "loading" && <p role="status">{ar ? "جارٍ تحميل بيانات السوق…" : "Loading market data…"}</p>}
+      {binanceStatus === "unavailable" && <p role="status">{ar ? "بيانات السوق غير متاحة حالياً." : "Market data is currently unavailable."}</p>}
+      {binanceStatus === "ready" && binance && <div className={styles.marketSnapshot}>
+        <div><span>{ar ? "الأداة" : "Instrument"}</span><strong>{binance.symbol}</strong></div>
+        <div><span>{ar ? "آخر سعر وارد" : "Last reported price"}</span><strong>{Number.isFinite(Number(binance.price)) ? Number(binance.price).toLocaleString(undefined, { maximumFractionDigits: 8 }) : "—"}</strong></div>
+        <div><span>{ar ? "وقت الملاحظة" : "Observation time"}</span><strong>{binance.as_of && Number.isFinite(Date.parse(binance.as_of)) ? new Date(binance.as_of).toLocaleString() : "—"}</strong></div>
+      </div>}
+      <small>{ar ? "معلومات وصفية من موجز البيانات فقط؛ لا تتضمن توصيات أو تعليمات تنفيذ." : "Descriptive feed information only; no recommendations or execution instructions are provided."}</small>
+    </section>
+
     <section className={styles.account} aria-labelledby="account-title">
-      <header><h2 id="account-title">{ar ? "حالة الحساب" : "Account status"}</h2><a href="/connect">{ar ? "إدارة الاتصال" : "Manage connection"}</a></header>
+      <header><h2 id="account-title">{ar ? "الوصول إلى الحساب" : "Account access"}</h2><span className={styles.readOnly}>{ar ? "مساحة خاصة" : "PRIVATE WORKSPACE"}</span></header>
       <div role="status">
         {status === "loading" && (ar ? "جارٍ تحميل الحساب…" : "Loading account…")}
         {status === "signedOut" && <a href="/login?returnTo=/dashboard">{ar ? "سجّل الدخول لعرض حسابك" : "Sign in to view your account"}</a>}
