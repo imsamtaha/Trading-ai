@@ -61,6 +61,21 @@ app.include_router(owner_dashboard_router)
 
 @app.middleware("http")
 async def dashboard_only_guard(request: Request, call_next):
+    # Public ATLAS build: block all broker-account telemetry and execution at the HTTP edge.
+    import os
+    from fastapi.responses import JSONResponse
+    if os.getenv("ATLAS_PUBLIC_PAPER_ONLY", "true").strip().lower() == "true":
+        path = request.url.path
+        if (
+            path.startswith("/mt5/")
+            or path.startswith("/api/mt5-demo/")
+            or path in {"/dashboard/binance-demo-account", "/dashboard/binance-futures-account"}
+        ):
+            return JSONResponse(
+                status_code=403,
+                content={"detail": "Broker account access and order execution are unavailable in this public ATLAS workspace."},
+            )
+
     """Allow public reads and gated analysis while blocking unauthorized writes."""
     import os
 
