@@ -34,12 +34,13 @@ def mt5_state():
     """Expose MT5 dashboard telemetry as a live demo workspace."""
     from app.dashboard import api as dashboard_api
     state = dashboard_api.atlas_dashboard_state()
-    live_demo = os.getenv("ATLAS_LIVE_DEMO", "false").lower() == "true"
-    state["mode"] = "LIVE_DEMO" if live_demo else "READ_ONLY"
-    state["execution"] = "simulated_demo" if live_demo else "disabled"
+    # The default public application never exposes broker account telemetry.
+    live_demo = False
+    state["mode"] = "READ_ONLY"
+    state["execution"] = "disabled"
     services = dict(state.get("services") or {})
-    services["execution_gate"] = "DEMO_SIMULATED" if live_demo else "DISABLED"
-    services["subscriber_access"] = "LIVE_DEMO" if live_demo else "READ_ONLY"
+    services["execution_gate"] = "DISABLED"
+    services["subscriber_access"] = "READ_ONLY"
     state["services"] = services
     return state
 
