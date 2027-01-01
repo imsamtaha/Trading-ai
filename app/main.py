@@ -68,6 +68,11 @@ async def dashboard_only_guard(request: Request, call_next):
         path = request.url.path
         if (
             path.startswith("/mt5/")
+            or path.startswith("/agent/")
+            or path.startswith("/analysis/")
+            or path.startswith("/execution/")
+            or path.startswith("/orders/")
+            or path.startswith("/strategy/")
             or path.startswith("/api/mt5-demo/")
             or path.startswith("/api/demo-executive/")
             or path.startswith("/api/execution-guard/")
