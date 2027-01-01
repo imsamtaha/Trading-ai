@@ -8,11 +8,13 @@ import type { DashboardViewModel } from "@/lib/api/types";
 import { AtlasHeaderBrand } from "@/components/brand/atlas-header-brand";
 import { PublicMarketPanel } from "@/features/market/public-market-panel";
 import { ProviderStatusPanel } from "@/features/execution/provider-status-panel";
+import { NewsBriefingPanel } from "@/features/market/news-briefing-panel";
 import styles from "./shield.module.css";
 
 const views = [
   ["#overview", "Overview", "نظرة عامة"],
   ["#market", "Public markets", "الأسواق العامة"],
+  ["#news", "Publisher news", "الأخبار المنشورة"],
   ["#connections", "Data sources", "مصادر البيانات"],
   ["#research", "Council research", "أبحاث المجلس"],
   ["/connect", "Connections", "الاتصالات"],
@@ -91,13 +93,14 @@ export default function DashboardPage() {
       </section>
 
       <PublicMarketPanel language={language} />
+      <NewsBriefingPanel language={language} />
       <ProviderStatusPanel language={language} />
 
       <section className={styles.research} id="research">
         <header>
           <div>
             <p className={styles.eyebrow}>ATLAS COUNCIL · RESEARCH WORKSPACE</p>
-            <h2>{ar ? "ملاحظات أبحاث المجلس" : "Council research workspace"}</h2>
+            <h2>{ar ? "ملاحظات أبحاث المجلس" : "Council research notes"}</h2>
           </div>
           <span className={styles.researchState}>{ar ? "تحليل وصفي فقط" : "OBSERVATIONAL ONLY"}</span>
         </header>
