@@ -64,3 +64,25 @@
  .mode { order:3; width:100%; justify-content:center; font-size:.62rem; }
  .trustbar { gap:.45rem; } .trustbar span { font-size:.68rem; padding:.48rem .65rem; }
 }
+
+.statusGrid, .signalGrid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));
+  gap:.75rem;
+  margin-block:.8rem;
+}
+.statusGrid > div, .signalGrid > div {
+  display:flex;
+  flex-direction:column;
+  gap:.45rem;
+  padding:.9rem;
+  border:1px solid var(--ui-line);
+  border-radius:.85rem;
+  background:var(--ui-soft);
+}
+.account .statusGrid strong, .account .signalGrid strong { font-size:.85rem; }
+.statusGrid span, .signalGrid span { color:var(--ui-muted); font-size:.88rem; }
+.statusGrid .locked { color:#b06000; font-weight:750; }
+.signalNotice { margin:.2rem 0 .8rem; color:var(--ui-muted); }
+.signalGrid .buySignal { color:#137333; font-size:1.15rem; }
+.signalGrid .sellSignal { color:#b3261e; font-size:1.15rem; }

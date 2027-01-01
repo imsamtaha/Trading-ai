@@ -99,6 +99,49 @@ export default function DashboardPage() {
       <span><i className={styles.trustGreen} /> {ar ? "بيانات السوق للقراءة فقط" : "Read-only market data"}</span>
       <span><i className={styles.trustAmber} /> {ar ? "التنفيذ المباشر معطّل" : "Live execution disabled"}</span>
     </section>
+    <section className={styles.account} aria-labelledby="live-status-title">
+      <header>
+        <h2 id="live-status-title">{ar ? "حالة التداول المباشر" : "Live trading status"}</h2>
+        <span>{ar ? "مراقبة فقط" : "MONITORING ONLY"}</span>
+      </header>
+      <div className={styles.statusGrid}>
+        <div>
+          <strong>{ar ? "حالة التنفيذ" : "Execution status"}</strong>
+          <span className={styles.locked}>{ar ? "مقفل — المراقبة فقط" : "Execution locked — monitoring only"}</span>
+        </div>
+        <div>
+          <strong>{ar ? "بيانات السوق" : "Market data"}</strong>
+          <span>{binanceStatus === "ready" ? (ar ? "متاح" : "Available") : (ar ? "غير متاح / قيد الفحص" : "Unavailable / checking")}</span>
+        </div>
+        <div>
+          <strong>{ar ? "جسر الحساب التجريبي" : "Demo bridge"}</strong>
+          <span>{demoBridge}</span>
+        </div>
+      </div>
+      <small>{ar ? "هذه اللوحة تعرض الحالة فقط. لا يوجد اتصال هنا لإرسال أوامر حقيقية إلى وسيط." : "Status visibility only. This panel does not place orders or send real orders to a broker."}</small>
+    </section>
+    <section className={styles.account} aria-labelledby="signals-title">
+      <header>
+        <h2 id="signals-title">{ar ? "إشارات الشراء / البيع (محاكاة)" : "Buy / Sell signals (simulation)"}</h2>
+        <span>{ar ? "تعليمي" : "SIMULATED"}</span>
+      </header>
+      <p className={styles.signalNotice}>{ar ? "إشارات المحاكاة فقط — لا يتم إرسال أي أوامر." : "Simulated signals only — no orders are placed."}</p>
+      <div className={styles.signalGrid}>
+        <div>
+          <strong className={styles.buySignal}>{ar ? "شراء" : "BUY"}</strong>
+          <span>{ar ? "بانتظار إشارة موثّقة" : "Awaiting verified signal"}</span>
+        </div>
+        <div>
+          <strong className={styles.sellSignal}>{ar ? "بيع" : "SELL"}</strong>
+          <span>{ar ? "بانتظار إشارة موثّقة" : "Awaiting verified signal"}</span>
+        </div>
+        <div>
+          <strong>{ar ? "انتظار" : "HOLD"}</strong>
+          <span>{ar ? "لا توجد إشارة مؤكدة حالياً" : "No confirmed signal currently"}</span>
+        </div>
+      </div>
+      <small>{ar ? "لن تظهر إشارة اتجاهية إلا بعد التحقق من مصدر البيانات وقواعد الإشارة. هذه ليست توصية استثمارية." : "Directional signals require verified data and signal rules. This is not investment advice."}</small>
+    </section>
     <BrokerRoutingPanel language={language} />
     <MarketIndicatorsPanel market={binance} language={language} status={binanceStatus} />
     <section className={styles.account} aria-labelledby="account-title">
