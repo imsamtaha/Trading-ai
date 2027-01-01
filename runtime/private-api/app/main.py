@@ -72,6 +72,11 @@ async def dashboard_only_guard(request: Request, call_next):
         or path.startswith("/api/demo-executive/")
         or path.startswith("/api/execution-guard/")
         or path.startswith("/mt5/")
+        or path.startswith("/agent/")
+        or path.startswith("/analysis/")
+        or path.startswith("/execution/")
+        or path.startswith("/orders/")
+        or path.startswith("/strategy/")
         or path in {"/dashboard/state", "/dashboard/atlas", "/dashboard/mt5-state", "/dashboard/trader-view", "/dashboard/demo-status"}
     ):
         return JSONResponse(status_code=403, content={"detail": "Private broker telemetry and execution are unavailable in this public ATLAS workspace."})
