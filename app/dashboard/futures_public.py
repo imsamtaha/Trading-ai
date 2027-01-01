@@ -109,7 +109,7 @@ def binance_futures_public(symbol: str = "BTCUSDT", interval: str = "15m", limit
             },
             "candles": candles,
             "candles_count": len(candles),
-            "as_of": datetime.now(timezone.utc).isoformat(),
+            "as_of": datetime.fromtimestamp(int(ticker.get("closeTime", 0)) / 1000, timezone.utc).isoformat(),
             "account_access": "NOT_AVAILABLE",
             "order_execution": "DISABLED",
             "disclaimer": "Public market information for educational review only. No account access, order submission, or trading recommendations.",
