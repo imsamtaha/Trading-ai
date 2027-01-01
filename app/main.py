@@ -73,7 +73,7 @@ async def dashboard_only_guard(request: Request, call_next):
         ):
             return JSONResponse(
                 status_code=403,
-                content={"detail": "Broker account access and order execution are unavailable in this public ATLAS workspace."},
+                content={"detail": "Private broker telemetry and execution are unavailable in this public ATLAS workspace."},
             )
 
     """Allow public reads and gated analysis while blocking unauthorized writes."""
