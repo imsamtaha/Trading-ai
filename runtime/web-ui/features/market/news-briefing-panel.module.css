@@ -1,0 +1,16 @@
+.panel { margin:1rem 0; padding:clamp(1rem,2vw,1.5rem); border:1px solid #e7d7c6; border-radius:1.1rem; background:#fff; box-shadow:0 8px 24px rgba(23,23,23,.05); }
+.header { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; margin-bottom:1rem; }
+.header h2 { margin:.25rem 0 .35rem; color:#171717; font-size:1.12rem; }
+.header p { margin:0; color:#71675d; font-size:.78rem; line-height:1.5; }
+.eyebrow { color:#a85a19; font-size:.66rem; font-weight:850; letter-spacing:.1em; }
+.readonly { flex:none; padding:.4rem .65rem; border:1px solid #e9dbcb; border-radius:999px; color:#825427; background:#fff9f2; font-size:.62rem; font-weight:800; }
+.list { margin:0; padding:0; list-style:none; }
+.list li { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.85rem 0; border-top:1px solid #eee5dc; }
+.copy { display:grid; gap:.35rem; min-width:0; }
+.copy strong { color:#2b251e; font-size:.85rem; line-height:1.55; font-weight:700; }
+.copy span { color:#8a7767; font-size:.68rem; }
+.list a { flex:none; color:#a85a19; font-size:.72rem; font-weight:800; text-decoration:none; }
+.list a:hover { text-decoration:underline; }
+.message { padding:1rem 0; color:#786d62; font-size:.8rem; }
+.disclaimer { margin:.7rem 0 0; color:#8a7767; font-size:.68rem; line-height:1.5; }
+@media(max-width:650px) { .header { flex-direction:column; } .list li { align-items:flex-start; } }
