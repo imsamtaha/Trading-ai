@@ -48,6 +48,15 @@ class MT5ExecutionError(RuntimeError):
     pass
 
 
+def account_type_name(raw_account: Any) -> str:
+    """Normalize MetaTrader account mode for read-only dashboard reporting."""
+    try:
+        value = raw_account.get("trade_mode", -1) if isinstance(raw_account, dict) else getattr(raw_account, "trade_mode", -1)
+        return {0: "DEMO", 1: "CONTEST", 2: "REAL"}.get(int(value), "UNKNOWN")
+    except (TypeError, ValueError, OverflowError):
+        return "UNKNOWN"
+
+
 class MT5Broker:
     """ATLAS adapter for a locally running MetaTrader 5 terminal."""
 
