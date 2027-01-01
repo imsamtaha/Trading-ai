@@ -1,3 +1,4 @@
+from typing import Any
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -26,6 +27,16 @@ from app.subscription import router as subscription_router
 from app.billing import router as billing_router
 from app.dashboard.preferences import router as preferences_router
 from app.auth import router as auth_router
+
+
+from app.execution.live_gate import LiveAuthorizationError
+
+
+def _require_fxpro_manual_route(account: dict[str, Any]) -> None:
+    """Public ATLAS policy: broker account access and manual execution are disabled."""
+    raise LiveAuthorizationError(
+        "FxPro MT5 account access and manual execution are unavailable in this public ATLAS workspace."
+    )
 
 
 observability_security = HTTPBasic(auto_error=False)
