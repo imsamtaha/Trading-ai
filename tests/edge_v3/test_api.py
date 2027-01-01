@@ -11,7 +11,7 @@ def test_public_research_routes_remain_nonexecuting(monkeypatch):
     client=TestClient(app)
     p=client.get('/agent/v3/policy');assert p.status_code==200 and p.json()['stage']=='RESEARCH_ONLY'
     s=client.get('/agent/v3/status');assert s.status_code==200 and s.json()['decision']=='ABSTAIN'
-    assert client.post('/agent/v3/evaluate',json={'probability':True}).status_code==422
+    assert client.post('/agent/v3/evaluate',json={'probability':True}).status_code==403
     assert client.post('/mt5/test-order').status_code==403
 
 
