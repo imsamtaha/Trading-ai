@@ -10,14 +10,14 @@ beforeEach(() => { localStorage.clear(); vi.resetAllMocks(); });
 it("keeps the private account behind sign-in and remembers the workspace language", async () => {
   vi.mocked(getDashboardState).mockRejectedValue(new AtlasApiError("/api/user/dashboard", 401, "Sign in"));
   render(<DashboardPage />);
-  expect(screen.getByText(/PAPER MODE/)).toBeInTheDocument();
-  expect(screen.getByText(/LIVE EXECUTION OFF/)).toBeInTheDocument();
+  expect(screen.getByText(/PAPER WORKSPACE/)).toBeInTheDocument();
+  expect(screen.getByText(/EXECUTION DISABLED/)).toBeInTheDocument();
   expect(screen.getByText("بيانات السوق للقراءة فقط")).toBeInTheDocument();
   expect(await screen.findByRole("link", { name: "سجّل الدخول لعرض حسابك" })).toHaveAttribute("href", "/login?returnTo=/dashboard");
   fireEvent.click(screen.getByRole("button", { name: "English" }));
   expect(screen.getByRole("main")).toHaveAttribute("dir", "ltr");
   expect(localStorage.getItem("atlas-dashboard-language")).toBe("en");
-  expect(screen.getByRole("link", { name: "Council training" })).toHaveAttribute("href", "https://justai-atlas.online/#training");
+  expect(screen.getByRole("link", { name: "Council research" })).toHaveAttribute("href", "#research");
   expect(screen.queryByText("Open Positions")).toBeNull();
 });
 
