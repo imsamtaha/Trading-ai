@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { atlasFetch } from "@/lib/api/client";
 import { apiPath } from "@/lib/api/config";
+import styles from "./provider-status-panel.module.css";
 
 type Language = "ar" | "en";
 type Provider = {
@@ -43,31 +44,33 @@ export function ProviderStatusPanel({ language = "en" }: { language?: Language }
   }, []);
 
   return (
-    <section className="atlas-card atlas-provider-panel" id="connections" aria-labelledby="atlas-provider-title" dir={ar ? "rtl" : "ltr"}>
-      <header className="atlas-provider-heading">
+    <section className={styles.panel} id="connections" aria-labelledby="atlas-provider-title" dir={ar ? "rtl" : "ltr"}>
+      <header className={styles.header}>
         <div>
-          <span className="atlas-card-label">ATLAS · DATA SOURCES</span>
+          <span className={styles.eyebrow}>ATLAS · DATA SOURCES</span>
           <h2 id="atlas-provider-title">{ar ? "مصادر البيانات" : "Data sources"}</h2>
         </div>
-        <span className="atlas-readonly-pill">{ar ? "قراءة فقط" : "READ ONLY"}</span>
+        <span className={styles.readonly}>{ar ? "قراءة فقط" : "READ ONLY"}</span>
       </header>
       {state === "loading" && <p role="status">{ar ? "جارٍ فحص المصادر…" : "Checking source status…"}</p>}
       {state === "unavailable" && <p role="status">{ar ? "حالة المصادر غير متاحة حالياً." : "Provider status is temporarily unavailable."}</p>}
       {state === "ready" && data && (
         <>
-          <div className="atlas-provider-grid">
-            <article className="atlas-provider-card">
+          <div className={styles.grid}>
+            <article className={styles.provider}>
               <strong>Binance public markets</strong>
-              <span className={data.brokers.binance.public_market_data.enabled ? "atlas-state-available" : "atlas-state-off"}>{data.brokers.binance.public_market_data.enabled ? (ar ? "البيانات العامة متاحة" : "Public data available") : (ar ? "غير متاح" : "Unavailable")}</span>
+              <span className={data.brokers.binance.public_market_data.enabled ? styles.available : styles.off}>
+                {data.brokers.binance.public_market_data.enabled ? (ar ? "البيانات العامة متاحة" : "Public data available") : (ar ? "غير متاح" : "Unavailable")}
+              </span>
               <small>{ar ? "أسعار ومخططات عامة دون تسجيل دخول أو مفاتيح API." : "Public reference prices and candles; no account login or API keys."}</small>
             </article>
-            <article className="atlas-provider-card">
+            <article className={styles.provider}>
               <strong>FxPro MT5</strong>
-              <span className="atlas-state-off">{ar ? "غير متصل" : "Not connected"}</span>
+              <span className={styles.off}>{ar ? "غير متصل" : "Not connected"}</span>
               <small>{ar ? "لا يتم جمع بيانات دخول الوسيط أو قراءة حساباته في مساحة العمل هذه." : "Broker accounts are not connected or queried in this workspace."}</small>
             </article>
           </div>
-          <div className="atlas-provider-guard" role="note">
+          <div className={styles.guard}>
             <strong>{ar ? "ضوابط التنفيذ" : "Execution safeguards"}</strong>
             <span>{ar ? "تنفيذ الأوامر معطّل بالكامل." : "Order execution is disabled."}</span>
           </div>
