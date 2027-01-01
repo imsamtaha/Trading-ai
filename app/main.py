@@ -67,13 +67,12 @@ async def dashboard_only_guard(request: Request, call_next):
     if os.getenv("ATLAS_DASHBOARD_ONLY", "false").lower() == "true":
         path = request.url.path
         read_paths = {
-            "/", "/centers", "/centers/", "/atlas-ultimate", "/health", "/api", "/subscribe", "/connect/fxpro", "/connect/fxpro-mt5", "/connect/fxpro-mt5/status",
+            "/", "/centers", "/centers/", "/atlas-ultimate", "/health", "/api", "/subscribe", "/connect/fxpro", "/connect/fxpro-mt5", "/connect/fxpro-mt5/status", "/dashboard/broker-modes",
             "/traders", "/traders/", "/council/btc-2026-08-31.html",
             "/ui/preferences.js", "/ui/agent-panel.js", "/ui/demo-panel.js", "/ui/setups-panel.js",
-            "/dashboard", "/dashboard/", "/dashboard/state", "/dashboard/atlas",
-            "/dashboard/demo-status", "/dashboard/trader-view",
-            "/sam", "/sam/", "/sam/api/snapshot", "/sam/api/accounts", "/dashboard/mt5-state", "/dashboard/active-setups",
-            "/dashboard/market-briefing", "/dashboard/markets", "/dashboard/binance-status", "/dashboard/binance-market", "/mt5/cockpit-state",
+            "/dashboard", "/dashboard/",             "/dashboard/demo-status", "/dashboard/trader-view",
+            "/sam", "/sam/", "/sam/api/snapshot", "/sam/api/accounts", "/dashboard/active-setups",
+            "/dashboard/market-briefing", "/dashboard/markets", "/dashboard/binance-status", "/dashboard/binance-market", 
             "/agent/v3/policy", "/agent/v3/status", "/agent/capabilities", "/agent/titan/policy", "/agent/right-hand/capabilities", "/agent/right-hand/tools",
             "/billing/methods", "/billing/plans", "/billing/whish/watch", "/billing/whish/reader", "/billing/whish/pro",
             "/evolution/status", "/runtime/status", "/brokers",
@@ -81,7 +80,7 @@ async def dashboard_only_guard(request: Request, call_next):
         }
         analysis_paths = {"/agent/v3/evaluate","/agent/decision", "/agent/titan/analyze", "/agent/titan/review", "/agent/right-hand/plan", "/agent/right-hand/chat"}
         broker_policy_preview = request.method == "POST" and path == "/brokers/preview"
-        fxpro_demo_verify = request.method == "POST" and path == "/connect/fxpro-mt5/verify"
+        fxpro_demo_verify = False
         paper_demo_execute = (
             request.method == "POST"
             and path == "/agent/paper/execute"
