@@ -12,6 +12,10 @@ it("keeps the private account behind sign-in and remembers the workspace languag
   render(<DashboardPage />);
   expect(screen.getByText(/PAPER MODE/)).toBeInTheDocument();
   expect(screen.getByText(/LIVE EXECUTION OFF/)).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "حالة التداول المباشر" })).toBeInTheDocument();
+  expect(screen.getByText("مقفل — المراقبة فقط")).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "إشارات الشراء / البيع (محاكاة)" })).toBeInTheDocument();
+  expect(screen.getByText("إشارات المحاكاة فقط — لا يتم إرسال أي أوامر.")).toBeInTheDocument();
   expect(screen.getByText("بيانات السوق للقراءة فقط")).toBeInTheDocument();
   expect(await screen.findByRole("link", { name: "سجّل الدخول لعرض حسابك" })).toHaveAttribute("href", "/login?returnTo=/dashboard");
   fireEvent.click(screen.getByRole("button", { name: "English" }));

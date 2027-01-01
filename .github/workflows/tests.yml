@@ -19,13 +19,18 @@ jobs:
           cache: pip
 
       - name: Install dependencies
-        run: python -m pip install -r requirements.txt && python -m pip install 'pandas>=2.2,<3' 'scikit-learn>=1.5,<2'
+        run: python -m pip install -r requirements.txt -r runtime/private-api/requirements.txt && python -m pip install 'pandas>=2.2,<3' 'scikit-learn>=1.5,<2'
 
       - name: Run tests
         env:
           ATLAS_LIVE_TRADING: 'false'
           ATLAS_DASHBOARD_ONLY: 'true'
-        run: python -m pytest -q
+        run: |
+          # The root service and private API both expose an `app` package.
+          # Run them in separate interpreters so Python cannot reuse the wrong
+          # package from sys.modules during collection.
+          python -m pytest -q tests/
+          python -m pytest -q runtime/private-api/tests/
 
       - name: Build and smoke-test Cloud Run container
         run: |
@@ -69,7 +74,7 @@ jobs:
           python-version: '3.13'
 
       - name: Install test dependencies
-        run: python -m pip install -r requirements.txt -r requirements-training.txt
+        run: python -m pip install -r requirements.txt -r requirements-training.txt -r runtime/private-api/requirements.txt
 
       - name: Parse Google Cloud deployment script
         shell: pwsh
@@ -91,5 +96,11 @@ jobs:
         env:
           ATLAS_LIVE_TRADING: 'false'
           ATLAS_DASHBOARD_ONLY: 'true'
-        run: python -m pytest -q
+        run: |
+          # The root service and private API both expose an `app` package.
+          # Run them in separate interpreters so Python cannot reuse the wrong
+          # package from sys.modules during collection.
+          python -m pytest -q tests/
+          python -m pytest -q runtime/private-api/tests/
+
 
