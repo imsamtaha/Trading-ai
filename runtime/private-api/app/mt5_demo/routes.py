@@ -70,3 +70,11 @@ def activate_trading() -> None:
 @router.post("/order")
 def manual_order() -> None:
     _disabled()
+
+
+def _service():
+    """Compatibility import only; broker services are unavailable in public ATLAS."""
+    raise HTTPException(
+        status_code=410,
+        detail="Broker account services and execution are disabled in this public ATLAS workspace.",
+    )
