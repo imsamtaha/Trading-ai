@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from app.dashboard.api import router as api_router
 from app.dashboard.binance import router as binance_router
+from app.dashboard.futures_public import router as futures_public_router
 from app.dashboard.agent_panel import router as agent_panel_router
 from app.dashboard.broker_modes import router as broker_modes_router
 from app.dashboard.fxpro_onboarding import router as fxpro_onboarding_router
@@ -9,6 +10,7 @@ from app.dashboard.fxpro_onboarding import router as fxpro_onboarding_router
 router = APIRouter()
 router.include_router(api_router)
 router.include_router(binance_router)
+router.include_router(futures_public_router)
 router.include_router(agent_panel_router)
 router.include_router(broker_modes_router)
 router.include_router(fxpro_onboarding_router)
