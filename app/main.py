@@ -69,7 +69,13 @@ async def dashboard_only_guard(request: Request, call_next):
         if (
             path.startswith("/mt5/")
             or path.startswith("/api/mt5-demo/")
-            or path in {"/dashboard/binance-demo-account", "/dashboard/binance-futures-account"}
+            or path.startswith("/api/demo-executive/")
+            or path.startswith("/api/execution-guard/")
+            or path in {
+                "/dashboard/state", "/dashboard/atlas", "/dashboard/mt5-state",
+                "/dashboard/trader-view", "/dashboard/demo-status",
+                "/dashboard/binance-demo-account", "/dashboard/binance-futures-account",
+            }
         ):
             return JSONResponse(
                 status_code=403,
@@ -387,23 +393,11 @@ def mt5_quote(symbol: str):
         broker.disconnect()
 
 
-def _require_fxpro_manual_route(account: dict) -> None:
-    """Require the broker-specific manual route gate before any live MT5 action."""
-    account_id = f"{int(account['login'])}@{str(account['server']).strip()}"
-    try:
-        route = resolve_broker_route(
-            broker_id="fxpro_mt5",
-            account_id=account_id,
-            mode="manual",
-        )
-    except BrokerRouteError as exc:
-        raise LiveAuthorizationError(str(exc)) from exc
-    if not route.may_submit_orders or not route.requires_one_time_confirmation:
-        raise LiveAuthorizationError(
-            "FxPro manual live execution is locked. The global live switch, "
-            "one-time confirmation, and FxPro manual readiness gate must all be enabled."
-        )
-
+def _require_fxpro_manual_route(account: dict[str, Any]) -> None:
+    """Public ATLAS policy: manual broker routes are permanently disabled."""
+    raise LiveAuthorizationError(
+        "FxPro MT5 account access and manual execution are unavailable in this public ATLAS workspace."
+    )
 
 def _live_order_preflight(service, symbol, direction, volume, stop_loss, take_profit):
     """Recompute deterministic broker/account risk immediately before a live send."""
